@@ -1,0 +1,161 @@
+\section{Algebraisch Hoch- und Niederfrequenz}\label{sec:algebraisch-hoch--und-niederfrequenz}
+
+Bei geometrischen Mehrgitterverfahren sind glatte Fehler auch glatt in der üblichen geometrischen Sinn.
+Da bei algebraischen Mehrgitterverfahren keine Gitter existieren, wird die Glätte von Fehler anders definiert und
+interpretiert.
+Ein Fehler heißt glatt in einem AMG Verfahren, wenn er bezüglich einem gegebenen Glätter $R$ langsam konvergiert, also
+falls $Re \approx e$.
+In anderen Worten, ein Fehler ist glatt, wenn er auf einem (guten gebauten) Grobraum approximiert muss, um die
+Konvergenzgeschwindigkeit zu erhöhen.
+
+Außerdem unterscheiden sich die geometrische Glätte von der algebraischen dadurch, dass die Glätte im geometrischen Fall 
+relativ zum Gitter definiert ist, d.h. ein glatter Fehler auf ein Gitterebene ist nicht notwendigerweise glatt auf 
+eine andere.
+
+Für die Konstruktion der Grobgitterräume sind folgende formale Definition notwendig.
+
+\begin{definition}[Algebraische Niederfrequenz]
+    Sei $R: V \rightarrow V$ ein Glätter, mit SPD Symmetrisierung $\bar{R} = R + R^{\intercal} - R^{\intercal}AR$ SPD ist.
+    Gegeben $\varepsilon \in (0,1)$ wir sagen, dass der Vektor $v$ ist algebraisch $\varepsilon$-glatt oder $v$ ist
+    $\varepsilon$-algebraisch Niederfrequenz bzgl. $A$ falls
+    \begin{equation}
+        ||v||^2_A \leq \varepsilon||v||^2_{\bar{R}^{-1}}
+        \label{eq:equation4}
+    \end{equation}
+    Die Menge der algebraischen glatten Vektoren bezeichnen wir mit
+    \begin{displaymath}
+        \mathcal{L}_\varepsilon = \{v: ||v||^2_A \leq \varepsilon |||v||^2_{\bar{R}^{-1}} \}
+    \end{displaymath}
+\end{definition}
+Aus folgendem Lemma resultiert die Glättungseigenschaft der algebraischen Niederfrequenz und verdeutlich die Konvergenzeigenschaft
+von Niederfrequenz Vektoren.
+
+\begin{lemma}
+    Sei $v \in V$.
+    Gilt $(\bar{R}Av, v)_A \leq \varepsilon||v||^2_A$ für ein $\varepsilon \in (0,1)$, dann heißt $v$ $\varepsilon$-algebraisch glatt.
+\end{lemma}
+\begin{proof}
+    \begin{displaymath}
+        \begin{split}
+            ||v||^2_A = (Av, v) = (Av, \bar{R}\bar{R}^{-1}v) = (\bar{R}Av, \bar{R}^{-1}v) &\leq (\bar{R}Av, Av)^{\frac{1}{2}} (\bar{R}^{-1}v, v)^{\frac{1}{2}} \\
+                    & \leq \sqrt {\varepsilon} (\bar{R}^{-1}v, v)^{\frac{1}{2}}||v||_A
+        \end{split}
+    \end{displaymath}
+    Also
+    \begin{displaymath}
+        ||v||^2_A \leq \sqrt {\varepsilon}(\bar{R}^{-1}v, v)^{\frac{1}{2}}||v||_A \Leftrightarrow ||v||^2_A \leq \sqrt {\varepsilon}(\bar{R}^{-1}v, v)^{\frac{1}{2}}
+    \end{displaymath}
+\end{proof}
+Dieses Lemma besagt also, dass die algebraisch glatte Fehler sind Elemente, bei denen der Glätter langsam konvergiert.
+Wir sehen dass
+\begin{displaymath}
+    \begin{split}
+        (\bar{R}Av, v)_A \leq \varepsilon||v||^2_A &\Leftrightarrow (v, v)_A - (\bar{R}Av, v)_A \geq (v,v)_A - \varepsilon ||v||^2_A \\
+        & \Leftrightarrow ((I-\bar{R}A)v, v)_a \geq (1-\varepsilon)||v||^2_A \\
+        & \Leftrightarrow ((I-RA)v, (I-RA)v)_a \geq (1-\varepsilon)||v||^2_A \\
+        & \Leftrightarrow \frac{||(I-RA)v||_A}{||v||^2_A} \geq (1-\varepsilon)
+    \end{split}
+\end{displaymath}
+
+\begin{definition}[Algebraische Hochfrequenz]
+    Gegeben $\delta \in (0,1)$, $v \in V$ heißt $\delta$-algebraisch Hochfrequenz, falls
+    \begin{displaymath}
+        ||v||^2_A \geq \delta||v||^2_{\bar{R}^{-1}}
+    \end{displaymath}
+    Die Menge der algebraischen Hochfrequenz Vektoren stellen wir mit
+    \begin{displaymath}
+        \mathcal{H}_\delta = \{v: ||v||^2_A \geq \delta ||v||^2_{\bar{R}^{-1}}\}
+    \end{displaymath}
+    dar.
+\end{definition}
+
+\begin{lemma} \label{lem:lemma1}
+    Seien $(\phi_i, \mu_i)$ Eigenpaare von $\bar{R}A$, nämlich $\bar{R}A\phi_i = \mu_i\phi_i$, dann ist
+    \begin{displaymath}
+        span\{\phi_i: \mu_i \leq \varepsilon \} \subset \mathcal{L}_{\varepsilon}
+    \end{displaymath}
+    und
+    \begin{displaymath}
+        span\{\phi_i: \mu_i \geq \delta \} \subset \mathcal{H}_{\delta}
+    \end{displaymath}
+\end{lemma}
+\begin{proof}
+    Sei $\phi \in span\{\phi_i: \mu_i \leq \varepsilon \} \subset \mathcal{L}_{\varepsilon}$. \\
+    Dann existieren $\phi_i, i=1,\dots, \dim(\bar{R}A)$, so dass $\phi = \sum_{i=1}^{n}\lambda_i\phi_i, \forall \quad \lambda_i \in \mathbb{R}_{\ne 0}$.
+    \begin{displaymath}
+        \begin{split}
+            (\bar{R}A\phi, \phi)_A &= (\bar{R}A \sum_{i=1}^{n}\lambda_i\phi_i, \sum_{i=1}^{n}\lambda_i\phi_i)_A = \sum_{i=1}^{n} \sum_{j=1}^{n}\lambda_i\lambda_j(\bar{R}A\phi_i, \phi_j)_A \\
+                                    &= \sum_{i=1}^{n} \sum_{j=1}^{n} \lambda_i\lambda_j(\mu_i\phi_i, \phi_j)_A \leq \sum_{i=1}^{n} \sum_{j=1}^{n} \lambda_i\lambda_j \varepsilon(\phi_i, \phi_j)_A \\
+                                    & \leq \varepsilon \sum_{i=1}^{n} \lambda_i^2||\phi_i||^2_A
+        \end{split}
+    \end{displaymath}
+    Also $\phi \in \mathcal{L}_\varepsilon$.
+    Analoge Vorgehensweise für $span\{\phi_i: \mu_i \geq \delta \} \subset \mathcal{H}_{\delta}$.
+\end{proof}
+
+\begin{definition}
+    Für $\varepsilon$ genügend klein, heißt $span\{\phi_i, \mu_i \leq \varepsilon \}$ $\varepsilon$-naher-Nullraum von $\bar{R}A$.
+\end{definition}
+Mit Hilfe Naher-Nullräume kann den Raum der Niederfrequenz Eigenvektoren der relaxierten Matrix $\bar{R}A$ abgeschätzt werden. \\
+Lemma \ref{lem:lemma1} besagt, dass die Eigenvektoren $\phi$ von $\bar{R}A$ die den kleinsten Eigenwerten entsprechen sind diese
+die typischerweise zu niedriger Konvergenz der Relaxation führen.
+Bei der gedämpften Jacobi Verfahren ist diese Eigenschaft leicht zu sehen: Kleine $\lambda$ entsprechen den Eigenwerten des
+Interpolation-Operators $T_{SOR} = I - wD^{-1}A = I - w\bar{R}A$ näher an 1.
+
+\paragraph{Beispiel}\label{par:beispiel}
+\begin{enumerate}
+    \item Sei $A$ Koeffizientenmatrix des diskretisierten Poisson Problems auf dem Einheitsquadrat mit Gitterweite $h=\frac{1}{N}$
+    \begin{displaymath}
+        \frac{1}{h^2}\begin{bmatrix}
+                         & -1 & \\
+                         -1 & 4 & -1 \\
+                         & -1 &
+        \end{bmatrix}_h
+    \end{displaymath}
+    Für die Dirichlet Randbedingungen sind die Eigenwerte und Eigenfunktionen von $D^{-1}A=\frac{h^2}{4}A$ bekannt:
+    \begin{displaymath}
+        \lambda_{n, m} = (2 - \cos{n\pi h} - \cos{m \pi h}) / 2 \text{ und } \phi_{n,m} = \sin(n\pi x)\sin(m\pi y)
+    \end{displaymath}
+    wobei $n, m = 1, 2, \dots, N-1$.
+    Nämlich sind
+    \begin{displaymath}
+        \lambda_{\min} = \lambda_{1,1} = 1 - \cos{\pi h} = \mathcal{O}(h^2) \text{ und } \lambda_{\max} = \lambda_{N-1,N-1} = 1 + \cos{\pi h} = \mathcal{O}(1)
+    \end{displaymath}
+    und entsprechen der Niederfrequenz und Hochfrequenz Eigenvektoren
+    \begin{displaymath}
+        \phi_{\min} = \sin(\pi x)\sin(\pi y) \text{ und } \phi_{max} = \sin((N-1)\pi x)\sin((N-1)\pi y)
+    \end{displaymath}
+    \item Ein Extremfall: Betrachte die Matrix $\hat{A} > 0$, die die Koeffizientenform
+    \begin{displaymath}
+        \frac{1}{h^2}\begin{bmatrix}
+                         & 1 & \\
+                         1 & 4 & 1 \\
+                         & 1 &
+        \end{bmatrix}_h
+    \end{displaymath}
+    mit Dirichlet Randbedingung besitzt und $h = \frac{1}{N}$.
+    Also $\hat{A}$ ist ähnlich zu $A$ aus dem vorigen Beispiel (Poisson Gleichung) bis zum Vorzeichen Wechsel der Nicht-
+    Diagonalelemente.
+    Folgerung: Die Rolle der geometrischen glatte und nicht-glatte Fehler hat sich völlig getauscht.
+    Algebraische glatte Fehler sind jetzt hochfrequent und algebraische nicht-glatte Fehler sind geometrische glatt geworden.
+    Diese Tatsache sieht man hieraus:
+    \begin{displaymath}
+        \hat{A} = -(A - cI) \text{ mit } c = \frac{\delta}{h^2}
+    \end{displaymath}
+    Also die Eigenwerte und Eigenfunktionen von $D^{-1}\hat{A} = \frac{h^2}{4}\hat{A}$ sind mit denen von $D^{-1}A = \frac{h^2}{4}A$ 
+    ähnlich (wie im ersten Beispiel), nämlich
+    \begin{displaymath}
+        \hat{\lambda}_{n,m} = -\lambda_{n,m} + 1 \text{ und } \hat{\phi}_{n,m} = \phi_{n,m} 
+    \end{displaymath}
+    wobei $n, m = 1, 2, \dots, N-1$.
+    Eine einfache Berechnung zeigt, dass der kleinste und größte Eigenwert von $\hat{D}^{-1}\hat{A}$ und $D^{-1}A$ sind die 
+    selben:
+    \begin{displaymath}
+        \hat{\lambda}_{\min} = \hat{\lambda}_{N-1,N-1} = -\lambda_{\max} + 2 = \lambda_{\min} \text{ und } \hat{\lambda}_{\max} = \hat{\lambda}_{1,1} = -\lambda_{\min} + 2 = \lambda_{\max}
+    \end{displaymath}
+    jedoch sind die zugehörigen Eigenfunktionen getauscht.
+\end{enumerate}
+
+
+
+\newpage

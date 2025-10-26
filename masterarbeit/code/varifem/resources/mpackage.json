@@ -1,0 +1,47 @@
+{
+    "name": "varifem",
+    "version": "1.0.0",
+    "id": "8481a5ce-13e0-4c08-a99a-7c2709b42f37",
+    "formerNames": [],
+    "displayName": "varifem",
+    "summary": "Unified framework for high order variational inequalities",
+    "description": "",
+    "provider": {
+        "name": "AKJ7",
+        "organization": "",
+        "email": "akj123429@gmail.com",
+        "url": "https://github.com/AKJ7/varifem"
+    },
+    "folders": [
+        {
+            "path": "assembly"
+        },
+        {
+            "path": "functions"
+        },
+        {
+            "path": "tests"
+        },
+        {
+            "path": "mesh"
+        },
+        {
+            "path": "quadrature"
+        },
+        {
+            "path": "solvers"
+        },
+        {
+            "path": "spaces"
+        },
+        {
+            "path": "utils"
+        },
+        {
+            "path": "spaces/finiteElements"
+        }
+    ],
+    "dependencies": [],
+    "releaseCompatibility": "",
+    "schemaVersion": "1.0.0"
+}

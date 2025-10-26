@@ -1,0 +1,199 @@
+\section{Algebraic formulation}\label{sec:algebraic-formulation}
+
+\begin{proposition}[Decomposition of the Lagrange space]\label{prop:pos-coef}
+    There exists a basis $(\Gamma_l)_{1\leq l \leq m^b}$ of $\tilde{\Lambda}_h$ such that $\Gamma_h$ can be written
+    as
+    \begin{align*}
+        \Lambda_h = \left\{ \, \sum_{1 \leq i \leq m*} {a_i \Gamma_i} + \sum_{m^* < i \leq m^b}{b_i \Gamma_i}: \forall i \in [1,m^*], a_{i} \geq 0 \text{ and } \forall i \in [m^*+1, m^b], b_i \in \mathbb{R} \, \right\}
+    \end{align*}
+    where $m^* = \dim(\phi_h(V_h))$ and $m^b = \dim(\tilde{\Lambda}_h)$.
+
+    \begin{proof}
+        Let $(\Gamma_l)_{m^* < l \leq m^b}$ be a basis of $\phi_h(\hat{V}_h)$, then all these vectors also belong to
+        $\Lambda_h$ because of assumption~\eqref{eq:discrete1}.
+        Moreover, due to~\eqref{eq:discrete2}, there exists a family $(\gamma_l)_{1\leq l \leq m^*}$ of vectors $\Gamma_h$
+        such that $(\gamma_l)_{m^*<l\leq m^b}$ is also a basis of $\tilde{\Gamma}_h$.
+
+        For all $1\leq l \leq m^*$, $\gamma = \bar{\gamma} + \hat{\gamma}$ with $\hat{\gamma} \in \phi_h(\hat{V}_h)$ and
+        $\tilde{\gamma}_l \in \phi_h(V_h)$.
+        Set $\Gamma_l \coloneqq \tilde{\gamma}_l$.
+        Now, the family $(\Gamma_l)_{1 \leq l \leq m^*}$ is then a basis of $\phi_h(V_h)$ and $(\Gamma_l)_{1 \leq l \leq m^b}$
+        is a basis of $\tilde{\Lambda}_h$.
+        Therefore, the elements of $\Lambda_h$ can be written as linear combinations of $\Gamma_i$, with $\Gamma_i$,
+        basis of $\phi_h(V_h)$ for $1 \leq l \leq m^*$ and $(\Gamma_i)_{m^* < l \leq m^b}$ basis of $\tilde{\Lambda}_h$.
+        Hence:
+        \begin{align*}
+            \Gamma_h = \left\{ \, \sum_{1 \leq i \leq m*} {\tilde{a}_i \Gamma_i} + \sum_{m^* < i \leq m^b}{b_i \Gamma_i}:  \tilde{a}_i,\; b_i \in \mathbb{R} \forall i \in [1,m^b]_{i} \, \right\}
+        \end{align*}
+        As a result of~\eqref{eq:algebraic1}, $\tilde{a}_i\Gamma_i \in \phi_h(V_h) \Leftrightarrow -\tilde{a}_i\Gamma_i \in \phi_h(V_h)$.
+        Hence, a new basis can be constructed with only positive coefficients:
+        \begin{align}
+            a_i \coloneqq
+            \begin{cases}
+                -\tilde{a}_i & \text{if } \tilde{a}_i < 0 \\
+                \tilde{a}_i & \text{if } \tilde{a}_i \geq 0 \\
+            \end{cases}
+        \end{align}
+        Therefore, there exists a representation of $\Lambda_h$:
+        \begin{align*}
+            \Gamma_h = \left\{ \, \sum_{1 \leq i \leq m*} {a_i \Gamma_i} + \sum_{m^* < i \leq m^b}{b_i \Gamma_i}: \forall i \in [1,m^*], a_{i} \geq 0 \text{ and } \forall i \in [m^*+1, m^b], b_i \in \mathbb{R} \, \right\}
+        \end{align*}
+    \end{proof}
+\end{proposition}
+
+
+\begin{proposition}[Alternative representation of $\hat{\Lambda}_h$]\label{prop:alt-lagrange-multipliers}
+    Let $(\xi_l)_{1 \leq l \leq m^b}$ be the dual basis of $(\Gamma_l)_{1\leq l \leq m^b}$, then $\hat{\Lambda}_h$ can
+    be defined as:
+    \begin{align*}
+        \hat{\Lambda}_h \coloneqq \left\{ \, \sum_{1 \leq i \leq m^*}{a_i \xi_i} : a_i \geq 0, \; \forall i \in [1,m^*] \, \right\}
+    \end{align*}
+
+    \begin{proof}
+        Since $(\xi_l)_{1 \leq l \leq m^b}$ is dual to $(\Gamma_l)_{1 \leq l \leq m^b}$, then $\inner{\xi_i}{\Gamma_l} \eqqcolon \delta_{ij}$.
+        Let $v_h \in \hat{\Lambda}_h$, then $v_h$ can be written as linear combination of the dual basis
+        $\xi_l$: $v_h \coloneqq \sum_{l=1}^{m^*} {a_l \xi_l},\, a_l \in \mathbb{R}$.
+        There exists a family of index $I$ such that $a_l < 0, \, \forall l \in I$ and
+        \begin{align*}
+            v_h \coloneqq \sum_{l \in I}{\tilde{a}_l \xi_l} + \sum_{l \in [1,m^*]\setminus I}{a_l \xi_l}
+        \end{align*}
+        Due to~\autoref{eq:discrete1}, the following representation is valid
+        \begin{align*}
+            v_h \coloneqq \sum_{l \in I}{-\tilde{a}_l (-\xi_l)} + \sum_{l \in [1,m^*]\setminus I }{a_l \xi_l}
+        \end{align*}
+        Setting $-\tilde{a}_l \eqqcolon a_l$ and $-\xi_l \eqqcolon \xi_l$, it holds $v \coloneqq \sum_{l = 1}^{m^*} {a_l \xi_l}, \; \forall a_l > 0$.
+    \end{proof}
+\end{proposition}
+
+
+\begin{corollary}[Decomposition of the solution]
+    Let $(\phi_h)_{1 \leq l \leq m^\#}$ be a basis of $V_h$.
+    As a result of Definition~\autoref{prop:pos-coef}, $u_h$ can be decomposed as
+    \begin{align*}
+        u_h = u^0_h + g_h \quad (g_h \in \hat{V}_h)
+    \end{align*}
+    and let $\bm{X}_{1h} \in \mathbb{R}^{m^\#}$ the vector of the components $u^0_h$ in the basis $(\phi_l)_{1\leq l \leq m^\#}$ and
+    $\bm{X}_{3h} \in \mathbb{R}^{m^\#}$ the vector of the components of $\Lambda_h$ in the family $(\xi_l)_{1 \leq l \leq m^*}$ (see~\autoref{prop:alt-lagrange-multipliers}).
+    Denote for simplicity
+    \begin{align*}
+        \bm{X}_h = [\bm{X}_{1h}, \bm{X}_{3h}] \in \mathbb{R}^{m^\#+m^*}
+    \end{align*}
+    $\psi_h \in \tilde{\Lambda}_h$ can be decomposed as $\psi_h = \tilde{\psi}_h + \hat{\psi}_h$ with $\tilde{\psi}_h \in \phi_h(V_h)$
+    and $\hat{\psi}_h \in \phi_h(\hat{V}_h)$, where $\psi_h \in \mathbb{R}^{m^*}$ denotes the vector of the components
+    of $\tilde{\psi}_h$ in the basis $(\Gamma_l)_{1 \leq l \leq m^*}$.
+
+\end{corollary}
+
+\autoref{pro:discrete_mixed_final} can now be turned into the algebraic form:
+
+\begin{problem}[Algebraic formulation of the VI] \label{pro:nonlinear_vi}
+    Find $\bm{X}_h = [\bm{X}_{1h}, \bm{X}_{3h}] \in \mathbb{R}^{m^\#+m^*}$ such that:
+    \begin{subequations} \label{eq:algebraic1}
+    \begin{gather}
+        \mathbb{E}\bm{X}_h = F \\
+        \mathbb{B}^{\intercal}\bm{X}_{1h} - \psi_h \geq 0, \quad \bm{X}_{3h} \geq 0, \quad (\mathbb{B}^{\intercal}{\bm{X}_{1h} - \psi_h})\cdot \bm{X}_{3h} = 0 \label{eq:algebraic2}
+    \end{gather}
+    \end{subequations}
+\end{problem}
+
+In this case $\mathbb{E} \in \mathbb{R}^{m^\#,m^\#+m^*}$ is a rectangular block matrix structure defined as followed
+\begin{align*}
+    \mathbb{E} = [\mathbb{A} \quad -\mathbb{B}]
+\end{align*}
+with $\mathbb{A} \in \mathbb{R}^{m^\#,m^*}$ and $\mathbb{B} \in \mathbb{R}^{m^\#,m^*}$ defined by
+\begin{align*}
+    \mathbb{A}_{l,k} = a_h(\phi_k, \phi_l) \text{ and } \mathbb{B}_{k,j} = b_j(\phi_k, \xi_j), \quad \forall 1 \leq j \leq m^*, \forall 1 \leq l, k \leq m^{\#}
+\end{align*}
+While $\bm{F} \in \mathbb{R}^{m^\#}$ is defined by
+\begin{align*}
+    \bm{F}_k = l_h(\phi_k) - a_h(\xi_h, \phi_k), \quad \forall 1 \leq k \leq m^\#
+\end{align*}
+\autoref{eq:algebraic2} can be turned into a system of equation using functions with a unique feature.
+
+
+\begin{definition}[Complementarity functions]
+    A function $f: \mathbb{R}^m \times \mathbb{R}^m \longrightarrow \mathbb{R}^{m}, \; m \geq 1$ is called a complementarity
+    function (or C-function) if:
+    \begin{align*}
+        \forall (\bm{x}, \bm{y}) \in \mathbb{R}^m\times\mathbb{R}^{m}, \; f(\bm{x}, \bm{y}) = 0 \iff \bm{x} \geq 0, \; \bm{y} \geq 0, \; \bm{x}\cdot \bm{y} = 0
+    \end{align*}
+\end{definition}
+
+\begin{example}[Some C-functions]\label{ex:c_function}
+    There exist several complementarity functions exhibiting different properties.
+    Notable ones include:
+    \begin{enumerate}[(i)]
+        \item \underline{\textbf{The $\min$-function:}}
+        \begin{align*}
+            f_{\min}(\bm{x}, \bm{y})_l \coloneqq \min(\bm{x}_l,\bm{y}_l), \quad \forall 1 \leq l \leq m
+        \end{align*}
+        The $\min$-function is not Frechet-differentiable in its arguments.
+        Indeed, the non-differentiable parts lie on the line in the plane given by the equation $\bm{x}-\bm{y} = \bm{0}$.
+        It however has some distinct non-smoothness properties that will be used later in the upcoming treatment.
+        \item \underline{\textbf{The Mangasarian-function:}}
+        \begin{align*}
+            f_{\text{man}}(\bm{x}, \bm{y})_l = \zeta(|\bm{x}_l-\bm{y}_l|) - \zeta(\bm{y}_l) -\zeta(\bm{x}_l), \quad \forall 1 \leq l \leq m
+        \end{align*}
+        with $\zeta: \mathbb{R} \longrightarrow \mathbb{R}$ a strict increasing function with $\zeta(0) = 0$, is
+        Frechet-differentiable.
+        With $\zeta(t) = t$ we have
+        \begin{align*}
+            f_{\text{man}}(\bm{x}, \bm{y})_l = |\bm{x}_l - \bm{y}_l| - \bm{x}_l - \bm{y}_l = -2\min(\bm{x}_l, \bm{y}_l), \quad \forall 1 \leq l \leq m
+        \end{align*}
+        \item \underline{\textbf{The Fischa-Burmeister-function:}}
+        \begin{align*}
+            f_{\text{FB}}(\bm{x}, \bm{y})_l = \sqrt {\bm{x}_l^2 + \bm{y}_l^2} - (\bm{x}_l + \bm{y}_l), \quad \forall 1 \leq l \leq m
+        \end{align*}
+        is a very interesting C-function as it is both convex and Frechet-differentiable everywhere except at
+        $(\bm{x}_l, \bm{y}_l) = (0,0)$.
+        Moreover, it is continuously differentiable on the entire plane $\mathbb{R}$.
+    \end{enumerate}
+\end{example}
+
+
+\begin{remark}[C-functions in the VI]
+    With C-functions, the complementarity condition~\autoref{eq:algebraic2} can be conveniently written as a single
+    equation: if $X$ solves the \ac{NCP} \autoref{eq:algebraic2}, then
+    \begin{align*}
+        f_{\min}(X) = \min(X, F(X)) = 0
+    \end{align*}
+\end{remark}
+
+
+\begin{corollary}[Algebraic formulation of VI as an unconstrained system]
+    Let $\tilde{C}$ be any C-function, then
+    \begin{align*}
+        \tilde{C}(\mathbb{B}^\intercal \bm{X}_{1h} - \psi_h, \bm{X}_{3h}) = 0 \iff \mathbb{B}^{\intercal}\bm{X}_{1h} - \psi_h \geq 0, \; \bm{X}_{3h} \geq 0, \; (\mathbb{B}^\intercal \bm{X}_{1h} - \psi_h)\cdot \bm{X}_{3h} = 0
+    \end{align*}
+    Is $C: \mathbb{R}^{m^* + m^\#} \longrightarrow \mathbb{R}^{m^*}$ defined by
+    \begin{align*}
+        C(\bm{X}_{h}) = \tilde{C}(\mathbb{B}^\intercal \bm{X}_{1h} - \psi_h, \bm{X}_{3h})
+    \end{align*}
+    then~\autoref{pro:discrete_mixed_final} becomes:
+
+    \begin{problem}[Algebraic formulation of VI with C-functions]\label{pro:vi_c_func}
+        Find $\bm{X}_h = [\bm{X}_{1h}, \bm{X}_{3h}] \in \mathbb{R}^{m^\#+m^*}$ such that
+        \begin{equation}
+            \begin{gathered}
+                \mathbb{E}\bm{X}_h = F \\
+                C(\bm{X}_h) = 0
+            \end{gathered}\label{eq:discrete_problem}
+        \end{equation}
+    \end{problem}
+\end{corollary}
+
+
+\begin{remark}[Differences between algebraic formalutions of the VI]
+    \autoref{pro:vi_c_func} differs from \autoref{pro:nonlinear_vi} in several ways:
+    \begin{enumerate}[(i)]
+        \item \autoref{eq:discrete_problem} is unconstrained whereas \autoref{eq:algebraic1} is constrained, easing
+        the numerical analysis.
+        \item \autoref{eq:discrete_problem} makes use of the same variable $\bm{X}_h$ as the \ac{NCP} \autoref{pro:discrete_setting1},
+        in contrast to~\autoref{eq:algebraic1} which contains an additional variable $\lambda_h$.
+        \item \autoref{eq:algebraic1} retains the same properties as \autoref{eq:discrete_problem}.
+        \item $\tilde{C}$ is not Frechet-differentiable in the case of the $\min$-function.
+        However, the weaker regularity of the C-functions that are locally Lipschitz can be enough to prove convergence
+        properties for a semismooth Newton algorithm by using the Clarke differentiability instead of the classical
+        Frechet-differentiation as will be seen in \autoref{sec:semismooth-newton-method}.
+    \end{enumerate}
+\end{remark}

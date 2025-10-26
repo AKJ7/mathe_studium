@@ -1,0 +1,86 @@
+\section{Examples on contact problems}\label{sec:applications-of-variational-inequalities}
+
+Let $\Omega \subset \mathbb{R}^2$ a smooth connected domain and $\inner{\cdot}{\cdot}_{\Omega}$ a scalar
+product on $L^2(\Omega)$.
+The following are several applications of the abstract \ac{VI} in contact problems.
+
+
+\begin{enumerate}[(i)]
+    \item \underline{\textbf{Obstacle problem:}} $u$, the unknown, represents the displacement of an elastic membrane
+    that cannot penetrate a lower obstacle.
+    Using the abstract framework defined above, this problem can be modeled as:
+
+    Find $u \in K^g = \left\{ \, v \in H^1(\Omega): v = g \text{ on } \partial{\Omega}  \text{ and } \phi(v) = v \geq \psi \in \Omega \, \right\}$
+    such that
+    \begin{align*}
+        \inner{\nabla u}{\nabla(v-u)}_{\Omega} \geq \inner{f}{v-u}_{\Omega} \quad \forall v \in K^g
+    \end{align*}
+    $\psi \in H^1(\Omega)$ denotes the position of the lower obstacle and $g \in H^{1/2}(\Omega)$ the Dirichlet datum
+    of $u$.
+    Both fulfill the compatibility condition $\psi \leq g$ on $\partial\Omega$ to ensure non-emptiness of $K^g$.
+    Moreover, $f \in L^2(\Omega)$ represents a force acting on the membrane.
+    Here, $\phi: \tilde{V} \coloneqq H^1(\Omega) \longrightarrow H^1(\Omega) \eqqcolon \tilde{\Lambda}$ is the identity
+    function and $\Lambda \coloneqq \left\{ \, v \in H^1(\Omega): v \geq 0  \text{ almost everywhere in } \Omega \, \right\}$.
+
+    \begin{figure}[H]
+        \centering
+        \includesvg[width=300px]{contact_problem.svg}
+        \caption[Simple obstacle problem in $\mathbb{R}^1$]{Simple obstacle problem in $\mathbb{R}^1$: The (displacement of the) elastic membrane
+        $u$ is obstructed by the given obstacle $\psi$. On the membrane, tension is created due to the force $f$ exerted upon it.
+        Moreover, $u$ takes the boundary conditions $u(0) = g(0)$ and $u(L) = g(L)$ on the boundary $\partial \Omega$.
+        Here $\Omega = \left[ 0,1 \right]$.
+        }\label{fig:obstacle-problem}
+    \end{figure}
+
+    \item \underline{\textbf{The scalar signorini problem:}} The unknown $u$ represents the position of an elastic
+    membrane in contact with a fixed surface.
+    The boundary of the domain is subdivided as $\partial\Omega = \Gamma_1 \cup \Gamma_2 \cup \Gamma_3$ representing
+    the Dirichlet, the Neumann, and unilateral contact conditions, respectively.
+    The problem reads:
+
+    Find $u \in K^g \coloneqq \left\{ \, v \in H^1(\Omega): v = g \text{ on } \Gamma_1 \text{ and } \phi(v) = -v \geq \psi \text{ almost every on } \Gamma_3 \, \right\}$
+    such that
+    \begin{align*}
+        \inner{\nabla{u}}{\nabla(v -u)}_{\Omega} \geq \inner{f}{v-u}, \quad \forall v \in K^g
+    \end{align*}
+    where $g \in H^{1/2}(\Gamma_1)$, $\psi \in H^{1/2}(\Gamma_3)$ and $f \in L^2(\Omega)$.
+
+    Here $\phi: \tilde{V} \coloneqq H^1(\Omega) \longrightarrow H^{1/2}(\Gamma_3) \eqqcolon \tilde{\Lambda}$ denotes the
+    trace application and $\Gamma \coloneqq \left\{ \, v \in H^{1/2}(\Gamma_3): v \geq 0 \text{ almost everywhere on } \Gamma_3 \, \right\}$.
+
+    \begin{figure}[H]
+        \centering
+        \includesvg[width=300px]{contact_signori_problem.svg}
+        \caption[Scalar Signorini problem in $\mathbb{R}^2$]{An example of a scalar Signorini problem $\mathbb{R}^2$: The
+        boundary of deformable object $\Omega$ is decomposed into $\Gamma_1 \cup \Gamma_2 \cup \Gamma_3$ onto which
+        the forces $g$, $\psi$ and $f$ are applied.
+        }\label{fig:signorini-problem}
+    \end{figure}
+    \item \underline{\textbf{Contact between two membranes:}} $\bm{u} = (u_1, u_2)$ represents in this case at every point
+    of $\Omega$ the position of two membranes laying on top of each other.
+    The problem becomes:
+
+    Find $\bm{u} \in K^g \coloneqq \left\{ \, \bm{v} = (v_1, v_2) \in H^1_{g_1}(\Omega) \times H^1_{g_2}(\Omega): \phi(\bm{v}) = v_1 - v_2 \geq 0 \text { a.e. in } \Omega \, \right\}$
+    such that
+    \begin{align*}
+        \sum_{i=1}^2{\mu_i}\inner{\nabla{u_i}}{\nabla(v_i - u_i)}_\Omega \geq \sum_{i=1}^{2}{\inner{f_i}{v_i - u_i}_\Omega}, \quad \forall \bm{v} \in K^g
+    \end{align*}
+    where $(f_1, f_2) \in \left( L^2(\Omega) \right)^2$ represents the surface forces acting on the two membranes and $\mu_1$, $\mu_2$
+    are positive coefficients representing the tensions of the membranes.
+    Moreover, $(g_1, g_2) \in \left( H^{1/2}(\partial\Omega) \right)^2$ denotes the boundary datum for $\bm{u}$ fulfilling
+    $g_1 \geq g_2$.
+
+    Here $\phi: \tilde{V} \coloneqq \left( H^1(\Omega) \right)^2 \longrightarrow H^1(\Omega) \eqqcolon \tilde{\Lambda}$
+    corresponds at each point of $\Omega$ to the signed distance function between the two membranes and we define
+    $\Lambda \coloneqq \left\{ \, v \in H^1(\Omega): v \geq 0 \text{ almost everywhere in } \Omega \, \right\}$.
+
+    \begin{figure}[H]
+        \centering
+        \includesvg[width=300px]{contact_two_membrane_problem.svg}
+        \caption[Simple Contact between two membranes problem in $\mathbb{R}^1$]{Simple contact between two membranes in $\mathbb{R}^1$: The $u_2$
+        is rested on $u_1$ and obstruct each other. Tension on each membrane is caused by forces $(f_1, f_2)$ and the
+        boundary conditions are given by $u_{i}(0) = g_{i}(0)$, $u_{i}(L) = g_{i}(L)$ for $i \in \left\{ 1,2 \right\}$.
+        Here, $\Omega = \left[ 0,L \right].$
+        }\label{fig:two-membranes-problem}
+    \end{figure}
+\end{enumerate}

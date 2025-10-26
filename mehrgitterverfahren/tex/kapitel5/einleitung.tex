@@ -1,0 +1,39 @@
+\section{Einleitung}\label{sec:einleitung}
+Seit den frühen neunziger Jahren besteht ein starker wachsender Bedarf an effizienten Methoden zur Lösung größer, dünn
+besetzter und unstrukturierte linearer Gleichungssysteme.
+Klassische Lösungsverfahren sind für praktisch relevante Problemgrößen an ihre Grenzen gestoßen und neue hierarsische
+Verfahren mussten entwickelt werden, um die numerische Effizienz zu verbessern.
+Diese Ausarbeitung gibt eine Einführung in die erste auf Hilbertraum orientierte Methode dieser Art, die algebraische
+Mehrgittermethode (AMG).
+Genauer beschränken wir uns auf die theoretische Grundlage zur algebraische Zweigitterverfahren bzw.\ -Methode.
+In diese Methode wird die klassische Mehrgitteridee der Kombination von Glättung mit Grobgitterkorrekturprozessen auf
+gewisse Klassen von Problemen übertragen.
+Neben ihrer Robustheit und Effizienz besteht ein großer Vorteil dieser Methode etwas in ihrer direkten Anwendbarkeit zur
+Lösung verschiedener Typen von elliptischen partiellen Differenzialgleichung auf unstrukturierten, zwei oder dreidimensionalen
+Gittern.
+Weil AMG keine geometrische Information ausnutzt, kann es unmittelbar auch zur Lösung von Problemen eingesetzt werden,
+die keinen direkten geometrischen Hintergrund besitzen, vorausgesetzt die zugrundeliegende linear Operatoren erfüllen
+einige Voraussetzungen.
+
+
+Verwendet man anstatt Termen wie Gitter, Untergitter und Gitterpunkte, Menge von Variablen, Untermenge von Variablen oder
+einzige Variablen, kann das AMG Verfahren formel genauso beschrieben werden wie das geometrische Mehrgitterverfahren.
+Insbesondere Grobgitterdiskretisierung, die in geometrischen Varianten zur Reduktion niederfrequenter Fehler Anteile
+verwendet werden entsprechen jetzt Operatoren bzw.\ Matrizengleichungen reduzierter Dimensionen.
+Jedoch wird die Hierarchie des Gitters a priori nicht gebraucht.
+Zusammengefasst basiert sich die Konstruktion der Hierarchie (inklusiv Wahl des Grobgitters und Operationen auf dem Grobgitter)
+ist Teil des Algorithmus und basiert sich nur auf die algebraische Information des gegebenen Systems.
+Die geometrischen Ansätze verwenden also vorgegeben, fixierte Gitter Hierarchien.
+Somit ist ein Zusammenspiel zwischen Glättung und Grobgitter Korrektur durch Wahl des passenden Glättung-prozesses bestimmt.
+AMG hingegen wählt einen Glätter wie das Gauß-Seidel Relaxationsverfahren aus und erzwingt ein effizientes Zusammenspiel mit
+der Grobgitter Korrektur durch Wahl der passenden Vergröberung und Interpolation.
+Geometrisch betrachtet, AMG vergröbert nur in Richtungen, in denen die Relaxation den Fehler glättet.
+Die Vergröberung ist voll automatisch und ist ein den Gründen warum AMG so flexibel ist.
+Der Preis dafür?
+Eine Vorbereitungsphase, bei der das Problem analysiert wird, die Grobräume konstruiert und die Transfer-Operatoren
+bestimmt werden müssen, bevor nach eine Lösung gesucht wird.
+Außerdem können sie nur auf eine spezifische Klasse von Problemen angewendet werden.
+Des Weiteren werden offensichtliche Eigenschaften der geometrischen Mehrgitterverfahren wie die Fortsetzung von
+Zweigitter auf Mehrgitter, um bessere Lösungen zu erhalten nicht mehr trivial.
+
+\newpage

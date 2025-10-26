@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+
+import argparse 
+import sys
+import os
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description='Convert Inkscape svg to Tex')
+    parser.add_argument('inFile', metavar='inputFile', type=str, help='Input file')
+    parser.add_argument('outFile', metavar='outputFile', type=str, help='Output file')
+
+    args = parser.parse_args()
+
+    os.system('inkscape -D -z --file={} --export-pdf={} --export-latex'.format(args.inFile, args.outFile))
+

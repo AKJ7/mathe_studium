@@ -1,0 +1,107 @@
+\section{Historical context}
+\label{sec:historical-context}
+
+General variational inequalities provide a unified, natural, novel, and simple
+framework to study a wide class of equilibrium problems arising in pure and
+applied science.
+The first formal formulation of a variational problem is the Signorini problem,
+which is in simplest terms to determine the displacements in a heavy, linearly
+elastic body resting on a rigid, frictionless horizontal plane.
+The essential difficulty in this problem is that the region of contact between
+the body and the plane is not known a priori (see~\autoref{fig:simple-signorini}).
+
+\begin{figure}
+    \centering
+    \includesvg[width=200px]{signorini.svg}
+    \caption[Simplified Signorini problem.]{Simplified Signorini problem: The deformable object is lying on a flat surface.}
+    \label{fig:simple-signorini}
+\end{figure}
+
+It is conceivable that the contact set could be especially complicated.
+Fischera~\cite{zbMATH03235902} was the first to study the existence and
+uniqueness of solutions to this problem, which are nonlinear.
+This is because positional fields that satisfy the governing equations are subjected to a unilateral
+constraint that restricts their values to lie in a half-space.
+Now the position field for Signorini's problem (for a non-linearly elastic material)
+may be characterized as the minimizer $p$ of the potential energy functional:
+\begin{equation*}
+    \int_{\Omega}{\phi}(x, \frac{\partial{p}}{\partial{x}})d{x} - \int_{\Omega}{\rho{g\kappa}\cdot pdv}
+\end{equation*}
+on a convex set
+\begin{equation*}
+    \mathscr{K} = \left\{ \, p: p(x)\cdot \kappa \geq 0, \, x \in \partial{\Omega} \, \right\}
+\end{equation*}
+Here $\kappa$ is a unit vector pointing in the upward direction and $g$ the acceleration of gravity.
+
+To see the issues involved in this variational problem, let's analyze its analog, namely, to minimize the
+function:
+\begin{equation*}
+    K \coloneqq [0, \infty] \ni v \longrightarrow \phi(v) \in \mathbb{R}
+\end{equation*}
+If $\phi$ is continuously differentiable and has a minimum $u$ in $K$, then
+\begin{equation*}
+    \phi'(u) = 0 \textrm{ if } u > 0 \text{ and } \phi'(u) \geq 0 \textrm{ if } u = 0
+\end{equation*}
+These restrictions can be unified with as single statement:
+\begin{equation*}
+    \phi'(u)\cdot(v - u) \geq 0, \quad \forall v \in K
+\end{equation*}
+which can be readily generalized to a Banach space setting:
+
+Let $K$ be a closed convex set in a Banach Space $V$, and let $T: K \longrightarrow V'$, not necessarily
+the gradient of a scalar, and $\inner{\cdot}{\cdot}$ a pairing of $V$ and $V'$ ($V'$ the dual space of $V$).
+We then seek to find a $u \in K$ that satisfies the variational inequality:
+\begin{equation}
+    \inner{T(u)}{v - u} \geq 0, \quad \forall v \in K
+    \label{eq:variation_inequality_gen}
+\end{equation}
+Fichera analyzed Signori's problem for linear elasticity using the direct methods of calculus of
+variations, for which he refined some lower continuity theorems.
+He investigated the delicate regularity theory associated with determining the contact region
+and the reactions (Lagrange multipliers) supported there.
+Some of the abstract formalism for variational problems on convex sets had been developed earlier
+in optimal control theory, but this formalism did not deal with singularity questions for partial
+differential equations of the sort that arose in Signorini's problem.
+
+About the same time, Stampacchia~(\cite{SJL_1963-1964___3_1_0, AIF_1965__15_1_189_0, zbMATH03200865})
+confronted variational inequalities in his studies of regularity of
+solutions of elliptic equations (the characterization of the weak form of a sub-solution leads
+to an inequality of the form~\eqref{eq:variation_inequality_gen}) by proving the generalization of the
+Lax-Milgram's theorem (\autoref{th:lax-milgram}) and named the resulting inequalities \enquote{Variational Inequalities}.
+Following Stampacchia's work, F. Jacques-Louis Lions extended the existence requirements of variational
+inequalities and proved validity when parabolic differential operators come into use (see~\cite{zbMATH03220734}).
+
+Over the next couple of years, there was an intensive development of the theory of variational
+inequalities by Bowser, Hartman, Stampacchia, Lions, Lewy, Brezis, and others.
+The abstract theory culminated in the marriage of variational inequalities with pseudo-monotone
+operators in the hands of Brezis and Lions (refer to~\cite{antman}).
+Significant progress on the regularity of solutions was made by the researchers listed above.
+However, many aspects of this question remain to be resolved.
+It is not clear to what extent Fichera's work influenced that of these authors', many of whom
+cited Fichera~\cite{Fichera1973}.
+At least, the solution of the Signorini problem stood for several years as the main concrete
+application of the theory to classical physics.
+As such, it gave promise that the theory had significance beyond the confines of pure analysis.
+This promise was soon realized: numerous applications were made to a host of free surface
+problems in such diverse fields as plasticity, fluid dynamics, plasma physics, filtration,
+melting, etc.
+These are described, along with extensive bibliographies, in the texts of Kinderlehrer and
+Stampacchia~\cite{kinderlehrer}, Friedman~\cite{friedman} and Tsekrekov and Yannacopoulous~\cite{tsekrekos2024variational}.
+Indeed, the subject of variational inequalities now seems dominated by particular applications
+from a wide range of problems.
+The analysis of regularity, however, still remains a source of difficulty that forced
+researchers to accommodate the peculiarities of each special class of problems.
+
+Various extensions and generalizations of \ac{VI}s have been proposed and researched since their initial conceptions by
+Fichera and Stampacchia.
+Extensions for non-convex variational inequalities, which are based on the generalized gradient approach in the sense
+of F.H. Clarke have been suggested and studied by P.D. Panogiotopoulous, who named them Hemivariational Inequalities (\ac{HVI}).
+Details are given in~\cite{panagiotopoulos1983}.
+Furthermore, there exist problems where the admissible space - for the variables and their variations or the involved
+potentials - depend on the solution of the problem.
+This class of implicit \ac{VI}s is called Quasi Variational Inequalities (\ac{QVI}) and was introduced in 1988 by
+Muhammad Aslam Noor as a generalization of the classical \ac{VI}.
+They have been used to model stochastic impulsive control problems in free boundary problems in mechanics and finance.
+
+To this day, the field of \ac{VI} is still an open and heavily researched discipline, attracting not only mathematicians
+but engineers and economists alike and providing a unified way to model and solve problems.

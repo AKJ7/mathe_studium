@@ -1,0 +1,348 @@
+\section{Gesamt- und Einzelschrittverfahren}\label{sec:gesamt--und-einzelschrittverfahren}
+
+\subsection{Konstruktion der Iterationsverfahren}
+Ein generelles iteratives Verfahren zur Lösung von \eqref{eq:equation2} kann wie folgt dargestellt werden:
+\begin{equation}
+    u^m = u^{m-1} + B(f - Au^{m-1}) \label{eq:equation6}
+\end{equation}
+wobei $u^0 \in V$ vorgegeben ist und $B: V' \rightarrow V$ ein linear Operator ist.
+B ist äquivalent zum Inverse von A ($B \approx A^{-1}$).
+
+Da für unsere Zwecke die Symmetrie von $A$ vorausgesetzt ist, es ist auch wunschwert für die Konvergenzanalyse, dass B
+symmetrisch sei.
+Ist das nicht der Fall, so fügen wir einen weiteren Schritt ein
+\begin{equation}
+    \systeme {
+        u^{m-\frac{1}{2}} = u^{m-1} + B(f - Au^{m-1}),
+        u^m = u^{m-\frac{1}{2}} + B'(f-Au^{m-\frac{1}{2}})
+    } \label{eq:equation7}
+\end{equation}
+was wir in der Form
+\begin{equation}
+    u^m = u^{m-1} + \bar{B}(f-Au^{m-1})  \quad m = 1, 2, \dots \label{eq:equation8}
+\end{equation}
+schreiben können.
+Es gilt also $\bar{B} = B' + B - B'AB$ und $I-\bar{B}A = (I-BA)^*(I-BA)$ wegen
+\begin{displaymath}
+    I - \bar{B}A = I - (B' + B - B'AB)A = I - B'A + BA - B'ABA = (I-BA)^*(I-BA)
+\end{displaymath}
+und Lemma \ref{lem:lemma1}.
+
+
+\subsection{Iterationsverfahren}
+Unter der zahlreichen möglichen Varianten werden wir zunäscht einige klassische Methoden betrachten.
+Zu ihrer Herleitung setzen wir voraus, dass für die Diagonalelemente des zu lösenden Gleichungssystems
+\begin{equation}
+    \begin{split}
+        \sum_{j=1}^{n}{a_{ij}x_j} = b_i \mbox{, } \; a_{ii} \neq 0 \mbox{,} \quad \forall i = 1, 2,\dots, n
+    \end{split}
+    \label{eq:equation8}
+\end{equation}
+Jetzt kann die $i$-te Gleichung von \eqref{eq:equation8} nach den $i$-ten Unbekannten $x_i$ aufgelöst werden
+\begin{equation}
+    x_i = -\frac{1}{a_{ii}}\left( \sum_{j=1,j\neq i}^{n}{a_{ij}x_j}-b_i  \right) \mbox{ , } \quad i = 1,2,\dots,n
+    \label{eq:equation9}
+\end{equation}
+Also
+\begin{equation}
+    x_{i}^{k+1} = -\frac{1}{a_{ii}}\left( \sum_{j=1, j\neq i}^{n}{a_{ij}x_j^{(k)} - b_i} \right) \mbox{ , } \quad i = 1, 2, \dots, n
+    \mbox {, } \quad k = 0, 1, \dots
+    \label{eq:equation10}
+\end{equation}
+Hier gilt offenbar $\bar{B} = D^{-1} := diag(a_{11}, a_{22},\dots,a_{nn})^{-1}$.
+
+Da der iterierte Vektor $x^{(k)}$ in \eqref{eq:equation10} als Ganzes in der rechten Seite eingesetzt wird, nennt man
+die Iterationsvorschrift das {\textit{Gesamtschrittverfahren}} oder {\textit{J-Verfahren}} oder {\textit{Jacobi-Verfahren}}.\\
+
+
+Anstatt die rechte Seite von \eqref{eq:equation9} den alten iterierten Vektor einzusetzen, besteht eine naheliegende
+Modifikation, darin, diejenigen Komponenten $x_j^{(k+1)}$, die schon neu berechnet wurden zu verwenden.
+Das ergibt im Fall $n=4$ folgende geänderte Iterationsvorschrift:
+\begin{displaymath}
+    \begin{aligned}
+        x_1^{(k+1)} &= -[& a_{12}x_2^{(k)}& + a_{13}x_3^{(k)}& + a_{14}x_4^{(k)} - b_1] / a_{11} \\
+        x_2^{(k+1)} &= -[a_{21}x_1^{(k+1)}& & + a_{23}x_3^{(k)}& + a_{24}x_4^{(k)} - b_2] / a_{22} \\
+        x_3^{(k+1)} &= -[a_{31}x_1^{(k+1)}& + a_{32}x_2^{(k+1)}& & +a_{34}x_4^{(k)} - b_3] / a_{33} \\
+        x_4^{(k+1)} &= -[a_{41}x_1^{(k+1)}& + a_{42}x_2^{(k+1)}& + a_{43}x_3^{(k+1)}& - b_4] / a_{44}
+    \end{aligned}
+\end{displaymath}
+Generell
+\begin{equation}
+    \begin{split}
+    x_i^{(k+1)} = -\frac{1}{a_{ii}}\left[ \sum_{j=1}^{i-1}{a_{ij}x_j^{(k+1)}} + \sum_{k=i+1}^n{a_{ij}x_j^{(k)} - b_i} \right] \\
+    i = 1, 2, \dots, n \mbox{; } \quad k = 0, 1, \dots
+    \end{split}
+    \label{eq:equation11}
+\end{equation}
+Hier ist $\bar{B}$ der Inverse der unteren Dreiecksmatrix von $A$.
+Die Methode heißt {\it{Einzelschrittverfahren}} oder auch {\it{Gauß-Seidel Verfahren}}.
+
+Die Reihenfolge, in welchen die Komponenten $x_i^{(k+1)}$ des iterierten Vektors $x^{(k+1)}$ berechnet werden, ist wesentlich,
+denn nur so ist diese Iterationsvorschrift explizit (Dies führt jedoch zur Parallelisierungsprobleme).\\
+
+Das Konvergenzverhalten der Iterationsvektoren $x^{(k)}$ gegen den Fixpunkt $x$ kann oft ganz wesentlich verbessert werden,
+wenn die Korrekturen der einzelnen Komponenten mit einem festen {\it{Relaxationsfaktor}} $\omega \neq 1$ multipliziert und
+addiert werden.
+Bei $\omega > 1$ spricht man von {\it{Überrelaxation}}, andernfalls von {\it{Unterrelaxation}}.
+
+Die Korrektur der $i$-ten Komponenten im Fall des Jacobi-Verfahrens ist gemäß \eqref{eq:equation10} gegeben durch
+\begin{displaymath}
+    \Delta x_i^{k+1} = x_i^{(k+1)} - x_i^{(k)} = -\left[ \sum_{j=1}^{n}{a_{ij}x_j^{(k)} - b_i} \right] / a_{ii},  \quad i = 1, 2, \dots, n
+\end{displaymath}
+und das {\it{JOR-Verfahren}} oder auch {\it{gedämpfe Jacobi-Verfahren}} ist gegeben durch
+\begin{equation}
+    \begin{split}
+        x_i^{(k+1)} &= x_i^{(k)} + \omega\Delta x_i^{(k+1)}  \\
+                    &= x_i^{(k)} - \frac{\omega}{a_{ii}}\left[ \sum_{j=1}^{n}{a_{ij}x_j^{(k)} - b_i} \right] \\
+                    &= (1 - \omega) x_i^{(k)} - \frac{\omega}{a_{ii}}{\left[ \sum_{j=1, j\neq i}^n{a_{ij}x_j^{(k)} - b_i}\right]} \\
+        &i = 1, 2, \; \dots, n, \quad k = 0, 1, 2, \dots
+    \end{split}\label{eq:equation5}
+\end{equation}
+oder für $A = (a_{ij})$ und $A = L + D + U$, $D$ Diagonalmatrix, $L, U$ linke untere, bzw. rechte obere Dreieckmatrix,
+$\bar{B} = \omega^{-1}D$ \\
+
+In Analogie dazu resultiert aus den Einzelschrittverfahren \eqref{eq:equation11} mit folgenden Korrekturen
+\begin{displaymath}
+    \Delta x_i^{(k+1)} = x_i^{(k+1)} - x_i^{(k)} = - \left[ \sum_{j=1}^{i-1}{a_{ij}x_j^{(k+1)}} + \sum_{j=1}^n{a_{ij}x_j^{(k)}} -b_i \right] / a_{ii}
+\end{displaymath}
+die Methode der {\it{sukzessiven Überrelaxation}} (Successive Overrelaxation) oder abgekurzt {\it{SOR-Verfahren}}
+\begin{equation}
+    \begin{split}
+    x_i^{(k+1)} &= x_i^{(k)} - \frac{\omega}{a_{ii}}\left[ \sum_{j=1}^{i-1}{a_{ij}x_j^{(k+1)}} + \sum_{j=1}^n{a_{ij}x_j^{(k)}} - b_i \right] \\
+                &= (1-\omega)x_i^{(k)} - \frac{\omega}{a_{ii}}\left[ \sum_{j=1}^{i-1}{a_{ij}x_j^{(k+1)}} + \sum_{j=i+1}^n{a_{ij}x_j^{(k)}} - b_i \right] \\
+        & i = 1, 2, \dots, n \mbox{ ; } k = 0,1,2, \dots
+    \end{split}
+\end{equation}
+Dieser gilt für $\bar{B} = \omega^{-1}D+L$.
+
+\begin{theorem}
+    Sei $A$ SPD. Dann gilt:
+    \begin{enumerate}
+        \item Das gedämpfe Jacobi Verfahren konvergiert, wenn
+        \begin{displaymath}
+            0 < \omega < \frac{2}{\rho(D^{-1}A)}
+        \end{displaymath}
+        \item Das gedämpfe Gauß-Seidel Verfahren konvergiert, wenn
+        \begin{displaymath}
+            0 < \omega < 2
+        \end{displaymath}
+    \end{enumerate}
+\end{theorem}
+
+\begin{proof} \mbox{}
+    \begin{enumerate}
+        \item Das JOR-Verfahren konvergiert, wenn $\rho(T_{JOR}(\omega)) < 1$ mit $T_{JOR}(\omega) = I - \omega D^{-1}A$.\\
+        Da aus $\lambda$ is Eigenwert von $A \iff 1 + \lambda$ ist Eigenwert von $I + A$ folgt: \\
+        $\lambda \in \rho(A) \Rightarrow Ax=\lambda x$, $\forall x \in \mathbb{R}^n$.\\
+        Also $(A+I)x = Ax + Ix = \lambda x + x = (\lambda + 1)x$.\\
+        Somit ist $\lambda + 1$ Eigenwert von $A+I$.\\
+        Sind $\lambda_1, \lambda_2, \dots, \lambda_n$ Eigenwerte von $D^{-1}A$, dann sind $1-\lambda_1, 1-\lambda_2, \dots, 1-\lambda_n$
+        auch Eigenwerte von $C\omega$, also
+        \begin{displaymath}
+            \rho(T_{JOR}(\omega)) = \rho(I-\omega D^{-1}A) < 1 \iff 0 < \rho(\omega D^{-1}A) < 2 \iff 0 < \omega < \frac{2}{\rho(D^{-1}A)}
+        \end{displaymath}
+        \item Zum Beweis verwenden wir die Tatsache, dass das Produkt der $n$ Eigenwerte einer $(n\text{x}n)$-Matrix gleich
+        der Determinante der Matrix ist.
+        Für die Iterationsmatrix $T_{SOR}(\omega) = (D-\omega L)^{-1}\left[ (1-\omega)D + \omega U \right]$ gilt aber
+        unter Beachtung der Dreiecksgestalt von Matrizen
+        \begin{displaymath}
+            \begin{split}
+                |T_{SOR}(\omega)| &= |(D-\omega L)^{-1}\left[ (1-\omega)D + \omega U \right]| \\
+                                  &= |D-\omega L|^{-1} |(1-\omega)D+\omega U| \\
+                                  &= |D|^{-1}(1-\omega)^n|D| \\
+                                  &= (1-\omega)^n
+            \end{split}
+        \end{displaymath}
+        Daraus folgt die Ungleichung
+        \begin{displaymath}
+            \rho(T_{SOR}(\omega))^n \geq \prod_{i=1}^{n}{|\lambda_i|} = |1-\omega|
+        \end{displaymath}
+        und somit $\rho(T_{SOR}(\omega)) \geq |1-\omega|$. \\
+        Damit kann $\rho(T_{SOR}(\omega)) < 1$ höchsten dann gelten, falls $\omega \in (0, 2)$
+    \end{enumerate}
+\end{proof}
+
+
+\subsection{Beispiel}\label{subsec:beispiel2}
+\begin{figure}[h]
+    \centering
+    \def\svgwidth{.5\linewidth}
+    \input{../../img/abb1.pdf_tex}
+    \caption{Gebiet $\Omega$ der Randwertsaufgabe}
+    \label{fig:figure1}
+\end{figure}
+\begin{enumerate}
+    \item Die elliptische Randwertaufgabe
+    \begin{displaymath}
+        \begin{aligned}
+            -\Delta{u} &= 1 \text{ in } \Omega, \\
+            u &= 0 \text{ auf } \Gamma = \partial\Omega
+        \end{aligned}
+    \end{displaymath}
+    soll für das Gebiet $\Omega$ aus Abb. \ref{fig:figure1} gelöst werden.
+    Stellen Sie das lineare Gleichungssystem für die Gitterweite $h=1$ bei lexikographischer und bei schachbrettartiger
+    Nummerierung der Gitterpunkt auf, und kennzeichnen Sie die entstandenen Blockstrukturen.
+    \item Programmieraufgabe: \\
+    Stellen Sie die Formel für das Gesamtschrittverfahren mit und ohne Überrelaxation für allgemeine quadratische
+    Schrittweite $h=\frac{1}{p}$ auf.
+    Lösen Sie es für verschiedene Werte des Relaxationsparameters $\omega$, und ermitteln Sie experimentell den optimalen
+    Wert $\omega_{opt}$.\\
+    Wie entwickelt sich die optimalen $\omega$-Werte der SOR-Methode für kleiner werdende Gitterweiten $h$?\\
+    Für die Programmierung ist es zweckmäßig, die unbekannten Werte in den Gitterpunkten unter Einbeziehung der
+    Dirichlet's Randbedingungen in einem zwei dimensionalen Feld anzuordnen.
+    So können die Iterationsformeln mit Hilfe der benachbarten Werte in der Form von einfachen Anweisungen explizit
+    formuliert werden.
+    Auf diese Weise braucht weder die Matrix $\bm{A}$ noch die rechte Seite $\bm{b}$ definiert zu werden.
+\end{enumerate}
+
+\paragraph{Lösung}
+\begin{figure}[H]
+    \begin{subfigure}[f]{\textwidth}
+        \centering
+        \def\svgwidth{.5\linewidth}
+        \input{../../img/abb2.pdf_tex}
+        \caption{Lexikographische Nummerierung}
+    \end{subfigure}
+    \begin{subfigure}[f]{\textwidth}
+        \centering
+        \def\svgwidth{.5\linewidth}
+        \input{../../img/abb3.pdf_tex}
+        \caption{Schachbrett Nummerierung}
+    \end{subfigure}
+    \caption{Finite-Differenze Diskretisierung der Randwertaufgabe}
+    \label{fig:figure}
+\end{figure}
+\begin{enumerate}
+    \item Die Finite-Differenz Zerlegung der Randwertaufgabe ergibt: $4u_P - u_N - u_W - u_S - u_E = h^{2}f_P$, wobei
+    N, W, S, E die vier Nachbar von P nach den Himmelsrichtungen darstellen. \\
+
+    Bei lexikographischer Nummerierung von links nach rechts und von unten nach oben ergibt sich die Koeffizientenmatrix
+    \[
+        \left(
+    \begin{array}{ccc|cc|cc}
+        4 & -1 & 0 & -1 & 0 & 0 & 0 \\
+        -1 & 4 & -1 & 0 & -1 & 0 & 0 \\
+        0 & -1 & 4 & 0 & 0 & 0 & 0 \\
+        \hline
+        -1 & 0 & 0 & 4 & -1 & -1 & 0 \\
+        0 & -1 & 0 & -1 & 4 & 0 & -1 \\
+        \hline
+        0 & 0 & 0 & -1 & 0 & 4 & -1 \\
+        0 & 0 & 0 & 0 & -1 & -1 & 4 \\
+    \end{array}
+        \right) =
+        \left(
+        \begin{array}{ccc}
+            \bm{A_1} & \bm{B}_1 & \\
+            \bm{B}^{\intercal}_1 & \bm{A}_2 & \bm{B}_2 \\
+            & \bm{B}_2 & \bm{A}_2
+        \end{array}
+        \right)
+    \]
+    Bei schachbrettartiger Nummerierung ergibt sich die Koeffizientenmatrix
+
+    \[
+        \left(
+        \begin{array}{cccc|ccc}
+            4 & 0 & 0 & 0 & -1 & -1 & 0 \\
+            0 & 4 & 0 & 0 & -1 & 0 & 0 \\
+            0 & 0 & 4 & 0 & -1 & -1 & -1 \\
+            0 & 0 & 0 & 4 & 0 & -1 & -1 \\
+            \hline
+            -1 & -1 & -1 & 0 & 4 & 0 & 0 \\
+            -1 & 0 & -1 & -1 & 0 & 4 & 0 \\
+            0 & 0 & -1 & -1 & 0 & 0 & 4 \\
+        \end{array}
+        \right) =
+        \left(
+        \begin{array}{cc}
+            \bm{D_1} & \bm{H}\\
+            \bm{H}^{\intercal} & \bm{D}_2\\
+        \end{array}
+        \right)
+    \]
+    Neben der Platz Sparsamkeit der Schachbrett Nummerierung, erkennt man auch, dass bei der oberen Hälfte der
+    Koeffizientenmatrix die untere diagonale Elemente alle Null sind.
+    Die Abhängigkeit an das vorige iterierten Komponent verschwindet und \eqref{eq:equation11} entspricht somit dem
+    Jacobi Verfahren aus \eqref{eq:equation10}.
+    Verwendet man die analoge Vorgehensweise für die untere Hälfte der Koeffizienten Matrix, so sieht man, dass das
+    Gauß-Seidel Verfahren jetzt parallelisierbar ist.
+
+    \item Die rechnerische Realisierung geben wir hier als Python-Funktion wieder {\it{LaplaceBlock(8, 0.001, [1, 1.5, 2.0], True)}}.
+    Die Ergebnisse unserer Rechnungen sind in Tab. \ref{tab:table1} zusammengefasst.
+
+    Bei feiner werdendem Gitter geht der optimale Relaxationsparameter $\omega_{opt}$ offenbar gegen $2$, und der Aufwandsvorteil
+    des SOR-Verfahrens mit dem optimalen Relaxationsparameter gegenüber dem nicht relaxierten Gauß-Seidel wird immer größer.
+    \begin{table}[H]
+        \centering
+        \begin{tabular}{||c c c c||}
+            \hline
+            $h$ & $\omega_{opt}$ & $I_{SOR}$ & $I_{GS}$ \\ [0.5ex]
+            \hline \hline
+            $1/2$ & $1.42$ & $11$ & $34$ \\
+            $1/4$ & $1.65$ & $24$ & $136$ \\
+            $1/8$ & $1.42$ & $53$ & $543$ \\
+            $1/16$ & $1.82$ & $113$ & $2174$ \\
+            $1/32$ & $1.96$ & $223$ & $8699$ \\
+            \hline
+        \end{tabular}
+        \caption{Optimale Werte $\omega_{opt}$ des Relaxationsparameters für verschiedene Gitterweiten $h$ und die Anzahl
+        der für die Genauigkeit $||u^{(k+1)} - u^{(k)}||_{2} < 0.001$ notwendige Iterationsschritte
+        $I_{SOR}$ und $I_{GS}$ (gleich $I_{SOR}$ mit $\omega = 1$)}
+        \label{tab:table1}
+    \end{table}
+    \begin{lstlisting}[style=mystyle, caption=JOR und SOR Python Programm für verschiedene Gitterweite]
+import numpy as np
+from typing import List
+
+
+def LaplaceBlock(p: int, tau : float, om : List[float], sor: bool)
+    -> List[float]:
+    """
+    :param p: Gitterweite h = 1/p
+    :param tau: Abbruchsgenauigkeit für l2-Norm
+    :param om: Feld der Laenge o
+    :param sor: SOR Algorithmus
+    :return: Feld mit Anzahl der Iterationen pro Relaxationsparameter
+    """
+    form = np.shape(om)
+    laenge = form[0]
+    h = 1/p
+    max_iteration = 50000
+    print(f'Gitterweite {h}, Abbruchsgenauigkeit {tau}, Laenge {laenge},
+        Omega {om}')
+    iterationen = []
+    for omega in om:
+        u = np.zeros([4 * p + 4, 4 * p + 4])
+        ualt = np.copy(u)
+        k = 0
+        f = np.nan
+        uprev = u if sor else ualt
+        for k in range(1, max_iteration + 1):
+            for i in range(1, 4 * p):
+                for j in range(1, 2 * p):
+                    u[i][j] = (1 - omega) * uprev[i][j] + omega *
+                        (1 + uprev[i-1][j] + uprev[i][j-1] +
+                        uprev[i+1][j] + uprev[i][j+1]) / 4
+            for i in range(1, 3 * p):
+                for j in range(2 * p, 4 * p):
+                    u[i][j] = (1 - omega) * uprev[i][j] + omega *
+                        (1 + uprev[i-1][j] + uprev[i][j-1] +
+                        uprev[i+1][j] + uprev[i][j+1]) / 4
+            r = np.linalg.norm(u - ualt, 2)
+            if r < tau:
+                print(f'Iteration {k: 5d}, Omega {omega: 8.4f}, Residuum {r}')
+                f = k
+                break
+            ualt = np.copy(uprev)
+        if k == max_iteration:
+            print(f'Iteration {k: 5d}, Omega {omega: 8.4f}')
+        iterationen.append(f)
+    return iterationen
+
+
+LaplaceBlock(8, 0.001, [1, 1.5, 2.0], True)
+    \end{lstlisting}
+\end{enumerate}
+
+\newpage

@@ -1,0 +1,2 @@
+classdef SemismoothNewton < handle
+end

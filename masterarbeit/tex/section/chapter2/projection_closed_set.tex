@@ -1,0 +1,127 @@
+\section{Projection on closed convex sets}\label{sec:projection-on-closed-convex-set}
+
+Variational inequality problems differ from those calculus of variations and other optimization
+problems by means of optimal solutions in closed convex sets.
+The following lemmas and definitions help set the basis of the analysis.
+
+
+\begin{definition}[Projection operator and the normal cone]
+    Let $V$ be a Hilbert space, with inner product $\inner{\cdot}{\cdot}$ and $C \subset V$ a closed convex
+    set.
+    \begin{enumerate}[(i)]
+        \item The mapping $x \longmapsto \argmin_{x \in C} \frac{1}{2} \norm{x-z}^2$ defines
+        a single-valued mapping
+        \begin{equation*}
+            \Pi_C: V \longrightarrow C
+        \end{equation*}
+        called the projection operator on $C$.
+        \item The normal cone $C$ at any $v \in V$ is defined as:
+        \begin{align*}
+            N_C(v) = \begin{cases}
+                \left\{ \, w \in V: \inner{w}{z - v} \leq 0 \quad \forall z \in C \, \right\}, &  v \in C \\
+                  0 & \text{otherwise}
+               \end{cases}
+        \end{align*}
+    \end{enumerate}
+
+    As shown in~\autoref{fig:closed-projection}, the normal cone is to be understood as a multi-valued map $N_C: V \longrightarrow 2^V$, i.e
+    a map that maps a point $v \in V$ to a set $N_C(v) \subset V$.
+\end{definition}
+
+
+\begin{figure}
+    \centering
+    \begin{subfigure}{.4\textwidth}
+        \centering
+        \includesvg[width=180px]{projection_cone1.svg}
+        \caption{The normal cone $N_C$ at $x \in C$ and test for extrema.}
+    \end{subfigure}
+    \hspace{3em}
+    \begin{subfigure}{.4\textwidth}
+        \centering
+        \includesvg[width=180px]{projection_cone2.svg}
+        \caption{The projection $x^* = P_C(x)$ for $x \notin C$ and its connection with $N_C(x)$.}
+    \end{subfigure}
+    \caption{Geometric representation of the projection on closed convex set.}
+    \label{fig:closed-projection}
+\end{figure}
+
+
+\begin{definition}[Subdifferential]
+    Given $\phi: V \longrightarrow \mathbb{R} \cup\{+\infty\}$, the subdifferential
+    $\partial{\phi}: V \longrightarrow 2^{V}$ is a multivalued-operator (points to a set of mapping)
+    defined by
+    \begin{equation*}
+        \partial{\phi}(x) = \left\{ \, y \in V: \phi(x) + \inner{y}{z - x} \leq \phi(z),\; \forall z \in V \, \right\}
+    \end{equation*}
+    The subdifferential is the generalization of the derivative for nonsmooth functions, and if $\phi \in C^1$,
+    then $\partial\phi(x) = \left\{ D\phi(x) \right\}$, i.e in this case the map is single valued.
+    The subdifferential finds important applications in nonsmooth optimization since:
+    \begin{align*}
+        x^* \in \argmin_{x\in V}\phi(x) \iff 0 \ni \partial\phi(x^*)
+    \end{align*}
+\end{definition}
+
+
+\begin{definition}[Clarke generalized Jacobian]\label{def:clarke_gradient}
+    Let $\phi: V \longrightarrow \mathbb{R}^m$ with V open, be locally Lipschitz at $\bar{x} \in \Omega$.
+    The Clarke generalized Jacobian of $\phi$ at $\bar{x}$ is
+    \begin{align*}
+        \partial\phi(\bar{x}) = \text{convJac}\phi(\bar{x})
+    \end{align*}
+    with $\text{Jac}\phi(\bar{x})$ defined as:
+    \begin{align*}
+        \text{Jac}\phi(\bar{x}) = \partial_{B}\phi(\bar{x}) \coloneqq \left\{ \, \mathbb{H} \in \mathbb{R}^{m\times n}: \mathbb{H} = \lim_{k\rightarrow \infty} J\phi(x^{(k)}), \{x^{(k)}\} \rightarrow \bar{x} \, \right\}
+    \end{align*}
+    In case $m=1$, we speak of (Clarke) generalized gradient of $\phi$.
+
+    The generalized Jacobian extends the concept of derivative to nonsmooth functions.
+    This allows numerical optimization techniques to be applied on functions that are not continuously derivable in the
+    classical sense.
+\end{definition}
+
+\begin{figure}
+    \centering
+    \includesvg[width=200px]{generalized_jacobian.svg}
+    \caption[Generalized Jacobian of $\norm{x}$.]{Generalized Jacobian of $\norm{x}$: At $x=0$, the derivative is the convex set of all vectors from $x=0$.}
+    \label{fig:generalized-jacobian-example}
+\end{figure}
+
+\begin{example}[An example of the generalized Jacobian]
+    Let $\phi(x) = \norm{x}_2$ Euclidean norm in $\mathbb{R}^n$.
+    It is clear that $\phi$ is continuously differentiable everywhere except at the origin.
+    If $x \neq 0$, we have:
+    \begin{align*}
+        \nabla \phi = \frac{x}{\norm{x}_2}
+    \end{align*}
+    Since the Euclidean norm of the gradient of the norm function equal to 1 everywhere except at the origin,
+    it is clear that Jac$\phi(0)$ consists of all vectors with Euclidean norm exactly one.
+    The generalized gradient at origin is the convex hull of this set and therefore:
+    \begin{align*}
+        \partial \norm{0} = \text{conv}(B_1(0))
+    \end{align*}
+    \autoref{fig:generalized-jacobian-example} depicts the effects of the generalized Jacobian in $\mathbb{R}$.
+\end{example}
+
+\begin{proposition}[Properties of the projection operator]
+    Let $C \subset V$ be a closed convex set.
+    Then the projection operator:
+    \begin{enumerate}[(i)]
+        \item is single valued and $x^* = \Pi_C(x)$ is characterized in terms of the variational inequality
+        \begin{equation*}
+            \inner{x - x^*}{z - x^*}_V \leq 0, \quad \forall z \in C
+        \end{equation*}
+        \item is non-expansive
+        \begin{equation*}
+            \norm{\Pi_C(x_1) - \Pi_C(x_2)}_V \leq \norm{x_1 - x_2}_V, \quad \forall x_1, x_2 \in X
+        \end{equation*}
+        \item $x^* \in \Pi_{C}(x) \iff x - x^* \in N_C(x^*)$
+        \item satisfies:
+        \begin{equation*}
+            \norm{\Pi_C(x) - z}^2_V \leq \norm{x-z}^2_V - \norm{x - \Pi_C(x)}^2_V, \quad \forall x \in V, \, z \in C
+        \end{equation*}
+    \end{enumerate}
+    \begin{proof}
+        Refer to~\cite[Proposition 2.16]{tsekrekos2024variational}.
+    \end{proof}
+\end{proposition}

@@ -1,0 +1,40 @@
+\section{Modellproblem und Diskretisierung}\label{sec:modellproblem-und-diskretisierung}
+
+Wir betrachten Randwertprobleme der Form
+\begin{equation}
+    Lu = -\nabla.\alpha(x).\nabla{u} = f, \quad x \in \Omega     \label{eq:equation}
+\end{equation}
+wobei $\alpha: \Omega \rightarrow \mathbb{R}^{d\text{x}d}$ eine Symmetrische Positiv Definite (SPD) Matrix Funktion mit
+\begin{displaymath}
+    \alpha_0||\xi||^2 \leq \xi^{\intercal}\alpha\xi \leq \alpha_1||\xi||^2 , \quad \xi \in \mathbb{R}^d
+\end{displaymath}
+für $\alpha_0$, $\alpha_1$ $> 0$ Konstante, $d = 1, 2, 3$  und $\Omega \subset \mathbb{R}^d$ beschränktes Gebiet mit Rand
+$\Gamma = \partial \Omega$.
+
+Die Variationsformulierung von \eqref{eq:equation} lautet: \\
+Finde $u \in V$, so dass
+\begin{equation}
+    a(u, v) = (f, v) \quad \forall \; v \in V \label{eq:equation3}
+\end{equation}
+$V$ sei ein Vektorraum mit Skalarprodukt $(.,.)$.
+Durch Finite Elemente Diskretisierung des Modellproblems \eqref{eq:equation} erhalten wir ein lineares Gleichungssystem
+\begin{displaymath}
+    A\mu = b, \;  (A)_{i,j} = a(\phi_j, \phi_i) \; \text{und} \; (b)_i = (f, \phi_i) \label{eq:equation1}, \quad i = 1,\dots,N
+\end{displaymath}
+mit $\{\phi_i\}_{i=1}^N$ modale Basis von $V_h$.
+
+Allgemein gilt
+\begin{equation}
+    Au = f \label{eq:equation2}
+\end{equation}
+für die Finite-Differenz und -Elemente Methode, wobei $A: V \rightarrow V'$ SPD und $V'$ Dualraum von $V$ bezeichnen.
+
+Bei den meisten AMG Verfahren wird zuerst die Wahl des Grobraums mit einem gegebenen Glätter optimiert.
+Die meist verwendeten Glätter sind das Gauss-Seidel und (gedämpfte) Jacobi-Verfahren.
+Da diese Glätter maßgeblich konvergieren, ist das resultierende AMG Verfahren auch maßgeblich konvergent.
+Unsere Aufgabe ist zu besorgen, dass diese Konvergenz maßgeblich schnell ist.
+Besonders für Systeme, die aus der Diskretisierung partieller Differenzialgleichungen entstanden sind ist es wünschwert,
+dass das AMG Verfahren gleichmäßig bzgl.\ der Größe des Problems konvergiert.
+Wir nennen so eine Konvergenz \enquote{gleichmäßig Konvergent}.
+
+\newpage

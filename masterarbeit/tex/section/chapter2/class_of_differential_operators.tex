@@ -1,0 +1,205 @@
+\section{A class of differential operators}\label{sec:a-class-of-differential-operators}
+
+Partial differential equations can be modeled using differential operators.
+In the theory of numerical analysis, the resulting discrimination of the sought-after
+solution takes a linear form.
+This can be represented using a bilinear form in the variational inequality.
+
+
+\begin{definition}[Operators, bilinear forms and Variational inequalities] \label{def:bilinear_form}
+    Let $V = W^{1,2}(\Omega)$ or $V = W^{1,2}_0(\Omega)$, $C = K \subset V$ a convex and closed set.
+    We consider the:
+    \begin{enumerate}[(i)]
+        \item Operators in the form
+        \begin{align*}
+            Au \coloneqq - \sum_{i=1}^{N}\frac{\partial}{\partial{x_i}}\left( \sum_{j=1}^{N}a_{ij}\frac{\partial u}{\partial x_j}  \right)  + \sum_{i=1}^{N}{b_i}\frac{\partial u}{\partial x_i} + cu
+        \end{align*}
+        where $\mathbb{A} = (a_{ij})^{j=1,\dots,N}_{i=1,\dots,N}$, $\bm{b} = (b_1,\dots,b_N)$ are given functions of $x$
+        \item A bilinear form: $a: V\times V \longrightarrow \mathbb{R}$ defined by:
+        \begin{align*}
+           a(u, v) & = \int_{\Omega}{\left(\sum_{i=1}^{N}\sum_{j=1}^{N}a_{ij}\frac{\partial u}{\partial{x_i}}\frac{\partial v}{\partial x_j} + \sum_{i=1}^{N}{b_i}\frac{\partial u}{\partial x_i}v + cuv \right) }dx \\
+                   & = \int_{\Omega}a{Du}\cdot{Dv}dx + \int_{\Omega}b \cdot {Du}\,vdx + \int_{\Omega}c\,{u}\,{v}dx, \quad \forall u,v \in V
+        \end{align*}
+        where $Du$ denotes the gradient of the function $u$ and $\cdot$ the Euclidean product in $\mathbb{R}^N$.
+
+        The corresponding weak formulation of the variational inequality is then given by:
+        \begin{equation}
+            a(u, v-u) - \inner{f}{v-u} = \inner{Au - f}{v - u} \geq 0, \quad v \in K\label{eq:vi_as_operator}
+        \end{equation}
+    \end{enumerate}
+\end{definition}
+
+
+\begin{example}[A model variational inequality]
+    Consider:
+    \begin{align*}
+        a(u, v-u) - \inner{f}{v-u} \geq 0, \quad \forall v \in K
+    \end{align*}
+    where $K = \left\{ v \in W^{1,p}(\Omega): v \geq \psi \text{ in } \Omega, v = g \text{ on } \partial\Omega \right\}$.
+
+    $v = g$ on $\partial\Omega$ resumes to $\gamma(v) = g$ where $\gamma$ represents the trace map.
+    Is $g=0$ (homogenous Dirichlet), then $K \subset W^{1,2}_0(\Omega)$ otherwise,  $v -u \in W^{1,2}_0(\Omega)$.
+
+    This variational inequality can be used to model the obstacle problem, which describes the shape taken by an
+    elastic surface $u$ placed onto an obstacle $\psi$, with boundary condition $g$.
+\end{example}
+
+
+\begin{definition}[Coercive and continuous form]
+    Let $a: V \times V \longrightarrow \mathbb{R}$ be a bilinear form on the Hilbert space $V$.
+    Then $a$ is called
+    \begin{enumerate}[(i)]
+        \item coercive if
+        \begin{align*}
+            a(u, u) \geq c_0\norm{u}^2, \quad \text{ for a } c_0 > 0,\; \forall u \in V
+        \end{align*}
+        \item continuous if
+        \begin{align*}
+            |a(u,v)| \leq c_1\norm{u}\norm{v}, \quad \text{ for a } c_1 > 0;  \forall u, \, v \in V
+        \end{align*}
+    \end{enumerate}
+\end{definition}
+
+
+\begin{proposition}[Ellipticity of variational inequality operator]
+    If there exists a constant $\alpha_0 > 0$ such that
+    \begin{align*}
+        \mathbb{A}(\bm{x})\xi\cdot\xi & = \inner{\mathbb{A}(\bm{x})\xi}{\xi} \geq \alpha_0|\xi|^2, \quad \forall\xi \in \mathbb{R}^N, \text{a.e. } \bm{x} \in \mathbb{R}^N
+    \end{align*}
+    then $\mathbb{A}$ is said to fulfill the ellipticity condition.
+
+    Moreover, assume that $\inf_{x\in\Omega}c(x) \geq c_0 > 0$
+    and that $b$ is sufficiently small, for instance $\norm{b}_{L^{\infty}(\Omega)} \leq \left( \frac{\alpha_0}{c_0} \right)^{1/2}$,
+    then the operator $A$ in \autoref{def:bilinear_form} is continuously coercive in $W^{1,2}(\Omega)$.
+
+    \begin{proof}
+        Refer to~\cite[Proposition 2.26]{tsekrekos2024variational}.
+    \end{proof}
+\end{proposition}
+
+To ease the treatment of variational inequalities, bilinear form: $a: V\times V \longrightarrow \mathbb{R}$ will be
+used rather than the elliptic operator $A: V \longrightarrow V'$ with:
+\begin{align*}
+    \inner{Au}{v}_{V',V} & = \int_{\Omega}{\inner{Au}{v}dx}  \\
+                    & = a(u, v), \quad \forall u, v \in V
+\end{align*}
+
+The bilinearity in $a$ implies that the operator $A: V \longrightarrow V'$ is linear.
+Moreover
+\begin{align*}
+   \inner{Au}{u}_{V',V} \coloneqq a(u, u) \geq c_0\norm{u}^2_V, \quad \forall u \in V
+\end{align*}
+and
+\begin{align*}
+    \norm{Au}_{V'} = \sup_{v\in V} \frac{|\inner{Au}{v}_{V',V}|}{\norm{v}_V} \leq c_1\norm{u}_V
+\end{align*}
+corresponding to the monotonicity and continuity condition for $A$.
+
+Due to Riesz representation theorem (\autoref{th:riesz}), there exists a unique element
+$(Au) \in V$ such that
+\begin{align*}
+    a(u,u) = \inner{Au}{u}_{V',V} = \inner{(Au)}{u}_V
+\end{align*}
+and
+\begin{align*}
+    \norm{(Au)}^2_V = \inner{(Au)}{u}_V = \norm{Au}^2_{V'}
+\end{align*}
+The existence result for solutions of elliptic variational inequalities is as follows with the mapping
+$F(u) = Au - f$.
+
+
+\begin{theorem}[Lions-Stamppachia]\label{th:lion_stampacchia}
+    Let $C$ be a closed and convex subset of a Hilbert space $V$ and $a: V\times V \longrightarrow \mathbb{R}$ be a
+    continuous and coercive bilinear form.
+    Then
+    \begin{enumerate}[(i)]
+        \item the variational inequality
+        \begin{equation}
+            u \in K: \quad a(u, v-u) \leq \inner{f}{v-u}, \quad \forall v \in K\label{eq:lion_stamppachia}
+        \end{equation}
+        admits a unique solution for every $f \in V$.
+        \item \label{item:lion_stamppachia} if $a$ is symmetric, then \eqref{eq:lion_stamppachia} is equivalent to the constrained minimization
+        problem:
+        \begin{align}
+            \min_{u\in C}\frac{1}{2}a(u. u) - \inner{f}{u} \label{eq:optimal_constraint}
+        \end{align}
+        \item the solution mapping $S: V \longrightarrow C = K$ (respectively: $S: V' \longrightarrow C = K$) defined
+        by $f \longmapsto S(f) \coloneqq u$ where $u$ is the solution of~\eqref{eq:lion_stamppachia} is a Lipschitz
+        map satisfying:
+        \begin{align*}
+            \norm{S(f_1) - S(f_2)} \leq \frac{1}{c_0}\norm{f_1 - f_2}, \quad \forall f_1, f_2 \in V
+        \end{align*}
+    \end{enumerate}
+
+    \begin{proof}
+        The statements are proven respectively as follow:
+        \begin{enumerate}[(i)]
+            \item The result follows directly from the abstract Lion-Stamppachia theorem~(\autoref{th:abstract_vi}).
+            \item Define the function $v \longmapsto \phi(v)$ by $\phi(v) = \frac{1}{2}a(v, v) - \inner{f}{v}$.
+            Let $u$ be the solutions of \eqref{eq:lion_stamppachia}.
+            Using symmetry and the bilinearity of $a$, we see that
+            \begin{align*}
+                \phi(v) & = \phi(u + (v - u)) = \phi(u) + \frac{1}{2}a(v-u, v - u) + a (v - u, u) - \inner{f}{v-u} \\
+                    & \geq \phi(u)
+            \end{align*}
+            where the coercivity and symmetry properties are used.
+            \item To show that the map is Lipschitz, the coercivity property of $a$ is needed.
+            Let $u_i$ be a solution of \eqref{eq:lion_stamppachia} with $f_i$ on the RHS and $i=1,2$.
+            We take $v=u_2$ in the variational inequality for $u_1$ and $v = u_1$ in the variational inequality
+            for $u_2$ and add to obtain:
+            \begin{align*}
+                a(u_1 - u_2, u_1 - u_2) \leq \inner{f_1 - f_2}{u_1 - u_2}
+            \end{align*}
+            and
+            \begin{align*}
+                c_0\norm{u_1 - u_2}^2_V & \leq a(u_1 - u_2, u_1 - u_2) \\
+                    & \leq \inner{f_1 - f_2}{u_1 - u_2} \\
+                    & \leq |\inner{f_1 - f_2}{u_1 - u_2}| \\
+                    & \leq \norm{f_1 - f_2} \norm{u_1 - u_2}
+            \end{align*}
+            Dividing above inequality by $\norm{u_1 - u_2}$ leads to the desired result.
+        \end{enumerate}
+    \end{proof}
+\end{theorem}
+
+Variational inequalities, although very versatile in their representation and very broad in their applications, are
+difficult to solve numerically.
+The first reason lies in the presence of constraints and inequalities that are challenging to express and solve with numerical means.
+The second reason can be seen in the physical importance of the variable used in the variational inequality problems.
+It is usually more efficient to modify the variational formulation and introduce a pressure term to model the constraints.
+For elasticity problems, for example, computing the stress of the material rather than the displacement leads to easier and better results.
+Another reason for an alternative representation is to look for a weaker variational formulation that corresponds better to the available data.
+
+The mixed finite element formulation of variational inequalities is one such method.
+It eases numerical analysis by introducing pressure terms.
+The solution of the problem is therefore characterized by several field variables, instead of a single one.
+The problem of interest hence takes the following formulation:
+
+\begin{problem}[Mixed formulation of variational inequalities]\label{pro:mixed-formulation-vi}
+    Let $V$ be a Hilbert space and $\Lambda$ a closed convex cone in $V$, with vertices set at origin, and $\psi \in V'$.
+
+    Find a pair $(u,\lambda) \in V\times \Lambda$ such that:
+    \begin{equation}
+        \begin{cases}
+            a(u, v) - b(v, \lambda) = \inner{l}{v}, \quad \forall v \in V \\
+            b(u, \rchi - \lambda) \geq \inner{\rchi - \lambda}{\psi}, \quad \forall \rchi \in \Lambda
+        \end{cases}\label{eq:mixed-formalation-for-vi}
+    \end{equation}
+    where $b: V \times \Lambda \longrightarrow \mathbb{R}$ denotes a continuous, bilinear operator.
+\end{problem}
+
+
+\begin{theorem}[Existence theorem for the mixed variational inequality] \label{th:existence-mixed-variational}
+    If there exists a constant $\beta > 0$ such that
+    \begin{align}
+        \inf_{\rchi \in \Lambda}\sup_{v \in V}\frac{b(v, \rchi)}{\norm{v}_V \norm{\rchi}_{\Lambda}} \geq \beta, \quad \forall v \in V \setminus \{0\},\; \forall \rchi \in \Lambda \setminus \{0\}
+    \end{align}
+    then~\autoref{eq:mixed-formalation-for-vi} and~\autoref{eq:equation2} admits at most one solution. 
+    If either has one solution, then they both have solutions.
+    Furthermore, if $(u^*, \lambda^*)$ solves~\autoref{eq:mixed-formalation-for-vi}, then $u^*$ also
+    solves~\autoref{eq:equation2}.
+
+    \begin{proof}
+        Refer to ~\cite[Theorem 2.1]{mixed-finite-elements}.
+    \end{proof}
+\end{theorem}

@@ -1,0 +1,634 @@
+\section{Contact Problem between two membranes}\label{sec:contact-problem}
+
+The contact problem between two membranes refers to the equilibrium position of two elastic
+membranes in contact with each other, one over the other.
+First studied by the Italian Vergara Caffereli in~\cite{VergaraCaffarelli1971} for the uniformly elliptic linear case, it has
+since then become one of the de facto problems to test variational inequality theorems.
+The physical characteristic of their surface can be expressed as partial differential equations using
+results from the linear elasticity theory:
+
+As a material is subjected to elastic deformation, mechanical potential energy, the elastic energy, is stored
+in its configuration, which can be described using the Einstein notation:
+\begin{align*}
+    W(x, \varepsilon) = a_{ik,jh}(x)\varepsilon_{ik}\varepsilon_{jh}
+\end{align*}
+where $a(x) \coloneqq a_{ik,jh}(x)$ denotes the elastic tensor and
+$\varepsilon = \varepsilon(u) = \varepsilon_{ik}(u) = \frac{1}{2}\left( \frac{\partial u_i}{\partial x_k} + \frac{\partial u_k}{\partial x_i} \right)$
+the infinitesimal strain tensor.
+
+The Cauchy Tensor takes the following form
+\begin{align*}
+    \sigma_{ik} = - \frac{\partial W}{\partial \varepsilon_{ik}}, \quad i, k \in \{1, 2, 3\}
+\end{align*}
+The equilibrium position of the elastic material under an action $f$ minimizes the potential energy
+\begin{align*}
+    I(u) = \int_{\Omega}{W(x,\varepsilon)dx} - \int_{\Omega}{f_i u_i dx} - \int_{\partial\Omega \backslash \Sigma}{g_i u_i d\sigma}
+\end{align*}
+where $u$ belongs to the set of admissible displacements $U_\Sigma$, the set of displacement vectors satisfying
+unilateral constraint boundary conditions.
+\begin{enumerate}[(i)]
+    \item The first part of $I$ denotes the total elastic potential energy on the elastic body,
+    \item The second is the total physical energy due to the body forces (gravitational forces for example),
+    \item The third component is the potential energy due to the surface forces (forces exerted by atmospheric pressure,
+    for example)
+\end{enumerate}
+
+\begin{figure*}
+    \centering
+    \includesvg[scale=0.7]{cauchy_tensor.svg}
+    \caption{Components of the Cauchy-tensor.}
+\end{figure*}
+
+In the case of the contact problem of the membranes, the surface forces can be ignored due to the small thickness
+of the membranes.
+If $u$ is the optimal solution, then using the first variational principle:
+\begin{align*}
+    \restr{\frac{d}{dt}I(u + tv)}{t=0} = - \int_{\Omega}{\sigma_{ik}(u)\varepsilon_{ik}(v)dx} - \int_{\Omega}{f_i v_{i}dx} = 0
+\end{align*}
+When $\Omega \subset \mathbb{R}^2$ and $a_{ik,jh}(x) \equiv \mu$ constant, we get
+\begin{align*}
+     \restr{\frac{d}{dt}I(u + tv)}{t=0} &= -\int_{\Omega}{\diver(\mu \grad u)vdx} - \int_{\Omega}{fvdx} \\
+                                        &= \int_{\Omega}{(-\diver(\mu \grad u) - f)vdx} \\
+                                        &= 0, \quad \forall v \in U_{\Sigma}
+\end{align*}
+Using the fundamentallemma of the calculus of variation (\autoref{th:fundamentallemma}), it follows:
+\begin{align*}
+    -\diver(\mu \grad u) - f = 0
+\end{align*}
+This results in the following problem:
+
+\begin{problem}[Contact problem between two membranes]\label{pro:contact_problem}
+    Find $\bm{u} = (u_1, u_2) \in H^1_{g_1}(\Omega) \times H^1_{g_2}(\Omega)$ such that, for $i \in \{1,2\}$
+    \begin{equation}
+        \begin{cases}
+            -\diver(\mu_i \grad u_i) = f_i & \text{ in } \Omega \\
+            u_i = g_i & \text{ on } \partial\Omega
+        \end{cases}\label{eq:contact_problem}
+    \end{equation}
+    with $u_1 \geq u_2$.
+
+    $\bm{u}$ represents the unknown displacement of the two membranes that cannot penetrate each other.
+    $g_1$ and $g_2$ are given Dirichlet boundary data fulfilling $g_1 \geq g_2$ on $\partial \Omega$,
+    $(f_1, f_2) \in (L^2(\Omega))^2$ denotes acting forces on the corresponding membranes and $\mu_1 > 0,\, \mu_2 > 0$
+    denote the surface tension on the membranes.
+
+    Using Lagrange multipliers $\lambda$, the \autoref{eq:contact_problem} can be turned into its mixed formulation:
+    \begin{equation}
+        \begin{cases}
+            -\mu_1 \Delta u_1 - \lambda = f_1 & \text { in } \Omega \\
+            -\mu_2 \Delta u_2 + \lambda = f_2 & \text { in } \Omega \\
+            u_1 - u_2 \geq 0, \quad \lambda \geq 0, \quad (u_1 - u_2)\lambda = 0 \\
+            u_1 = g_{1}, \quad u_2 = g_2 & \text{ on } \partial \Omega
+        \end{cases}\label{eq:contact_problem_saddle}
+    \end{equation}
+    The Lagrange multipliers $\lambda$ can be thought as the force acting from the lower membrane onto the upper one.
+\end{problem}
+
+\subsection{FEM-Discretization}\label{subsec:fem-discretization}
+Let $p \geq 1$, the space of piecewise $\mathbb{P}_p$-polynomial functions are considered as well as following finite
+elements spaces:
+\begin{itemize}
+    \item $\tilde{\Lambda}_h \coloneqq \left\{ \, v_h \in C^0(\bar{\Omega}): \restr{v_h}{K} \in \mathbb{P}_p(K), \, \forall K \in \mathscr{T}_h \, \right\}$
+    \item $\tilde{V}_h \coloneqq (\tilde{\Lambda}_h)^2$
+    \item $V_h \coloneqq \tilde{V}_h \cap (H^1_0(\Omega))^2$
+    \item $V^g_h \coloneqq \prod_{i=1}^{2}{V_h^{g_i}}$
+    \item $V_h^{g_i} \coloneqq \left\{ \, v_h \in C^0(\bar{\Omega}): \restr{v_h}{K} \in \mathbb{P}_p(K) \, \forall K \in \mathscr{T}_h, \; \restr{v_h}{\partial \Omega} = g_i \, \right\}$
+\end{itemize}
+Moreover, define the Lagrange basis function $\Gamma_l \in \tilde{\Lambda}_h$ associated to the Lagrange node $\bm{x}_l \in \mathscr{V}_l$
+by $\Gamma_l(\bm{x}_k) \coloneqq \delta_{kl}$ and also the discrete non-empty closed convex sets:
+\begin{itemize}
+    \item $K^g_h \coloneqq \left\{ \, \bm{v}_h = (v_{1h}, v_{2h}) \in V^g_h: (v_{1h} - v_{2h})(\bm{x}_l) \geq 0, \forall \bm{x}_l \in \mathscr{V}^{\text{int}}_p \, \right\}$
+    \item $\Lambda_h \coloneqq \left\{ \, v_h \in \tilde{\Lambda}_h: v_h(\bm{x}_l) \geq 0, \forall \bm{x}_l \in \mathscr{V}^{\text{int}}_p \, \right\}$
+    \item $\hat{\Lambda}_h \coloneqq \left\{ \, v_h \in \tilde{\Lambda}_h: \inner{v_h}{\Gamma_l}_\Omega \geq 0, \forall x_{l} \in \mathscr{V}^{\text{int}}_p, \inner{v_h}{\Gamma_l}_\Omega = 0, \forall \bm{x}_l \in \mathscr{V}^{\text{ext}}_p \, \right\}$
+\end{itemize}
+It should be noted that when $p=1$, $K^g_h \subset K^g$, but for $p \geq 2$, $K^g_h \nsubset K^g$.
+However, $\Lambda_h \nsubset \Lambda$ for all $p \geq 1$.
+Since $\psi_h \in \Lambda_h$ with $\chi_h(\bm{x}_l) < 0$, for some $\bm{x}_l \in \mathscr{V}^{\text{ext}}_p$.
+
+Summing and testing~\autoref{eq:contact_problem_saddle} with $v \in H^1_0(\Omega)$ yields:
+\begin{align*}
+    -\mu_1\Delta_1 - \mu_2\Delta_2 = f_1 + f_2 & \iff \sum_{i=1}^{2}{\mu_i \Delta_i}  = \sum_{i=1}^{2}{f_{i}} \\
+    &\iff \int_{\Omega}{\left( \sum_{i=1}{\mu_i \Delta u_i} \right) vdx} = \int_{\Omega}{\sum_{i=1}^{2}{f_i}vdx} \\
+    &\iff \sum_{i=1}^{2}{\mu_i \int_{\Omega}{\nabla u_i \nabla v dx}} = \sum_{i=1}^{2}{\int_{\Omega}{{f_i}vdx}}
+\end{align*}
+
+For all $\bm{v}_h, \bm{w}_h \in \tilde{V}_h$, the following analogon to continuous bilinear and linear forms by:
+\begin{align*}
+    a_h(\bm{v}_h, \bm{w}_h) \coloneqq \sum_{\alpha = 1}^{2}{\mu_\alpha \inner{\nabla{v_{\alpha h}}}{\nabla w_{\alpha h}}}_\Omega, \quad
+    l_h(\bm{v}_h) \coloneqq \sum_{\alpha = 1}^{2}{\inner{f_\alpha}{v_{\alpha h}}}_\Omega
+\end{align*}
+and
+\begin{align*}
+    b_h(\bm{w}_h, \zeta_h) \coloneqq \inner{w_{1h} - w_{2h}}{\zeta_h}_{\Omega}, \quad \forall \bm{w}_{h} \in \tilde{V}_{h}, \forall \zeta \in \tilde{\Lambda}_h
+\end{align*}
+are obtained.
+Applying the framework developed in the previous chapter for $m^b \coloneqq \mathscr{N}_p$ and $2m^* = m^\# = 2\mathscr{N}^{\text{int}}_p$,
+the linear problem with complementarity constraints to solve is given by:
+\begin{align*}
+    \mathbb{E} \coloneqq \begin{bmatrix}
+                     \mu_1 \mathbb{S} & \bm{0} & -\mathbb{I}_d \\
+                      \bm{0} & \mu_2 \mathbb{S}  & \mathbb{I}_d
+    \end{bmatrix}, \quad
+    \bm{F} \coloneqq [\bm{F}_1, \bm{F}_2], \quad
+    \bm{X}_h \coloneqq [\bm{X}^a_{1h}, \bm{X}^b_{2h}, \bm{X}_{3h}]
+\end{align*}
+$\mathbb{S} \in \mathbb{R}^{m^*, m^*}$ denotes here the \ac{FEM} Stiffness matrix defined by $\mathbb{S}_{l,k} = \inner{\nabla \Gamma_l}{\nabla \Gamma_k}_\Omega, \forall 1 \leq k, l \leq m^*$
+and $\bm{F}_i \in \mathbb{R}^{m^*}, i \in \left\{ 1,2 \right\}$ defined by $(\bm{F}_i)_l = \inner{f_i}{\Gamma_l}_\Omega - \mu_i\inner{\nabla g_i}{\nabla \Gamma_l}_\Omega, \forall 1 \leq l \leq m^*$.
+The vectors $\bm{X}^a_{1h}, \bm{X}^b_{2h}$ and $\bm{X}_{3h}$ are the coordinates (up to Liftings) of $u_{1h}, u_{2h}$ in
+the basis $(\Gamma_l)_{1 \leq l \leq m^*}$ and $\lambda_l$ in $(\xi_l)_{1 \leq l \leq m^*}$.\par
+The complementarity constraints now read:
+\begin{align*}
+    \bm{X}^a_{1h} - \bm{X}^b_{2h} \geq 0, \quad \bm{X}_{3h} \geq 0, \quad (\bm{X}^a_{1h} - \bm{X}^b_{2h})\cdot X_{3h} = 0
+\end{align*}
+
+
+\subsection{dG-Discretization}\label{subsec:dg-discretization}
+For the \ac{dG}-method, the following spaces are considered:
+\begin{itemize}
+    \item $\tilde{\Lambda}_h \coloneqq \left\{ \, v_h \in L^2(\Omega): \restr{v_h}{K} \in \mathbb{P}_p(K), \, \forall K \in \mathscr{T}_h \, \right\} \nsubset \tilde{\Lambda}$
+    \item $\tilde{V}_h \coloneqq \left\{ \, \bm{v}_h \coloneqq (v_{1h}, v_{2h}) \in (L^2(\Omega))^2 : \restr{\bm{v}_h}{K} \in (\mathbb{P}_{p}(K))^2 \; \forall K \in \mathscr{T}_h \text{ on } \partial\Omega \,\right\} \nsubset \tilde{V}$
+    \item $V_h \coloneqq \left\{ \, \bm{v}_h \in \tilde{V}_h: \bm{v}_h = 0 \text{ on } \partial \Omega \, \right\} \nsubset V$
+    \item $V^g_h \coloneqq \prod_{i=1}^{2}{V_h^{g_i}} \nsubset V^g$
+    \item $V_h^{g_i} \coloneqq \left\{ \, v_h \in L^2(\bar{\Omega}): \restr{\bm{v}_h}{K} \in \mathbb{P}_p(K) \text{ } \forall K \in \mathscr{T}_h, \restr{v_h}{\partial \Omega} = g_i \, \right\}$
+\end{itemize}
+The discrete convex sets are given by
+\begin{itemize}
+    \item $K^g_h \coloneqq \left\{ \, \bm{v}_h = (v_{1h}, v_{2h}) \in V^g_h: \restr{(v_{1h} - v_{2h})}{K}(\bm{x}_l) \geq 0, \forall \bm{x}_l \in \mathscr{V}^{\text{int}}_p, \forall K \in \mathscr{T}_h \, \right\} \nsubset K^g$
+    \item $\Lambda_h \coloneqq \left\{ \, v_h \in \tilde{\Lambda}_h: \restr{v_h}{K}(\bm{x}_l) \geq 0, \forall \bm{x}_l \in \mathscr{V}^{\text{int}}_p, \forall K \in \mathscr{T}_h \, \right\} \nsubset \Lambda$
+    \item $\begin{aligned}[t] \hat{\Lambda}_h \coloneqq \left\{ \, v_h \in \tilde{\Lambda}_h: \inner{\restr{v_h}{K}}{\restr{\Gamma_l}{K}}_K  \geq 0, \forall K \in \mathscr{T}_h, \forall \bm{x}_{l} \in \mathscr{V}^{\text{int}}_p, \inner{\restr{v_h}{K}}{\restr{\Gamma_l}{K}}_K = 0, \right. \\
+        \left. \forall K \in \mathscr{T}_h, \forall \bm{x}_l \in \mathscr{V}^{\text{ext}}_K \, \right\}  \end{aligned}$
+\end{itemize}
+Here, the number of Lagrange basis functions is denoted by $m^b \coloneqq \frac{1}{2}(p+1)(p+2)\mathscr{N}_T$.
+$(\Gamma_l)_{1\leq l \leq m^b}$ is the basis of $\tilde{V}_h$ such that for all $l \in [1, m^b]$, there exists a $K \in \mathscr{T}_h$ such that the
+support of $\Gamma_l$ is in $K$ and $\Gamma_l$ takes value one at one Lagrange nodes of $K$ and zero at the other
+Lagrange nodes.
+
+Testing~\autoref{pro:contact_problem} with $v \in V_h$ and integrating by parts results in:
+\begin{align*}
+    \int_{\Omega}{fv}dx &= \int_{\Omega}{-\mu\Delta u \cdot v}dx \\
+                        &= \mu\sum_{K \in \mathscr{E}_h}{\int_{T}{\nabla u \nabla v} dx} - \mu \sum_{F \in \mathscr{E}_h} {\int_{F}{\eta\nabla u \cdot v dx}}
+\end{align*}
+Additionally:
+\begin{align*}
+    \sum_{F \in \mathscr{E}_h^I}{\int_{F}{(\eta \nabla u) \cdot v}dx} + \sum_{F \in \mathscr{E}_h^0}{\int_{K}{([[\nabla u]]v)\eta dx}}
+\end{align*}
+due to $\eta_F = \eta_{+} = \eta_{-}$ for all $F \in \partial \Omega$.
+Hence, $[[\nabla u]] \equiv \nabla u$ on $\partial \Omega$.
+
+Lifting $a_i = \restr{(\nabla u)}{K_i}, b_i = \restr{v}{K_i}$, $i \in \{1,2\}$ yields:
+\begin{align*}
+    [[(\nabla u)v]] &= a_{1}b_1 - a_{2}b_{2} \\
+                    &= \frac{1}{2}(a_1 + a_2)(b_1 + b_2) + (a_1 - a_2)\frac{1}{2}(b_1 + b_2) \\
+                    &= \{\{ \nabla u\}\}[[v]] + [[\nabla u]]\{\{v\}\}
+\end{align*}
+As a result and accounting for the boundary faces $\{\{v\}\} = [[v]] = v, \forall \restr{v}{\partial \Omega}$
+\begin{align*}
+    \sum_{F \in \mathscr{E}_h}{\int_{F}{(\eta \nabla u)v dx} } = \sum_{F \in \mathscr{E}_h^0}{\int_{F}{\eta\{\{\nabla u\}\}[[v]]dx}} -  \sum_{F \in \mathscr{E}_h^I}{\int_{F}{\eta [[\nabla u]]\{\{v\}\} dx} }
+\end{align*}
+Because $u \in V \coloneqq V_h \cap H^1_0(\Omega)$:
+\begin{align*}
+    [[u]] = 0, \quad \forall F \in \mathscr{E}_h^0 \\
+    \eta [[\nabla u]] = 0, \quad \forall F \in \mathscr{E}_h^I
+\end{align*}
+leading to
+\begin{align*}
+    \sum_{F \in \mathscr{E}_h}{\int_{F}{(\eta \nabla u)v dx} } = \sum_{F \in \mathscr{E}_h}{\int_{F}{- \eta [[\nabla u]]\{\{v\}\} + \eta\{\{\nabla u\}\}[[v]] dx}}
+\end{align*}
+
+The components of the variational formulations are given by the following bilinear forms:
+\begin{align*}
+    a_h(v_h, w_h) \coloneqq \sum_{i=1}^{2}{\mu_i \mathscr{A}_h(v_{ih}, w_{ih})}, \quad \mathscr{A_h} \coloneqq \sum_{K \in \mathscr{T}_h}{\inner{\nabla v_{ih}}{\nabla w_{ih}}_K + \delta_h\inner{v_{ih}}{w_{ih}}}
+\end{align*}
+To force coercivity on the bilinear component $\mathscr{A}_h$, the Symmetric Interior Penalty Galerkin (SIPG) method
+is used for the choice of $\delta_h$.
+For all $v_h, w_h \in \tilde{\Lambda}_h$:
+\begin{align*}
+    \delta_h & \coloneqq -\sum_{F \in \mathscr{E}_h}\inner{\{\{\nabla w_h \}\}_F [[v_h]]_F + \{\{\nabla v_h\}\}_F [[w_h]]_G}{1}_F + \sum_{F\in \mathscr{E}}{\frac{\gamma}{h_F}\inner{[[w_h]]_F}{[[v_h]]_F}_F}
+\end{align*}
+Alternatively, in case of the Nonsymmetric Interior Penalty Galerkin (NIPG) method:
+\begin{align*}
+    \delta_h & \coloneqq -\sum_{F \in \mathscr{E}_h}\inner{\{\{\nabla w_h \}\}_F [[v_h]]_F - \{\{\nabla v_h\}\}_F [[w_h]]_G}{1}_F + \sum_{F\in \mathscr{E}}{\frac{\gamma}{h_F}\inner{[[w_h]]_F}{[[v_h]]_F}_F}
+\end{align*}
+In the SIPG method $\gamma > 0$ needs to be selected large enough to enforce coercivity of $\mathscr{A}_h$ (See~\cite[Lemma 4.12]{dipietro2012mathematical}),
+while it can be selected arbitrary in the NIPG method.
+
+Lastly, the linear form of the variational formulation is given by:
+\begin{align*}
+    l_h(\bm{w}_h) \coloneqq \sum_{i=1}^{2}\sum_{K\in \mathscr{T}_h}{\inner{\restr{f_i}{K}}{\restr{w_{ih}}{K}}_K}, \quad \forall \bm{w}_h \in \tilde{V}_h
+\end{align*}
+Considered is the mixed problem (\autoref{pr:discrete_mixed_formulation}) with
+\begin{align*}
+    b_h(\bm{w}_h, \zeta) \coloneqq \sum_{K \in \mathscr{T}_h}{\inner{\restr{w_{1h}}{K} - \restr{w_{2h}}{K}}{\restr{\zeta_h}{K}}_K}, \quad \forall \bm{w}_h \in \tilde{V}_{h}, \forall \zeta_h\in \tilde{\Lambda}_h
+\end{align*}
+Following~\autoref{ch:unified-framework-for-the-high-order-discretization-of-variational-inequalities}, the following
+component of~\autoref{eq:algebraic1} can be formulated using
+\begin{align*}
+    \mathbb{E} \coloneqq \begin{bmatrix}
+                             \mu_1 \mathbb{S} & \bm{0} & -\mathbb{I}_d \\
+                             \bm{0} & \mu_2 \mathbb{S}  & \mathbb{I}_d
+    \end{bmatrix}, \quad
+    \bm{F} \coloneqq [\bm{F}_1, \bm{F}_2], \quad
+    \bm{X}_h \coloneqq [\bm{X}^a_{1h}, \bm{X}^b_{2h}, \bm{X}_{3h}]
+\end{align*}
+$m^*$ denotes the number of local/internal degrees of freedom, while $\mathbb{S} \in \mathbb{R}^{m^*, m^*}$ the stiffness
+matrix defined by $\mathbb{S}_{l,k} \coloneqq \mathscr{A}_h(\Gamma_k, \Gamma_l)$.
+The load vector is given by $(\bm{F}_i)_l \coloneqq \sum_{K\in\mathscr{T}_h}{\inner{f_i}{\Gamma_l}_K} - \mu_\alpha\mathscr{A}_h(g_{ih}, \Gamma_l)$.
+
+The complementarity constraints are given for all elements $K \in \mathscr{T}_h$ this time by:
+\begin{align*}
+    \restr{\bm{X}^a_{1h}}{K} - \restr{\bm{X}^b_{2h}}{K} \geq 0, \quad \restr{\bm{X}_{3h}}{K} \geq 0, \quad (\restr{\bm{X}^a_{1h}}{K} - \restr{\bm{X}^b_{2h}}{K})\cdot \restr{\bm{X}_{3h}}{K} = 0
+\end{align*}
+where $\restr{\bm{X}^a_{1h}}{K}$, $\restr{\bm{X}^b_{2h}}{K}$ and $\restr{\bm{X}_{3h}}{K}$ denote the coordinate of the
+discretized solutions $\restr{u_{1h}}{K}$, $\restr{u_{2h}}{K}$ and $\restr{\lambda_{h}}{K}$ in the element $K \in \mathscr{T}_h$ respectively.
+
+
+\subsection{HHO discretization}\label{subsec:hho-discretization}
+Using the \ac{HHO}-method, the displacement of each membrane is represented by a $\mathbb{P}_p$-polynomial function
+in every cell $K \in \mathscr{T}_h$ and a $\mathbb{P}_{p-1}$-polynomial function on every edge $F \in \mathscr{E}_h$,
+for $p \geq 1$.
+For the sake of simplicity, the following spaces can therefore be introduced:
+\begin{equation}
+    \hat{U}_h \coloneqq \prod_{K \in \mathscr{T}_h}\mathbb{P}_{p - 1}(K) \times \prod_{F \in \mathscr{E}_h} \mathbb{P}_{p}(F)\label{eq:hho_spaces}
+\end{equation}
+and for $K \in \mathscr{T}_h$
+\begin{align*}
+    \hat{U}_K \coloneqq \mathbb{P}_{p}(K) \times \prod_{F \in \mathscr{E}_K}\mathbb{P}_{p-1}(F)
+\end{align*}
+as such that contain the polynomials attached to the cell $K$ and its surrounding edges.
+With $\mathscr{E}_K \coloneqq \left\{ \, F \in \mathscr{E}_h : F \subset \partial K \, \right\}$, the set of edges is
+represented.
+To stay in accordance with the discretizations of the previous methods, the following vector spaces are also introduced:
+\begin{itemize}
+    \item $\tilde{V}_h \coloneqq (\hat{U}_h)^2$
+    \item $V_h \coloneqq \left\{ \, v_h \in \tilde{V}: \restr{v_h}{\partial \Omega} = 0 \, \right\}$
+    \item $V^g_h \coloneqq \left\{ \, v_h \in \tilde{V}: \restr{v_h}{\partial \Omega} = g \, \right\}$
+\end{itemize}
+Here, $\restr{v_h}{\partial \Omega}$ denotes the polynomials attached to the faces of the elements composing $\Omega$.
+\begin{equation}
+    \tilde{\Lambda}_h \coloneqq \prod_{K \in \mathscr{T}_h} \mathbb{P}_{p}(K)\label{eq:hho_lambda}
+\end{equation}
+For every cell $K \in \mathscr{T}_h$ denotes the gradient reconstruction operator:
+\begin{align*}
+    \bm{G}_K: \hat{V}_K \longrightarrow \mathbb{P}_{p}(K, \mathbb{R}^2)
+\end{align*}
+such that for all $\hat{v}_K \in \hat{V}_K$ and for all $\bm{q} \in \mathbb{P}_{p}(K;\mathbb{R}^2)$, we have
+\begin{align*}
+    \inner{\bm{G}_K(\hat{v}_K)}{\bm{q}}_K \coloneqq \inner{\nabla v_K}{\bm{q}}_K + \sum_{F \in \mathscr{E}_h}{\inner{v_h - v_K}{\bm{q}\cdot\bm{\eta}_K}_F}
+\end{align*}
+with $\mathbb{P}_{p}(K, \mathbb{R}^2)$ denotes the set of vector-valued polynomials of degree at most $p$ and
+$\bm{\eta}_K$ is the outward unit vector to the element $K$.
+
+The gradient $\bm{G}_K$ has some unique characteristics: it takes into account the value of the polynomials attached to
+the cell $K$ and to the surrounding edges.
+Moreover, it approximates the continuous gradient at optimal rate.
+
+In analogy to the previous definitions, the following components of the variational formulation are introduced:
+\begin{gather}
+    a_h(\bm{v}_h, \bm{w}_h) \coloneqq \sum_{i=1}^{2}{\mu_{i} \mathscr{A}_h(\hat{v}_{ih}, \hat{w}_{ih})}, \quad l_h(\bm{w}_h) \coloneqq \sum_{K \in \mathscr{T}_h}{\sum_{i=1}^{2}{\inner{f_i}{w_{iK}}_K}} \\
+    b_h(\bm{w}_h, \chi_h) \coloneqq \sum_{K \in \mathscr{T}_h}{\inner{w_{1K} - w_{2K}}{\chi_K}_K}
+\end{gather}
+where $\hat{v}_K$, $\hat{w}_K \in \hat{U}_h$ and
+\begin{align*}
+    \mathscr{A}_h(\hat{v}_h, \hat{w}_h) \coloneqq \sum_{K \in \mathscr{T}_h}{\left( \inner{\bm{G}_K(\hat{v}_K)}{\bm{G}_K(\hat{w}_K)}_K + h_K^{-1}\sum_{K \in \mathscr{E}_K}{\inner{\prod_{F}^{p-1}(v_K - v_F)}{w_K - w_F}_F} \right)}
+\end{align*}
+where $\prod_{F}^{p-1}$ denotes the coercive $L^2$-projector onto $\mathbb{P}_{p - 1}(F)$.
+
+This approach suggests that the complementarity constraints are only imposed on the cell unknowns and not on the polynomials
+attached to the edges, so that $\phi_h$ can be defined by
+\begin{align*}
+    \restr{\phi_h(\bm{v}_h)}{K} \coloneqq v_{1K} - v_{2K}, \quad \forall K \in \mathscr{T}_h, \, \forall v_h \in \hat{V}_h
+\end{align*}
+The nonempty convex set is then given by:
+\begin{itemize}
+    \item $K^g_h \coloneqq \left\{ \, \bm{v}_h \in V^g_h : v_{1K}(\bm{x}_l) - v_{2K}(\bm{x}_l) \geq 0, \forall K \in \mathscr{T}_h, \, \forall \bm{x}_l \in \mathscr{V}_K \, \right\}$
+    \item $\Lambda_h \coloneqq \left\{ \, v_h \in \hat{\Lambda}_h: \restr{v_h}{K}(\bm{x}_l) \geq 0, \forall \bm{x}_l \in V_K, \forall K \in \mathscr{T}_h \, \right\} \nsubset \Lambda$
+    \item $\hat{\Lambda}_h \coloneqq \left\{ \, v_h \in \tilde{\Lambda}_h : \inner{\restr{v_h}{K}}{\restr{\Gamma_l}{K}}_K \geq 0, \forall K \in \mathscr{T}_h, \, \forall \bm{x}_l \in \mathscr{V}_K \, \right\}$
+\end{itemize}
+here, $(\Gamma_l)_{1\leq l \leq m_l}$ denotes the Lagrange basis as defined in~\autoref{lem:lagrange_spaces}.
+The degree of freedom for the edges unknowns is equivalent to the \ac{FEM}: $m_c \coloneqq m^* \coloneqq \frac{1}{2}(p+1)(p+2)\mathscr{N}_{\varepsilon}$.
+This number also represents the number of basis functions attached to the cells.
+
+Using~\eqref{eq:hho_spaces} and~\eqref{eq:hho_lambda}, the \ac{DOF}s $(\Gamma_l)_{1 \leq l \leq m_c}$ of $\tilde{\Lambda}_h$ can
+be extended with the basis of edges functions $(\beta_l)_{1 \leq l \leq m_F}$ to get the basis of $\hat{u}_h$, where
+$m_F \coloneqq \mathscr{N}_{\varepsilon}^{\text{int}}p$ with $\mathscr{N}_\varepsilon^{\text{int}}$ denotes the
+number of internal edges.
+
+Finally,~\autoref{eq:algebraic1} can be solved using:
+\begin{align*}
+    \mathbb{E} \coloneqq \begin{bmatrix}
+                             \mu_1\mathbb{S}_{CC} & \mu_1\mathbb{S}_{CF} & \bm{0} & \bm{0} & -\mathbb{I}_d \\
+                             \mu_1\mathbb{S}_{FC} & \mu_1\mathbb{S}_{FF} & \bm{0} & \bm{0} & \bm{0} \\
+                             \bm{0} & \bm{0} & \mu_2\mathbb{S}_{CC} & \mu_2\mathbb{S}_{CF} & \mathbb{I}_d \\
+                             \bm{0} & \bm{0} & \mu_2\mathbb{S}_{FC} & \mu_2\mathbb{S}_{FF} & \bm{0}
+    \end{bmatrix}, \quad
+    \bm{F} \coloneqq \begin{bmatrix}
+                         \bm{F}_1 \\
+                         \bm{0} \\
+                         \bm{F}_2 \\
+                         \bm{0}
+    \end{bmatrix}, \quad
+    \bm{X}_h \coloneqq \begin{bmatrix}
+                           \bm{X}^a_C \\
+                           \bm{X}^a_F \\
+                           \bm{X}^b_C \\
+                           \bm{X}^b_F \\
+                           \bm{X}_{3h}
+    \end{bmatrix}
+\end{align*}
+The matrices $\mathbb{S}_{CC} \in \mathbb{R}^{m_C, m_C}$, $\mathbb{S}_{CF} \in \mathbb{R}^{m_C, m_F}$, $\mathbb{S}_{FC} \in \mathbb{R}^{m_F, m_C}$
+and $\mathbb{S}_{FF} \in \mathbb{R}^{m_F, m_F}$ are respectively defined by
+\begin{description}
+    \item $(\mathbb{S}_{CC})_{l,K} \coloneqq \mathscr{A}_h(\Gamma_K, \Gamma_l), \quad \forall 1 \leq l, K \leq m_C$,
+    \item $(\mathbb{S}_{CF})_{l,K} \coloneqq \mathscr{A}_h(\beta_K, \Gamma_l), \quad \forall 1 \leq l \leq m_C, \, \forall 1 \leq K \leq m_F$,
+    \item $(\mathbb{S}_{FC})_{l,K} \coloneqq \mathscr{A}_h(\Gamma_K, \beta_l), \quad \forall 1 \leq l \leq m_F, \, \forall 1 \leq K \leq m_C$,
+    \item $(\mathbb{S}_{FF})_{l,K} \coloneqq \mathscr{A}_h(\beta_K, \beta_l), \quad \forall 1 \leq l, K \leq m_F$
+\end{description}
+$\bm{X_h} \in \mathbb{R}^{3m_C + 2m_F}$ denotes the solution and contains the cells and edges \ac{DOF}s of the first displacement
+represented by $\bm{X}^\alpha_C \in \mathbb{R}^{m_C}$ and $X^{\alpha}_F \in \mathbb{R}^{m_F}$.
+Analogly, $X^b_C \in \mathbb{R}^{m_C}$ and $X^b_F \in \mathbb{R}^{m_C}$ of the second displacement, while $X_{3h} \in \mathbb{R}^{m_F}$
+for the cell \ac{DOF}s of the Lagrange multipliers.
+$\bm{F}_{\alpha} \in \mathbb{R}^{m_C}$ is defined by $(F_\alpha)_l \coloneqq \inner{f_{\alpha}}{\Gamma_l}_{\Omega} \, \forall 1 \leq l \leq m_C$.
+
+
+\subsection{Testcase 1: Smooth Lagrange function}\label{subsec:testcase-1:-smooth-lagrange-function}
+A simple practical example with real data is set into practice to verify the afore-developed framework.
+For this purpose, given are the following analytical solution to~\autoref{pro:contact_problem} by the
+radial-symmetric functions:
+\begin{align*}
+    u_1(r) \coloneqq -u_2(r) \coloneqq \begin{cases}
+        (r^2 - R^2)^N & \text{, if } r > R \\
+         0 & \text{otherwise}
+    \end{cases}
+\end{align*}
+and
+\begin{align*}
+    \lambda(r) \coloneqq \begin{cases}
+                     0 & \text{, if } r \geq R \\
+                     1000r^3(R^2 - r^2)^3 & \text {otherwise}
+    \end{cases}
+\end{align*}
+where $r = \sqrt{(x - 0.5)^2 + (y - 0.5)^2}$ denotes the distance to the center of the domain $\Omega = (0,1)^2$.
+The radius of the disk where contact occurs is given by $R = 1/3$ and $N=6$ is chosen to achieve smoothness of the
+membranes.\par
+The forces acting on the membranes are defined by:
+\begin{align*}
+    f_1(r) \coloneqq -f_2(r) \coloneqq \begin{cases}
+                                           -4N(r^2 - R^2)^{N-2}(Nr^2 - R^2) & \text{, if } r \geq R \\
+                                           -1000r^3(R^2 - r^2)^{3} & \text{, otherwise}
+    \end{cases}
+\end{align*}
+The tensions of the upper and lower membranes $\mu_1$, $\mu_2$, respectively are set to 1 for simplicity.
+\autoref{lst:m-contact-smooth} encapsulates the analytical solution of the given data.
+\par
+The test is run using the Newton $\min$-Method defined in~\autoref{alg:semismooth_newton_vi} with the tolerance $\varepsilon_{\text{in}} = 10^{-12}$.\par
+To measure the accuracy of the discretized solutions, the energy norm:
+\begin{align*}
+    |||u - u_h|||_2 = \left( \sum_{K \in \mathscr{T}_h}{\mu_1 \norm{\nabla(u_1 - u_{1K})}^2_{L^2(K)} + \mu_2\norm{\nabla(u_2 - u_{2K})}^2_{L^2(K)}} \right)^{1/2}
+\end{align*}
+is used.
+It is a valid application of~\autoref{th:poincare-inequality} and is implemented in \autoref{lst:m-fem}.
+
+\autoref{fig:contact_test2} depicts the membranes before contact (\autoref{subfig:contact_before_u1_test1} and
+\autoref{subfig:contact_before_u2_test1}) as well as the membranes when contact occurs (\autoref{subfig:contact_test1}).
+The region of contact is located at coordinate $z=0$ and lies symmetrical between both membranes.
+The quadratic convergence of the Newton-min method is proven in \autoref{subfig:error_per_iteration_test1}.
+\autoref{subfig:number-newton-test1} illustrates the total number of Newton iterations required to reach the stop criterion.
+As expected, the number of iterations increases as the refinement level and the polynomial order increase.
+The energy-error, however decreases.
+\autoref{subfig:error-norm-test1} represents this fact.
+
+In~\autoref{subfig:error-map-test1} the contribution to the global energy-error by element is depicted.
+The highest errors occur at the corners of the mesh, where the differences are at their highest.
+
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}[b]{\textwidth}
+        \centering
+        \includegraphics[width=.8\linewidth]{u1_test1}
+        \caption{Representation of the position of the single upper, contactless membrane $\bm{u}_{1h}$.
+        $\bm{u}_{1h}$ solves the PDE equation $\Delta \bm{u}_{1h} = \bm{f}_{1}$ in $\Omega$ with
+        $\bm{u}_{1h} = g_1$ on the boundary $\partial\Omega$. As can be deduced from the figure,
+        $\bm{u}_{1h}$ crosses the $x-y$-plane at $z=0$, and obtains its minimum at $-8.0203^{-05}$}
+        \label{subfig:contact_before_u1_test1}
+    \end{subfigure}
+
+    \begin{subfigure}[b]{\textwidth}
+        \centering
+        \includegraphics[width=.8\linewidth]{u2_test1}
+        \caption{Analogous to $\bm{u}_{1h}$, this graph represents the solution of the equation
+        $\Delta \bm{u}_{2h} = \bm{f}_2$ in $\Omega$ and $\bm{u}_{2h} = \bm{g_2}$ on $\partial\Omega$. $\bm{u}_{2h}$ as opposed
+        to $\bm{u}_{1h}$ starts on the negative side of the $x-y$-plane at $z=0$ and obtains its maximum above the plane at $8.0203^{-05}$}
+        \label{subfig:contact_before_u2_test1}
+    \end{subfigure}
+    \label{fig:contact_test11}
+\end{figure}
+
+\begin{figure} \ContinuedFloat
+    \begin{subfigure}[b]{\textwidth}
+        \centering
+        \includegraphics[width=.8\linewidth]{solution_test1}
+        \caption{As both $\bm{u}_{1h}$ and $\bm{u}_{2h}$ contain intersecting points, contacts occurs when $\bm{u}_{1h}.$
+        is placed over $\bm{u}_{2h}$. \autoref{eq:contact_problem_saddle} models the resulting physic with the introduction
+        of Lagrange multipliers $\lambda$, whose role is to "force", to "coerce" or to "push" each membrane in order to create contact
+        without any intersection. The figure shows the solution of~\autoref{eq:contact_problem_saddle} with $\bm{X}_{1h}$ ontop of
+        $\bm{X}_{2h}$. It can be seen that the contact occurs at $z=0$.}
+        \label{subfig:contact_test1}
+    \end{subfigure}
+
+    \begin{subfigure}[b]{\textwidth}
+        \centering
+        \includegraphics[width=.8\linewidth]{lambda_test1}
+        \caption{Representation of $\bm{\lambda}_h$, denoting the correction term to fulfill the constraints. The graph of $\bm{\lambda}_h$
+        describes the force applied upon $\bm{u}_{2h}$ to achieve contact.}
+    \end{subfigure}
+
+    \caption[Representation of the solution to the contact problem for smooth multipliers]{Representation of the solution to the contact problem for smooth multipliers with $\mathbb{P}_1$-Elements for mesh $\mathscr{T}_3 = 0.03125$ for smooth .}
+    \label{fig:contact_test1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{\textwidth}
+        \centering
+        \includegraphics[width=.75\linewidth]{errorMap_test1}
+        \caption[Heat map of the energy error]{Heat map of the energy error. Every element depicts its local contribution
+        to the energy error. The elements with the highest errors lie on the corners of the mesh, where the derivative is
+        at its highest.}
+        \label{subfig:error-map-test1}
+    \end{subfigure}
+
+    \vspace{1em}
+
+    \begin{subfigure}[b]{0.45\textwidth}
+        \includegraphics[width=\linewidth]{h1_errorTest1}
+        \caption[Energy-norm error for each refinement level.]{Energy-norm error for each refinement level. As expected
+        the energy-norm error decreases as the refinement level and the polynomial order increase.}
+        \label{subfig:error-norm-test1}
+    \end{subfigure}
+    \hspace{1em}
+    \begin{subfigure}[b]{0.45\textwidth}
+        \includegraphics[width=\linewidth]{newtonIterationsTest1}
+        \caption[Number of Newton-min for each refinement level]{Number of Newton-min for each refinement level.  The number of total iterations increases with
+        refinement level and polynomial order.}
+        \label{subfig:number-newton-test1}
+    \end{subfigure}
+    \label{fig:figure2}
+\end{figure}
+
+\begin{figure}[H]
+    \ContinuedFloat
+    \centering
+    \begin{subfigure}[b]{0.55\linewidth}
+        \includegraphics[width=\linewidth]{h1_error_per_iteration_smooth}
+        \caption[Energy-norm error per iteration]{Energy-norm error per iteration. The quadratic convergence of the Newton method can be observed
+        for each polynomial order for the refinement level $\mathscr{T}_3$.}
+        \label{subfig:error_per_iteration_test1}
+    \end{subfigure}
+
+    \caption[Error Report of the contact problem for smooth multipliers]{Error Report of the contact problem for smooth multipliers.}
+    \label{fig:contact_test1_error}
+\end{figure}
+
+
+
+\subsection{Testcase 2: Nonsmooth Lagrange function}\label{subsec:testcase-2:nonsmooth-lagrange-function}
+In most cases, however, the Lagrange function exhibits discontinuities, as the following problem shows:
+\begin{align*}
+    u_1(r) \coloneqq \begin{cases}
+    0 & \text{, if } r \leq R \\
+    (r^2 - R^2)^2 & \text{otherwise}
+    \end{cases}, \quad
+    u_2 \coloneqq 0
+\end{align*}
+and
+\begin{align*}
+    \lambda(r) \coloneqq \begin{cases}
+                         8R^2 & \text{, if } r \leq R \\
+                         0 & \text{otherwise}
+    \end{cases}
+\end{align*}
+where $r = \sqrt{(x-0.5)^2 + (y-0.5)^2}$.
+$(u_1, u_2, \lambda)$ is the analytical solution of~\autoref{pro:contact_problem} given the data:
+
+\begin{align*}
+    f_1(r) \coloneqq \begin{cases}
+                                           -8R^2 & \text{, if } r \leq R \\
+                                           8R^2 - 16r^2 & \text{, otherwise}
+    \end{cases}, \quad
+    f_2(r) \coloneqq \begin{cases}
+                         8R^2 & \text{, if } r \leq R \\
+                         0 & \text{, otherwise}
+    \end{cases}
+\end{align*}
+Just like in the previous example, $\mu_1 \coloneqq \mu_2 \coloneqq 1$, $\varepsilon_{\text{lin}} \coloneqq 10^{-12}$ and $R \coloneqq 1/3$.
+The computational implementation of the data can be found in~\autoref{lst:m-contact-jump}.
+For the mesh $\mathscr{T}_3$, the resulting shape of the discrete solutions $u_{1h}$ and $u_{2h}$ without contact
+are represented in~\autoref{subfig:u1_test2} and~\autoref{subfig:u2_test2} respectively.
+After contact, the Lagrange multipliers take effects.
+The solution can be found in~\autoref{subfig:solution_test2} as well as that taken by the discrete Lagrange function $\lambda_h$
+in~\autoref{subfig:lambda_test2} using the $\mathbb{P}_1$-\ac{FEM} method.
+
+In~\autoref{fig:contact-test2-iteration-count}, the number of required Newton-min iterations to reach convergence is reported.
+\autoref{fig:contact-test2-iteration-error} display the quadratic behavior of the Newton method.
+
+An interesting behavior is observed once the polynomial degree exceeds 1.
+As reported in~\autoref{subfig:errorMap_test2_p1}, for the $\mathbb{P}_1$-\ac{FEM} discretization, the elements
+contributing the most errors are proportional to the steepness of the membranes.
+For the $\mathbb{P}_2$ elements, however, most errors occur at the very edge of the incidence set
+(See~\autoref{subfig:errorMap_test2_p2}).
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{\textwidth}
+        \centering
+        \includegraphics[width=.8\linewidth]{u1_test2}
+        \caption{Representation of the position of the single upper, contactless membrane $\bm{u}_{1h}$.
+            $\bm{u}_{1h}$ solves the PDE equation $\Delta \bm{u}_{1h} = \bm{f}_{1}$ in $\Omega$ with
+            $\bm{u}_{1h} = g_1$ on the boundary $\partial\Omega$. As can be deduced from the figure,
+            $\bm{u}_{1h}$ crosses the $x-y$-plane at $z=0$ and obtains its minimum at $-0.0484$.}
+        \label{subfig:u1_test2}
+    \end{subfigure}
+
+    \begin{subfigure}[b]{\textwidth}
+        \centering
+        \includegraphics[width=.8\linewidth]{u2_test2}
+        \caption{Analogous to $\bm{u}_{1h}$, this graph represents the solution of the equation
+            $\Delta \bm{u}_{2h} = \bm{f}_2$ in $\Omega$ and $\bm{u}_{2h} = \bm{g_2}$ on $\partial\Omega$. $\bm{u}_{2h}$ as opposed
+            to $\bm{u}_{1h}$ lies on the plane $x-y$ at $z=0$ and rises up to $0.0484$.}
+        \label{subfig:u2_test2}
+    \end{subfigure}
+
+    \label{fig:contact_test22}
+\end{figure}
+
+
+\begin{figure}[H] \ContinuedFloat
+    \centering
+    \begin{subfigure}[H]{\textwidth}
+        \centering
+        \includegraphics[width=.9\linewidth]{solution_test2}
+        \caption{Representation of the positions $(\bm{X}_{1h}, \bm{X}_{2h})$ of the membranes. The upper membrane $\bm{X}_{1h}$
+            flattens the lower membrane $\bm{X}_{2h}$ as contact occurs at $z=0$.}
+        \label{subfig:solution_test2}
+    \end{subfigure}
+    \begin{subfigure}[H]{\textwidth}
+        \centering
+        \includegraphics[width=.9\linewidth]{lambda_test2}
+        \caption{Representation of $\bm{\lambda}$, denoting the force exerted from the upper membrane $\bm{X}_{1h}$ onto the lower
+        one $\bm{X}_{2h}$.}
+        \label{subfig:lambda_test2}
+    \end{subfigure}
+    \caption[Solution of the contact problem for nonsmooth Lagrange functions]{Solution of the contact problem for nonsmooth Lagrange functions with $\mathbb{P}_1$-Elements and $\mathscr{T}_3 = 0.03125$.}
+    \label{fig:contact_test2}
+\end{figure}
+
+\begin{figure}[H]
+    \begin{subfigure}[b]{\textwidth}
+        \centering
+        \includegraphics[width=.75\linewidth]{errorMap_test2}
+        \caption[Heat map of the energy error for $\mathbb{P}_1$-elements]{Heat map of the energy error for the $\mathbb{P}_1$ elements.
+        Every element depicts its local contribution to the energy error.
+        The highest errors arise as the curvature of the membrane increases.
+        This is due to the linear nature of the $\mathbb{P}_1$ elements.}
+        \label{subfig:errorMap_test2_p1}
+    \end{subfigure}
+
+    \begin{subfigure}[b]{\textwidth}
+        \centering
+        \includegraphics[width=.75\linewidth]{errorMap_test2_p2}
+        \caption[Heat map of the energy error for the $\mathbb{P}_2$-elements]{Heat map of the energy error for the $\mathbb{P}_2$-elements.
+            In contrast to the $\mathbb{P}_1$-case, the curvature of the membrane can more accurately be computed.
+            The elements with the highest errors lie instead in the regions where the membranes first make contact.}
+        \label{subfig:errorMap_test2_p2}
+    \end{subfigure}
+
+    \label{fig:figure}
+\end{figure}
+
+\begin{figure}[H]\ContinuedFloat
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
+        \includegraphics[width=\linewidth]{h1_errorTest2}
+        \caption[Energy-norm error for each refinement level.]{Energy-norm error for each refinement level. As expected
+        the energy-norm error decreases as the refinement level and the polynomial order increase.}
+        \label{fig:contact-test2-energy-error}
+    \end{subfigure}
+    \hspace{1em}
+    \begin{subfigure}[b]{0.45\textwidth}
+        \includegraphics[width=\linewidth]{newtonIterationsTest2}
+        \caption[Number of Newton-min for each refinement level]{Number of Newton-min for each refinement level.  The number of total iterations increases with
+        refinement level and polynomial order.}
+        \label{fig:contact-test2-iteration-count}
+    \end{subfigure}
+
+    \begin{subfigure}[b]{0.55\linewidth}
+        \includegraphics[width=\linewidth]{h1_error_per_iteration_jump}
+        \caption[Energy-norm error per iteration]{Energy-norm error per iteration. The quadratic convergence of the Newton method can be observed
+        for each polynomial order for the refinement level $\mathscr{T}_3$.}
+        \label{fig:contact-test2-iteration-error}
+    \end{subfigure}
+
+    \caption[Error Report of the contact problem with nonsmooth Lagrange multipliers]{Error Report of the contact problem with nonsmooth Lagrange multipliers.}
+    \label{fig:contact_test2_error}
+\end{figure}

@@ -1,0 +1,85 @@
+\chapter{Matlab files}\label{ch:matlab-files}
+The numerical results provided throughout this thesis have been programmed and generated using MATLAB, a multi-paradigm
+programming language and numerical computing environment developed by MathWorks.
+While alternative languages such as Python, C++ or Julia have become popular, MATLAB remains a widely used environment
+for numerical computation in engineering and applied mathematics.
+
+The following programs were tested on MATLAB R2022a.
+Required are the \href{https://www.mathworks.com/help/pde/index.html}{PDE-} for utility functions related to
+partial differential equations as well as the \href{https://www.mathworks.com/help/symbolic/index.html}{Symbolic Math} toolboxes.
+
+The~\ac{FEM} code listed below implements and extends the theories presented in~\cite{10.5555/2440180}.
+\cite{HesthavenJanS2008NDGM} and~\cite{understanding-fem} can also provide useful insights into the programming
+and its implementation in MATLAB\@.
+It should be noted that the computation of high-order \ac{FEM} can be automated using a Vandermonde matrix.
+For the sake of clarity, however, the Lagrange functions of the first four polynomial degrees are explicitly generated.
+
+
+\section{File structure of the source files}\label{sec:file-structure-of-programs}
+The programs are stored in a directory called \enquote{varifem} structured as follows:\par
+
+\dirtree{%
+.1 varifem/.
+.2 mesh/.
+.3 @mesh/.
+.4 \hyperref[lst:m-mesh-computeEdgeInfo]{ComputeEdgeInfo.m}.
+.4 \hyperref[lst:m-mesh-loadFromGeometry]{LoadGeometry.m}.
+.4 \hyperref[lst:m-mesh]{Mesh.m}.
+.4 \hyperref[lst:m-mesh-createUnitSquare]{CreateUnitSquare.m}.
+.2 solvers/.
+.3 \hyperref[lst:m-semismooth]{SemismoothNewton.m}.
+.3 \hyperref[lst:m-iterativSolverEventData]{IterativSolverEventData.m}.
+.3 \hyperref[lst:m-solverStats]{SolverStats.m}.
+.2 spaces/.
+.3 \hyperref[lst:m-fem]{FemSpace.m}.
+.2 utils/.
+.3 \hyperref[lst:m-basisFunctionsGenerator]{BasisFunctionGenerator.m}.
+.3 \hyperref[lst:m-tri2edge]{Tri2Edge.m}.
+.3 \hyperref[lst:m-mustbesamelength]{mustBeSameLength.m}.
+.3 \hyperref[lst:m-resetEnv]{ResetEnv.m}.
+.3 \hyperref[lst:m-rectg]{Rectg.m}.
+.2 tests/.
+.3 \hyperref[lst:m-test-dofs]{TestDOFs.m}.
+.3 \hyperref[lst:m-test-meshRefinement]{TestMeshRefinement.m}.
+.3 \hyperref[lst:m-test-contactFem]{TestContactFem.m}.
+.3 \hyperref[lst:m-test-nash]{TestNash.m}.
+.3 \hyperref[lst:m-test-meshP2]{TestP2Mesh.m}.
+.3 \hyperref[lst:m-contact]{ContactProblem.m}.
+.3 \hyperref[lst:m-contact-smooth]{ContactProblemSmooth.m}.
+.3 \hyperref[lst:m-contact-jump]{ContactProblemJump.m}.
+.2 \hyperref[lst:m-setup]{setup.m}.
+}
+Each file is documented within the code, when necessary, and corresponds to specific numerical procedures described
+in the main text.
+
+
+\section{Source code}\label{sec:source-code}
+
+\lstinputlisting[label={lst:m-semismooth}, caption="SemismoothNewton.m: Solver using the semismooth Newton method"]{../code/solvers/SemismoothNewton.m}
+\lstinputlisting[label={lst:m-iterativSolverEventData}, caption="IterativSolverEventData.m: Event Data structure sent at each iteration of the Newton method"]{../code/solvers/IterativSolverEventData.m}
+\lstinputlisting[label={lst:m-solverStats}, caption="SolverStats.m: Store and log information from the solver"]{../code/solvers/SolverStats.m}
+
+\lstinputlisting[label={lst:m-contact}, caption="ContactProblem.m: Abstract class for the test data for contact problem numerical analysis"]{../code/tests/ContactProblem.m}
+\lstinputlisting[label={lst:m-contact-smooth}, caption="ContactProblemSmooth.m: Test data for the contact problem with smooth solution"]{../code/tests/ContactProblemSmooth.m}
+\lstinputlisting[label={lst:m-contact-jump}, caption="ContactProblemJump.m: Test data for the contact problem with jump multiplier"]{../code/tests/ContactProblemJump.m}
+
+\lstinputlisting[label={lst:m-fem}, caption="FemSpace.m: Create load vector and mass matrix for assembly."]{../code/spaces/FemSpace.m}
+
+\lstinputlisting[label={lst:m-mesh}, caption="Mesh.m: Struct to access mesh data and information."]{../code/mesh/@Mesh/Mesh.m}
+\lstinputlisting[label={lst:m-mesh-loadFromGeometry}, caption="LoadFromGeometry.m: Create mesh from given mesh geometry propertries."]{../code/mesh/@Mesh/LoadFromGeometry.m}
+\lstinputlisting[label={lst:m-mesh-computeEdgeInfo}, caption="ComputeEdgeInformation.m: Compute mesh information given mesh data."]{../code/mesh/@Mesh/ComputeEdgeInformation.m}
+\lstinputlisting[label={lst:m-mesh-createUnitSquare}, caption="CreateUnitSquare.m: Generate a uniform unit square mesh given a refinement level."]{../code/mesh/@Mesh/CreateUnitSquare.m}
+
+\lstinputlisting[label={lst:m-basisFunctionsGenerator}, caption="BasisFunctionsGenerator.m: Generate Lagrange basis functions of the reference triangle."]{../code/utils/BasisFunctionsGenerator.m}
+\lstinputlisting[label={lst:m-tri2edge}, caption="Tri2Edge.m: Generate a list containing every edges of the elements giving their nodes."]{../code/utils/Tri2Edge.m}
+\lstinputlisting[label={lst:m-rectg}, caption="Rectg.m: Generate rectangular geometry"]{../code/utils/Rectg.m}
+
+\lstinputlisting[label={lst:m-test-meshRefinement}, caption="TestMeshRefinement.m: Plot and save mesh with P1-elements for different refinement levels"]{../code/tests/TestMeshRefinement.m}
+\lstinputlisting[label={lst:m-test-meshP2}, caption="TestP2Mesh.m: Plot and save mesh with P2-elements"]{../code/tests/TestP2Mesh.m}
+\lstinputlisting[label={lst:m-test-dofs}, caption="TestDOFs.m: Create and print information of meshes for different refinement levels"]{../code/tests/TestDOFs.m}
+\lstinputlisting[label={lst:m-test-contactFem}, caption="TestContactFem.m: Solve and plot the contact problem using the Newton method"]{../code/tests/TestContactFem.m}
+\lstinputlisting[label={lst:m-test-nash}, caption="TestNash.m: Solve and plot the Nash problem using the Newton method"]{../code/tests/TestNash.m}
+
+\lstinputlisting[label={lst:m-mustbesamelength}, caption="mustBeSameLength.m: Asserts that arguments have the same sizes."]{../code/utils/mustBeSameLength.m}
+\lstinputlisting[label={lst:m-resetEnv}, caption="ResetEnv.m: Reset and prepare workplace for execution."]{../code/utils/ResetEnv.m}
+\lstinputlisting[label={lst:m-setup}, caption="setup.m: Add all subdirectories to Matlab's path"]{../code/setup.m}

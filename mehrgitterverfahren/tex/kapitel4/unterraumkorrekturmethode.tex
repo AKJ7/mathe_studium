@@ -1,0 +1,469 @@
+\section{Unterraumkorrekturmethode}\label{sec:unterraumkorrekturmethode}
+Diese Methoden bieten weitere, verallgemeinere Iterationsverfahren um Lösung linearer Gleichungssysteme
+\begin{equation}
+    Au = f\label{eq:equation4}
+\end{equation}
+zu lösen bzw.\ zu approximieren.
+$A$ sei SPD Operator auf einem finiten dimensionalen Vektorraum $V$.
+
+Die Hauptidee des Verfahrens ist das Folgende: Die alte Approximation $u^{alt}$ der Lösung $u$ von \eqref{eq:equation4}
+wird in einem einzelnen Schritt des Iterationsverfahrens verwendet, um eine neue bessere Approximation $u^{neu}$ zu finden.
+Die gelingt üblicherweise in den folgenden Schritten:
+\begin{enumerate}
+    \item Finde $r^{alt} = f - Au^{alt}$
+    \item Löse $Ae = r^{alt}$ näherungsweise: $\hat{e} = Br^{alt}$ mit $A\approx B^{-1}$
+    \item Aktualisiere $u^{neu} = u^{alt} + \hat{e}$
+\end{enumerate}
+$r$ bezeichne das Residuum und $e$ den Fehler.\\
+
+Offensichtlich ist die Wahl von $B$ (approximierte Inverse von $A$) der Hauptpunkt dieses Algorithmus.
+Unser Ziel ist also $B$ durch passende Unterraumkonstruktionen zu finden.
+
+Wir nehmen an, dass die Zerlegung
+\begin{displaymath}
+    V = \sum_{i=1}^{J}{\Pi_{i}V_i}
+\end{displaymath}
+gültig ist, wobei die nicht unbedingt Unterräume $V_i$ mit dem Vektorraum $V$ durch den linearen Operator
+\begin{equation}
+    \Pi_i : V_i \rightarrow V\label{eq:equation32}
+\end{equation}
+verknüpft sind.
+Das heißt, für alle $v \in V$, existiert ein $v_i \in V_i$ (nicht unbedingt eindeutig) so dass
+\begin{equation}
+    v = \sum_{i=1}^{J}{\Pi_{i}v_i}\label{eq:equation33}
+\end{equation}
+Wir nehmen außerdem an, dass alle $V_i$ ein Energie inneres Produkt $a_i(.,.)$ besitzen.
+Definieren wir:
+\begin{displaymath}
+    A_i: V_i \rightarrow V_i'
+\end{displaymath}
+durch
+\begin{displaymath}
+    (A_{i}u_i, v_i) = a_i(u_i, v_i), \quad u_i, v_i \in V_i
+\end{displaymath}
+Sei $\Pi_i': V' \rightarrow V'_i$ Adjungiert von $\Pi_i$:
+\begin{displaymath}
+    (\Pi_i'f, v_i) = (f, \Pi_{i}v_i), \quad f \in V', \;  v_i \in V_i
+\end{displaymath}
+und $P_i = \Pi_i^{*} : V \rightarrow V_i$ der Adjungiert von $\Pi_i$ bezüglich dem $A$-inneren Produkt:
+\begin{displaymath}
+    (P_{i}u, v_i)_{A_i} = (u, \Pi_{i}v_i)_A, \quad u \in V, \; v_i \in V_i
+\end{displaymath}
+Es folgt dass
+\begin{equation}
+    \Pi_i'A = A_{i}P_i
+    \label{eq:equation19}
+\end{equation}
+da, $(\Pi_i'A_{i}u, v_i) = (A_{i}u, \Pi_{i}v_i) = (u, \Pi_{i}v_i)_A = (P_{i}u, v_i)_{A_i} = (A_{i}P_{i}u, v_i)$.
+\\
+
+Ist $u$ Lösung von \eqref{eq:equation2}, dann folgt wegen \eqref{eq:equation19}:
+\begin{equation}
+    A_{i}u_i = f_i
+    \label{eq:equation20}
+\end{equation}
+wobei $u_i = P_{i}u$ und $f_i = \Pi_i'f = \Pi_{i}'Au$.\\
+
+\eqref{eq:equation20} stellt die Restiktionsform von \eqref{eq:equation2} dar.
+Die Unterraumgleichung wird üblicherweise näherungsweise gelöst.
+Dazu führen wir für alle $i$ einen SPD-Operator $R_i: V_i'\rightarrow V_i$, der den approximierte Inverse von $A_i$ berechnet.
+Also die näherungsweise Lösung von \eqref{eq:equation20} ist gegeben durch
+\begin{displaymath}
+    \hat{u} = R_{i}f_i
+\end{displaymath}
+
+
+\subsection{Parallele Unterraumkorrekturmethode}\label{subsec:parallele-unterraumkorrekturmethode}
+Parallele Unterraumkorrekturmethoden (engl.\ Parallel Subspace Correction Methods bzw. PSC) verallgemeinern das Jacobi Verfahren.
+Die Idee ist das Folgende:
+
+Sei $u^{alt}$ die gegebene Näherung der Lösung $u$ von \eqref{eq:equation4}.
+Die Genauigkeit der Approximation kann durch das Residuum $r^{alt} = f - Au^{alt}$ eingeschätzt werden.
+Falls $r^{alt} = 0$ oder sehr klein, dann ist $u^{alt}$ die Lösung und wir sind fertig.
+Sonst betrachten wir die Residuum-Gleichung
+\begin{displaymath}
+    Ae = r^{alt}
+\end{displaymath}
+Offensichtlich $u = u^{alt} + e$ ist Lösung von \eqref{eq:equation4}.
+Wir lösen stattdessen die eingeschränkte Gleichung auf jedem Unterraum $V_i$
+\begin{displaymath}
+    A_{i}e_i = \Pi_{i}'r^{alt}
+\end{displaymath}
+Da der Korrekturterm gesucht ist, kann diese Gleichung näherungsweise durch $R_i$ gelöst werden.
+D.h.
+\begin{displaymath}
+    \hat{e}_i = R_{i}\Pi_{i}'r^{alt}
+\end{displaymath}
+Eine Aktualisierung von $u$ wird aus
+\begin{displaymath}
+    u^{neu} = u^{alt} + \sum_{i=1}^{J}{\hat{e}_i}
+\end{displaymath}
+erhalten oder
+\begin{displaymath}
+    u^{neu} = u^{alt} + B(f-Au^{alt})
+\end{displaymath}
+wobei
+\begin{equation}
+    B_{PSC} \coloneqq B = \sum_{i=1}^J{\Pi_{i}R_{i}\Pi_i'} \label{eq:equation16}
+\end{equation}
+
+\paragraph{Algorithmus (PSC)} \mbox{} \\
+Sei $u^{(0)} \in V$ vorgegeben.
+Dann ist $u^{(k+1)}$ definiert durch
+\begin{displaymath}
+    U^{(k+1)} = u^{(k)} + B_{PSC}(f-Au^{(k)})
+\end{displaymath}
+für $k=1,\dots$, J\@.
+
+\begin{theorem}
+Seien alle $R_k$ SPD. Dann gilt
+\begin{equation}
+(B_{PSC}^{-1}v, v) = \min_{\sum_{i}{\Pi_{i}v_i=v}}\sum_{i=1}^J{(R_i^{-1}v_i, v_i)}
+\label{eq:equation18}
+\end{equation}
+mit einem eindeutig bestimmten Minimierer
+\begin{equation}
+    v_i^* = R_i\Pi_i'B_{PSC}^{-1}v\label{eq:equation23}
+\end{equation}
+\end{theorem}
+\begin{proof}
+    Sei $v \in V$, $v_i = R_{i}\Pi_i'B_{PSC}^{-1}v$ und $v = \sum_{i}\Pi_iv_i$.\\
+    Dann haben wir
+    \begin{displaymath}
+        \begin{split}
+            \min_{\sum_{i}{\Pi_{i}v_i=v}}\sum_{i=1}^J{(R_i^{-1}v_i, v_i)}
+            &= \min_{\sum_{i}{\Pi_{i}(v_i + w_i)=v}}\sum_{i=1}^J{(R_i^{-1}(v_i + w_i), v_i + w_i)}\\
+            &= \min_{\sum_{i}{(\Pi_{i}v_i + \Pi_{i}w_i)=v}}\sum_{i=1}^J{(R_i^{-1}(v_i + w_i), v_i + w_i)}\\
+            &= \min_{\sum_{i}{(v + \Pi_{i}w_i)=v}}\sum_{i=1}^J{(R_i^{-1}w_i, w_i) + (R_i^{-1}wi, v_i) + (R_i^{-1}v_i, w_i) + (R_i^{-1}w_i, w_i)}\\
+            &= \sum_{i}{(R_i^{-1}v_i, v_i)} + \min_{\sum_{i}{\Pi_{i}w_i=0}}\sum_{i=1}^J{(R_i^{-1}wi, v_i) + (R_i^{-1}v_i, w_i) + (R_i^{-1}w_i, w_i)}\\
+            &= (B_{PSC}^{-1}v, v) + \min_{\sum_{i}{\Pi_{i}w_i=0}}\sum_{i=1}^J{2(R_i^{-1}v_i, w_i) + (R_i^{-1}w_i, w_i)}\\
+            &= (B_{PSC}^{-1}v, v) + \min_{\sum_{i}{\Pi_{i}w_i=0}}\sum_{i=1}^J{2(R_i^{-1}v_i, w_i) + (R_i^{-1}w_i, w_i)}\\
+            &= (B_{PSC}^{-1}v, v) + \min_{\sum_{i}{\Pi_{i}w_i=0}}\sum_{i=1}^J{2(R_i^{-1}v_i, w_i) + ||w_i||_{R_i}^2}\\
+            &= (B_{PSC}^{-1}v, v) + \min_{\sum_{i}{\Pi_{i}w_i=0}}2{(B_{PSC}^{-1}v_i, \sum_{i=1}^J{\Pi_iw_i})} + \sum_{i=1}^{J}{||w_i||_{R_i}^2}\\
+            &= (B_{PSC}^{-1}v, v)
+        \end{split}
+    \end{displaymath}
+\end{proof}
+Mit diesem Resultat kann die Konditionszahl von $B_{PSC}$ abgeschätzt werden.
+Zum Beispiel
+\begin{displaymath}
+    (\lambda_{\min}(B_{PSC}))^{-1} = \max_{||v|| = 1}\min_{\sum_i{\Pi_i v_i}=v}\sum_{i=1}^{J}{(R_i^{-1}v_i, v_i)}
+\end{displaymath}
+
+
+\subsection{Sukzessive Unterraumkorrekturmethode}\label{subsec:sukzessive-unterraumkorrekturmethode}
+Sukzessive Unterraumkorrekturmethode (engl.\ Successive Subspace Correction oder SSC) ähneln dem Gauß-Jacobi-Verfahren.
+Hier wird eine Korrektur in einem Unterraum nach dem anderen ausgeführt, anstatt gleichzeitig wie im Fall des PSC.
+Genauer, mit $v^{(0)} = u^{alt}$ die Korrektur seines Residuums in $V_1$ ergibt:
+\begin{displaymath}
+    v^{(1)} = v^{(0)} + \Pi_{1}R_{1}\Pi'_1(f-Av^{(0)})
+\end{displaymath}
+Die Restriktion der neuen Näherung $v^1$ in den näschten Raum $V_2$:
+\begin{displaymath}
+    v^{(2)} = v^{(1)} + \Pi_{2}R_{2}\Pi'_2(f-Av^{(1)})
+\end{displaymath}
+Die sukzessive Vorgehensweise für alle $V_i$ ergibt folgenden Algorithmus:
+
+\paragraph{Algorithmus (SSC)} \mbox{}\\
+Sei $u^{(0)} \in V$ und $u^{(k)} \in V$ vorhanden.
+Dann ist $u^{(k+1)}$ definiert durch
+\begin{displaymath}
+    u^{(k+i/J)} = u^{(k+(i-1)/J)} + \Pi_{i}R_{i}\Pi'_{i}(f-Au^{(k+(i-1)/J)})
+\end{displaymath}
+für $i=1,\dots,J$ und $k=1,\dots$ und $B_{SSC} = \sum_{i=1}^{J}{\Pi_{i}R_i\Pi'_{i}} $.
+
+\begin{theorem}
+    Unter der obigen Annahmen, gilt:
+    \begin{equation}
+        \begin{split}
+            ||I - B_{SSC}A||_A^2 &= ||(I-T_j)(I - T_{j-1})\dots(I-T_1)||_A^2 \\
+                                 &= 1 - \frac{1}{1+c_0}\\
+                                 &= 1 - \frac{1}{c_1}
+        \end{split}\label{eq:equation13}
+    \end{equation}
+    wobei $c_0 = \sup_{||v||_A = 1}{c_0(v)}$, $c_1 = \sup_{||v||_A = 1}{c_1(v)} = 1 + c_0$.\\
+    Und mit $w_i = (I-T_i^{-1})\Pi_i{v_i} + \sum_{j=i+1}^J{\pi_{j}v_j}$.
+    \begin{equation}
+        c_0(v) = \inf_{\sum_i{\Pi_i v_i = v}}\sum_{j=1}^J{(T_{i}\bar{T_i}^{-1}{T_i}^*w_i, w_i)}\label{eq:equation12}
+    \end{equation}
+    und
+    \begin{equation}
+        c_1(v) = (\bar{B}_{SSC}^{-1}v, v) = \inf_{\sum_i{\pi_{i}v_i}=v}{(\bar{T}_i^{-1}(\bar{T}_{i}T_i^{-1}\Pi_{i}v_i + T_i^*w_i), (\bar{T}_{i}T_i^{-1}\Pi_{i}v_i + T_i^*w_i))}_A
+        \label{eq:equation22}
+    \end{equation}
+    Insbesondere, falls $R_i = A_i^{-1}$, dann
+    \begin{equation}
+        c_0(v) = \inf_{\sum_i{\Pi_i{v_i}=v}}{\sum_{i=1}^J{||P_i\sum_{j=i+1}^J\Pi_j{v_j}||_{A_i}^2}}\label{eq:equation14}
+    \end{equation}
+    und
+    \begin{equation}
+        c_1(v) = \inf_{\sum_i{\Pi_i{v_i}=v}}{\sum_{i=1}^J{||P_i\sum_{j=i}^J\Pi_{j}v_j||_{A_i}^2}}
+        \label{eq:equation21}
+    \end{equation}
+\end{theorem}
+
+\begin{proof}
+Setzen wir $E = I - B_{SSC}A$ und beweisen zunächst \eqref{eq:equation13}.\\
+Der Beweis basiert sich auf einer Folge von Identitäten.
+Setzen wir:
+    \begin{equation}
+        E_0 = I, \; E_i = (I-T_i)E_{i-1} \; \forall \; i = 1\dots J\label{eq:equation24}
+    \end{equation}
+    Dann haben wir mit $E_j = E$:
+    \begin{displaymath}
+        \begin{split}
+            ||v||^2 - ||Ev||^2 &= ||E_0 v||^2 - ||E_j v||^2 \\
+                            &= ||E_0 v||^2 - ||E_1 v||^2 +  ||E_1 v||^2 - ||E_2 v||^2 + \dots + ||E_{j-1}v||^2 - ||E_{j}v||^2 \\
+                            & = \sum_{i=1}^{J}\left( ||E_{i-1}v||^2 - ||E_{i}v||^2 \right) \\
+                            &= \sum_{i=1}^{J}{\left((E_{i-1}v, E_{i-1}v) - (I-T_i)E_{i-1}v, (I-T_i)E_{i-1}v \right)} \\
+                            &= \sum_{i=1}^{J}\left((E_{i-1}v, E_{i-1}v) - (E_{i-1}v, (I-T_i)^*(I-T_i)E_{i-1}v) \right) \\
+                            &= \sum_{i=1}^{J}\left( E_{i-1}v, E_{i-1}v - (I-T_i)^*(I-T_i)E_{i-1}v \right) \\
+                            &= \sum_{i=1}^{J}\left( (I-(I-T_i)^*(I-T_i))E_{i-1}v, E_{i-1}v \right) \\
+                            &= \sum_{i=1}^{J}\left( \bar{T_i}E_{i-1}v, E_{i-1}v \right)
+        \end{split}
+    \end{displaymath}
+    \begin{equation}
+        ||v||^2 - ||Ev||^2 = \sum_{i=1}^{J}\left( \bar{T}_{i}E_{i-1}v, E_{i-1}v \right)\label{eq:equation25}
+    \end{equation}
+    Betrachten wir jetzt die Produkträume $V^J = V\times V\times\dots \times V$ und $\tilde{V} = V_{1}\times V_{2}\times\dots \times V_J \subseteq V^J$.
+    Und seien
+    \begin{align*}
+        \tilde{u} &= \begin{bmatrix}
+                         u_1\\
+                         u_2\\
+                         \vdots\\
+                         u_J
+        \end{bmatrix} \text{, } \;
+        \tilde{v} = \begin{bmatrix}
+                         v_1\\
+                         v_2\\
+                         \vdots\\
+                         v_J
+        \end{bmatrix}
+    \end{align*}
+    Elemente der jeweiligen Räumen.
+    $u_i$, $v_i \in V \; \forall i = 1 \dots J$, $\tilde{u}, \tilde{v} \in V^J$ mit dem ublichen Skalarprodukt
+    \begin{displaymath}
+        (\tilde{u}, \tilde{v})_{V^J} = \sum_{i=1}^{J}(u_i, v_i)_H
+    \end{displaymath}
+    Führen wir außerdem folgende Operatoren ein:
+    \begin{align*}
+        \tenq{I} &= \begin{bmatrix}
+                              I\\
+                              I\\
+                              \vdots\\
+                              I
+        \end{bmatrix} \text{,} \;
+        \tenq{E} = \begin{bmatrix}
+                             I\\
+                             E_1\\
+                             \vdots\\
+                             E_{j-1}
+        \end{bmatrix} \text{,} \;
+        \tenq[2]{L} = \begin{bmatrix}
+                                        I & 0 & 0 & \dots & 0 \\
+                                        T_1 & I & 0 & \dots & 0 \\
+                                        T_1 & T_2 & I & \dots & 0\\
+                                        \vdots & \vdots & \vdots & & \vdots \\
+                                        T_1 & T_2 & T_3 & \dots & I
+        \end{bmatrix}
+    \end{align*}
+    und $\tenq[2]{\bar{T}} = diag(\bar{T}_1, \bar{T}_2, \dots, \bar{T}_J)$. \\
+    Merke, dass $\tenq{I}, \tenq{E}: V \rightarrow V^J$, $\tenq[2]{L}: V^J \rightarrow V^J$ und
+    $\bar{\tenq[2]{T}}: V^J \rightarrow \tilde{V}$.
+    Außerdem $\tenq[2]{L}: V^J \rightarrow V^J$ und $\bar{\tenq[2]{T}}: \tilde{V} \rightarrow \tilde{V}$
+    sind Isomorphismen. \\
+
+    Wegen \eqref{eq:equation24} haben wir
+    \begin{displaymath}
+        \sum_{j=1}^{i-1}T_{j}E_{i-1}  + E_{i-1} = I, \; \forall i = 1, 2, \dots, J
+    \end{displaymath}
+    oder kompakter $\tenq[2]{L}\tenq{E}=\tenq{I}$. \\
+    Wegen \eqref{eq:equation25} folgt
+    \begin{displaymath}
+        \begin{split}
+            ||v||^2 - ||Ev||^2 &= (\bar{\tenq[2]{T}}\tenq{E}v, \tenq{E}v)_{V^J} \\
+                                &= (\bar{\tenq[2]{T}}\tenq[2]{L}^{-1}\tenq{I}v, L^{-1}\tenq{I}v)_{V^J} \\
+                                &= \left(\tenq{I}^*(\tenq[2]{L^*})^{-1} \bar{\tenq[2]{T}}\tenq[2]{L}^{-1}\tenq{I}v, v\right)
+        \end{split}
+    \end{displaymath}
+    Nämlich
+    \begin{equation}
+        ||v||^2 - ||Ev||^2 = \left( \tenq{I}^*(\tenq[2]{L^*})^{-1} \bar{\tenq[2]{T}}\tenq[2]{L}^{-1}\tenq{I}v, v\right)\label{eq:equation26}
+    \end{equation}
+    Sei $\tenq[2]{T} = diag(T_1, T_2, \dots, T_J): \tilde{V} \rightarrow \tilde{V}$. \\
+    Merken wir, dass
+    \begin{equation}
+        \left[ (\tenq[2]{L^*} \tenq[2]{T} - \bar{\tenq[2]{T}})\tilde{v} \right]_i =
+        T_i^*\left( \sum_{j=1}^{J}T_jv_j - v_i \right)\label{eq:equation27}
+    \end{equation}
+    was wegen (3) Lemma 4.1 aus \cite{alternating-projection-subspace-correction} impliziert, dass $Bild(L^*T-\bar{T}) \subset \tilde{V}$.
+    Da $\bar{\tenq[2]{T}}: \tilde{V} \rightarrow \tilde{V}$ Isomorphismus ist, können wir folgenden Operator
+    (von $\tilde{T}$ nach $\tilde{V}$) definieren.
+    \begin{displaymath}
+        \tenq[2]{S} = (\tenq[2]{T^*}\tenq[2]{L} - \tenq[2]{\bar{T}})\bar{\tenq[2]{T}}^{-1}(\tenq[2]{L^*}T-\bar{\tenq[2]{T}})
+    \end{displaymath}
+    Wegen \eqref{eq:equation27} haben wir
+    \begin{displaymath}
+        \begin{split}
+            (\tenq[2]{S}\tilde{v}, \tilde{v}) &= ((\tenq[2]{T^*}\tenq[2]{L} - \tenq[2]{\bar{T}})\bar{\tenq[2]{T}}^{-1}(\tenq[2]{L^*}T-\bar{\tenq[2]{T}})\tilde{v}, \tilde{v}) \\
+                                                                &= (\bar{\tenq[2]{T}}^{-1}(\tenq[2]{L^*}T-\bar{\tenq[2]{T}})\tilde{v}, (\tenq[2]{T^*}\tenq[2]{L} - \bar{T})^*\tilde{v}) \\
+                                                                &= \sum_{i=1}^{J}(\bar{T}^{-1}_i T^{*}_{i}u_i, T_{i}^{*}u_i)
+        \end{split}
+    \end{displaymath}
+    mit $u_i = \sum_{j=1}^{J}{T_{j}v_j-v_i}$.
+    Außerdem gilt wegen \eqref{eq:equation25}
+    \begin{equation}
+        \begin{split}
+            ||v||^2 - ||Ev||^2 &= \sum_{i=1}^{J}(\bar{T}_{i}E_{i-1}v, E_{i-1}v) \\
+                                &= (\tenq{T}(\tenq[2]{S} + \tenq{T}^*\tenq{T})^{-1}\tenq{T}^*v, v)
+        \end{split}\label{eq:equation28}
+    \end{equation}
+    wobei
+    \begin{equation}
+        \label{eq:equation29}
+        \tenq{T} = (\tenq{T}^*)^* \coloneqq (T_1, T_2, \dots, T_J): \tilde{V} \rightarrow V
+    \end{equation}
+    Wegen
+    \begin{displaymath}
+        \begin{split}
+            \tenq[2]{S} &= (\tenq[2]{T}^*\tenq[2]{L} - \bar{T})\bar{\tenq[2]{T}}^{-1}(\tenq[2]{L}^* \tenq[2]{T}-\bar{\tenq[2]{T}}) \\
+                                        &= (\tenq[2]{T}^*\tenq[2]{L}\tenq[2]{\bar{T}}^{-1} - \tenq[2]{I})(\tenq[2]{L}^*\tenq[2]{T}-\bar{\tenq[2]{T}}) \\
+                                        &= \tenq[2]{T}^*\tenq[2]{L}\tenq[2]{\bar{T}}^{-1}\tenq[2]{L}^*\tenq[2]{T} - \tenq[2]{T}^*\tenq[2]{L} - \tenq[2]{L}^*\tenq[2]{T} + \bar{\tenq[2]{T}} \\
+                                        &= \tenq[2]{T}^*\tenq[2]{L}\tenq[2]{\bar{T}}^{-1}\tenq[2]{L}^*\tenq[2]{T} - \tenq{T}^*\tenq{T}
+        \end{split}
+    \end{displaymath}
+    da $\tenq{T}^*\tenq{T} = \tenq[2]{T}^*\tenq[2]{L} + \tenq[2]{L}^*\tenq[2]{T} - \bar{\tenq[2]{T}}$. \\
+    Also
+    \begin{displaymath}
+        \tenq[2]{S} + \tenq{T}^*\tenq{T} = \tenq[2]{T}^*\tenq[2]{L}\tenq[2]{\bar{T}}^{-1}\tenq[2]{L}^*\tenq[2]{T}
+    \end{displaymath}
+    und somit:
+    \begin{displaymath}
+        \begin{split}
+            \tenq{I}^*(\tenq[2]{L}^*)^{-1}\tenq[2]{\bar{T}}\tenq[2]{L}^{-1}\tenq{I} &= \tenq{I}(\tenq[2]{L}\tenq[2]{\bar{T}}^{-1}\tenq[2]{L}^*)\tenq{I} \\
+                &= \tenq{I}^*\tenq[2]{T}(S + \tenq{T}^*\tenq{T})^{-1}\tenq[2]{T}^*\tenq{I} \\
+                &= \tenq{T}(S + \tenq{T}^*\tenq{T})^{-1}\tenq{T}^*
+        \end{split}
+    \end{displaymath}
+    was zu \eqref{eq:equation28} führt.\\
+
+    Aus \eqref{eq:equation28} erhalten wir
+    \begin{displaymath}
+        ||v||^2 - ||Ev||^2 = 1 - ||E||^2 = \inf_{||v||=1}(\tenq{T}(\tenq[2]{S} + \tenq{T}^*\tenq{T})^{-1}\tenq{T}^*v, v)
+    \end{displaymath}
+    \begin{equation}
+        \Leftrightarrow ||E||^2 = 1 - \inf_{||v||=1}(\tenq{T}(\tenq[2]{S} + \tenq{T}^*\tenq{T})^{-1}\tenq{T}^*v, v)\label{eq:equation30}
+    \end{equation}
+
+    Beweisen wir jetzt, dass
+    \begin{equation}
+        \inf_{||v||=1}(\tenq{T}(\tenq[2]{S} + \tenq{T}^*\tenq{T})^{-1}\tenq{T}^*v, v) = \frac{1}{1+c_0}\label{eq:equation31}
+    \end{equation}
+
+    Für alle $w \in V$, seien $\tilde{w} = (\tenq[2]{S} + \tenq{T}^*\tenq{T})\tenq{T}^*w$, $v = \tenq{T}\tilde{w}$.
+    Dann erhalten wir durch einfache Rechnung
+    \begin{displaymath}
+        \frac{(\tenq{T}(\tenq[2]{S} + \tenq{T}^*\tenq{T})^{-1}\tenq{T}^*w, w)}{(\tenq{T}(\tenq[2]{S} + \tenq{T}^*\tenq{T})^{-1}\tenq{T}^*w, \tenq{T}(\tenq[2]{S} + \tenq{T}^*\tenq{T})^{-1}\tenq{T}^*w)} = \frac{(\tenq[2]{S}\tilde{w}, \tilde{w}) + ||v||^2}{||v||^2}
+    \end{displaymath}
+    Setzt man $\tenq[2]{S} = \tenq[2]{S} + \tenq{T}^*\tenq{T} - \tenq{T}^*\tenq{T}$, so gilt
+    \begin{displaymath}
+        (\tenq[2]{S}\tilde{w}, \tilde{\phi}) = 0, \; \forall \tilde{\phi} \in Ker(\tenq{T})
+    \end{displaymath}
+    \begin{displaymath}
+        \Rightarrow (\tenq[2]{S}\tilde{w}, \tenq{w}) = \inf_{\tenq{T}\tilde{v}=v}(\tenq[2]{S}\tilde{v}, v)
+    \end{displaymath}
+    Da $\tenq{T}$ surjektiv, $\tenq{T}^*$ injektiv, folgt, dass $\tenq{T}(\tenq[2]{S} + \tenq{T}^*\tenq{T})^{-1}\tenq{T}^*$ is
+    symmetrisch positiv definit Isomorphismus.
+    Deshalb
+    \begin{displaymath}
+        \begin{split}
+            \left( \inf_{||v||=1}(\tenq{T}(\tenq[2]{S} + \tenq{T}^*\tenq{T})^{-1}\tenq{T}^*v, v)\right)^{-1} &=
+            \sup_{w\in V} \frac{(\tenq{T}(\tenq[2]{S} + \tenq{T}^*\tenq{T})^{-1}\tenq{T}^*w, w)}{(\tenq{T}(\tenq[2]{S} + \tenq{T}^*\tenq{T})^{-1}\tenq{T}^*w,\tenq{T}(\tenq[2]{S} + \tenq{T}^*\tenq{T})^{-1}\tenq{T}^*w)} \\
+            &= \sup_{w\in V}\inf_{\tenq{T}\tilde{v}=v}\frac{(\tenq[2]{S}\tilde{v}, \tilde{v})}{||v||^2} + 1
+        \end{split}
+    \end{displaymath}
+    Also $c_0 = \sup_{||v||_A=1}c_0(v)$ mit $c_0(v)=\inf_{\tenq{T}\tilde{v}=v}\frac{(\tenq[2]{S}\tilde{v}, \tilde{v})}{||v||^2} = \inf_{\sum_i{\Pi_i v_i = v}}\sum_{j=1}^J{(T_{i}\bar{T_i}^{-1}{T_i}^*w_i, w_i)}$.\\
+    Die Herleitung von $c_1$ und den Minimalwerten folgt trivialerweise.
+\end{proof}
+
+
+\begin{lemma}
+    Falls $R_k = A_k^{-1}$ für alle $k$ und $V_k$ Unterräume von V, dann
+    \begin{equation}
+        \frac{1}{4}(B_{PSC}^{-1}v, v) \leq (\bar{B}_{SSC}^{-1}v,v) \leq c^*(B_{PSC}^{-1}v, v), \; v \in V\label{eq:equation15}
+    \end{equation}
+    wobei $c^* = \max_{1\leq k \leq M}{(N(k))}^2$ und $N(k) = \left\{ j \in \{1,\dots, J\} | V_j \cap V_k \neq \{0\} \right\}$.
+\end{lemma}
+
+\begin{proof}
+    Gegeben $v = \sum_{i=1}^J{\Pi_{i}v_i}$ mit $v_i \in V_i$.
+    Es folgt
+    \begin{displaymath}
+        \begin{split}
+            ||v||_A^2 &= \left( \sum_{k=1}^{J}v_k, \sum_{j=1}^{J}v_j \right )_A = \sum_{k = 1}^{J}\sum_{j=1}^{J}{(v_k, v_j)_A} \\
+            &= \sum_{k=1}^{J}{(v_k, v_k)_A} + 2\sum_{j > k}^{J}{(v_k, v_j)_A} \\
+            &= \sum_{k=1}^{J}{(v_k, v_k)_A} + 2\sum_{j\geq k}^{J}{(v_k, v_j)_A} -2\sum_{k=1}^{J}{(v_k, v_k)_A}  \\
+            &= -\sum_{k=1}^{J}{(v_k, v_k)_A} + 2\sum_{j\geq k}^{J}{(v_k, v_j)_A} \\
+            &= -\sum_{k=1}^{J}||v_k||^2_A + 2\sum_{j\geq k}^{J}{(v_k, v_j)_A}
+        \end{split}
+    \end{displaymath}
+    Da $||v||_A^2 \geq 0 \Leftrightarrow -\sum_{k=1}^{J}||v_k||^2_A + 2\sum_{j\geq k}^{J}{(v_k, v_j)_A} \geq 0$, folgt mit
+    der Cauchy-Schwarz'schen Ungleichung
+    \begin{displaymath}
+        \begin{split}
+            \sum_{k=1}^{J}{||v_k||_A^2} \leq \sum_{k=1}^J{(v_k, \sum_{j=k}^J{v_j})_A} =  2 \sum_{k=1}^{J}{(v_k, P_k \sum_{j=k}^{J}{v_j})_A} \\
+            \leq 2 \left( \sum_{k=1}^{J}{||P_k \sum_{j=k}^{J}v_j||_A^2} \right)^{\frac{1}{2}} \left( \sum_{k=1}^{J}{||v_k||_A^2} \right)^{\frac{1}{2}}
+        \end{split}
+    \end{displaymath}
+    Es gilt
+    \begin{displaymath}
+        \begin{split}
+            \left( \sum_{k=1}^{J}{||v_k||_A^2} \right)^2 \leq 4\left( \sum_{k=1}^{J}{||P_k \sum_{j=k}^{J}v_j||_A^2} \right) \left( \sum_{k=1}^{J}{||v_k||_A^2} \right)
+        \end{split}
+    \end{displaymath}
+    Deshalb
+    \begin{displaymath}
+        \sum_{k=1}^{J}{||v_k||_A^2} \leq 4 \sum_{k=1}^J{||P_k\sum_{j=k}^J{v_j}||_A^2}
+    \end{displaymath}
+    Wegen \eqref{eq:equation18}, \eqref{eq:equation21}, \eqref{eq:equation22} haben wir
+    \begin{displaymath}
+        (B_{PSC}^{-1}v,v) \leq 4c_1(v) = 4(\bar{B}_{SSC}v,v)
+    \end{displaymath}
+    Daraus erhalten wir die obere Schranke.
+    Aus $||P_k||_A = 1$ und die Schwarz'sche Ungleichung, erhalten wir
+    \begin{displaymath}
+        \begin{split}
+            \sum_{k=1}^{j}{||P_k \sum_{j=k}^{j}{v_j}||_A^2} = \sum_{k=1}^{j}{||P_k \sum_{j\in N(k), j \geq k}{v_j}||_A^2} \\
+            \leq  \sum_{k=1}^{j}{||\sum_{j\in N(k), j \geq k}{v_j}||_A^2}  \leq  \sum_{k=1}^{j}{N(K)\sum_{j\in N(k), j \geq k}{||v_j}||_A^2} \\
+            \leq \sqrt {c^*} \sum_{k=1}^{J}\sum_{j \in N(k), j\geq k}{||v_j||_A^2} \leq c^*\sum_{k=1}^{J}{||v_k||_A^2}
+        \end{split}
+    \end{displaymath}
+    Der Beweis ist abgeschlossen durch Annahme des Infimums über aller Zerlegungen in beiden Seiten der Ungleichung und
+    Anwendung von \eqref{eq:equation21}.
+\end{proof}
+
+
+\subsection{Beispiel}\label{subsec:beispiel}
+
+\begin{enumerate}
+    \item Sei $V = \mathbb{R}^n$ und eine Dekomposition
+    \begin{equation}
+        \mathbb{R}^n = \sum_{i=1}^{n}{span\{e^i\}} \label{eq:equation17}
+    \end{equation}
+    mit $e^i$ die $i$-te Spalte der Einheitsmatrix.\\
+    Für $A = (a_{ij}) \in \mathbb{R}^{n\times n}$ SPD Matrix gilt
+    \begin{displaymath}
+        A_i = a_{ii} \text{ , } \Pi_{i}'y = y_{i}e^i
+    \end{displaymath}
+    wobei $y_i$ das $i$-te Element von $y \in \mathbb{R}^n$ bezeichnet.
+    \item Mit $V = \mathbb{R}^n$ und obiger Dekomposition, PSC entspricht dem Jacobi-Verfahren mit $B_{PSC} = D^{-1}$
+    und SSC dem Gauß-Seidel-Verfahren mit $B_{SSC} = (D+L)^{-1}$.
+    \item Allgemein, durch folgende Zerlegung von $\mathbb{R}^{n}$
+    \begin{displaymath}
+        \mathbb{R}^n = \sum_{i=0}^{J}{span\{e^{l_i}, e^{l_{i+1}}, \dots, e^{l_{i+1}-1}\}}
+    \end{displaymath}
+    wobei $1 = l_0 < l_1 < \dots < l_{J+1} = n+1$ erhält man das Block-Jacobi- bzw. Block-Gauß-Seidel-Verfahren in PSC bzw. SSC.
+\end{enumerate}
+
+\newpage

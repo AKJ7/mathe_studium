@@ -1,0 +1,27 @@
+\section{Lemmata}\label{sec:lemmata}
+
+
+\begin{lemma}\label{lem:lemma1}
+    Falls $A$ SPD, dann gilt $(BA)^* = B'A$.
+\end{lemma}
+
+\begin{proof}
+    Da $A$ SPD ist, gilt:
+    \begin{displaymath}
+        A' = A \; \text{und} \; (u, v)_A = (Au, v) \; , \; \forall u, v \in V
+    \end{displaymath}
+    daher
+    \begin{displaymath}
+    ((BA)u, v)_A = (u, (BA)^*v)_A = (Au, (BA)^*v)
+    \end{displaymath}
+    und
+    \begin{displaymath}
+    ((BA)u, v)_A = (ABAu, v) = (Au, (AB)'v) = (Au, B'A'v)
+    \end{displaymath}
+    Also
+    \begin{displaymath}
+        (BA)^* = B'A' = B'A
+    \end{displaymath}
+\end{proof}
+
+\newpage

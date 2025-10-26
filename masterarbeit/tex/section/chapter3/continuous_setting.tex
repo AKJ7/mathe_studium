@@ -1,0 +1,35 @@
+\section{Continuous setting}
+\label{sec:continuous-setting}
+
+Let $\tilde{V}$ and $\tilde{\Lambda}$ be two Hilbert spaces equipped respectively with
+the scalar products $\inner{\cdot}{\cdot}_{\tilde{V}}$ and $\inner{\cdot}{\cdot}_{\tilde{\Lambda}}$ and let
+$V$ be a Hilbert subspace of $\tilde{V}$ and $V^g = \left\{g\right\} + V$ be an affine subspace of $\tilde{V}$
+for a $g \in \tilde{V}$.
+Let's also consider a cone $\Lambda \subset \tilde{\Lambda}$.
+This means there exists also a $\check{V} \subset (\tilde{\Lambda})'$ such that
+\begin{align*}
+    \Lambda = \left\{ \, \rchi \in \tilde{\Lambda}: \inner{\mu}{\rchi}_{(\tilde{\Lambda})',\tilde{\Lambda}} \geq 0, \forall \mu \in \check{\Lambda} \, \right\}
+\end{align*}
+The set $\Lambda$ is clearly a non-empty closed convex set of $\tilde{\Lambda}$.
+
+Let $\phi: \tilde{V} \longrightarrow \tilde{\Lambda}$ be a continuous linear and surjective mapping and $K^g$ a closed
+convex set of $V^g$ defined as:
+\begin{align*}
+    K^g = \left\{ \, v \in V^g: \phi(x) - \psi \in \Lambda \, \right\}
+\end{align*}
+where $\psi$ is a given element of $\tilde{\Lambda}$.
+$K^g$ is assumed to be non-empty, however, compatibility conditions on $g$ and $\psi$ ensure non-emptiness in practice.
+
+Let $a: \tilde{V}\times\tilde{V} \longrightarrow \mathbb{R}$ be a continuous bilinear form that is coercive on
+$V\times V$ and $l: \tilde{V} \longrightarrow \mathbb{R}$ be a continuous linear form.
+The variational inequality reads:
+
+\begin{problem}[Variational inequality]
+    Find $u\in K^g$ such that:
+    \begin{equation}
+        a(u, v-u) \geq \inner{l}{v-u}, \quad \forall v \in K^g \label{eq:unified_vi}
+    \end{equation}
+\end{problem}
+
+This problem is as a result of the existence theorem by Lion-Stampacchia (\autoref{th:lion_stampacchia}) well-posed and
+can be used as a general framework to model several contact problems as shown below.

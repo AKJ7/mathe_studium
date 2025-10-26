@@ -1,0 +1,321 @@
+\chapter{Lineare Klassifikatoren}\label{ch:lineare-klassifikatoren}
+Im vorigen Kapitel wurde Klassifikatoren basierend auf Wahrscheinlichkeitsverteilungsfunktionen eingefürht.
+Wir haben gesehen, dass in manchen Fällen, die Klassifikatoren zu linearen Diskriminanzfunktionen äquivalent
+sind. \\
+In diesem Kapitel werden wir uns auf die Studie von linear Klassifikatoren beschäftigen.
+Diese können unabhängig von der statistischen Verteilung der Daten angewendet werden.
+Des Weiteren sind sie besonders einfach zu implementieren und rechnerisch effizient. \\
+Wir nehmen in diesem Kapitel an, dass die Klassen linear separierbar sind, d.h der Datensatz kann mit Hilfe eines linearen
+Klassifikator richtig klassifiziert werden.
+
+\section{Lineare Diskriminanzfunktionen und Entscheidungsebenen}\label{sec:linear-diskriminante-funktionen-und-entscheidungsebenen}
+Betrachten wir aus Einfachheitsgründen den zwei dimensionalen Fall und eine lineare Diskriminanzfunktion.
+Die respektive Entscheidungsebene in dem $l$-dimensionalen Feature-Raum ist gegeben durch
+\begin{displaymath}
+    g(\bm{x}) = \bm{w}^\intercal\bm{x} + w_0 = 0
+\end{displaymath}
+wobei $\bm{w} = [w_1, w_2,\dots, w_l]^\intercal$ der Gewichtsvektor und $w_0$ der Bias bezeichnen.\\
+Sind $\bm{x}_1$ und $\bm{x}_2$ zwei Punkte in der Hyperebene, dann gilt
+\begin{displaymath}
+    \begin{split}
+        0 = \bm{w}^{\intercal}\bm{x}_1 + w_0 &= \bm{w}^{\intercal}\bm{x}_2 + w_0 \\
+        \Rightarrow \ & \bm{w}^{\intercal}(\bm{x}_1 - \bm{x}_2) = 0 \\
+        \Rightarrow \ & \bm{w}\perp(\bm{x}_2 - \bm{x}_1)
+    \end{split}
+\end{displaymath}
+Da $(\bm{x}_2 - \bm{x}_1)$ auch auf dem Hyperebene liegt, heißt dies, dass $\bm{x}$ senkrecht zur Entscheidungsebene ist.
+
+\section{Perzeptron Algorithmus}\label{sec:perzeptron-algorithmus}
+Unseres Ziel ist jetzt die Gewichte $w_{i},\ i = 1,\dots,l$, die die Entscheidungsebene bestimmen zu finden.
+Seien die Klassen $\omega_1, \omega_2$ linear separierbar, d.h es existiert eine Hyperebene ${\bm{w}^*}^\intercal \bm{x}$
+so dass:
+\begin{displaymath}
+    \begin{split}
+        {\bm{w}^*}^\intercal x > 0 \ \forall \ \bm{x} \in \bm{w}_1 \\
+        {\bm{w}^*}^\intercal x < 0 \ \forall \ \bm{x} \in \bm{w}_2
+    \end{split}
+\end{displaymath}
+Wir betrachten das Problem des Auffindens von $\bm{w}$ als Optimierungsproblem mit einer Kostenfunktion, die Perzeptron-Kostenfunktion:
+\begin{equation} \label{eq:equation18}
+    J(w) = \sum_{\bm{x}\in{Y}}{\delta_{x}\bm{w}^\intercal\bm{x}}
+\end{equation}
+$Y$ sei Untermenge der Training-Vektoren und $\delta_x$ so gewählt, dass $\delta_x = +1$ falls $\bm{x} \in \bm{w}_1$ und
+$\delta_x = -1$ sonst.
+Das Optimierungsalgorithmus Verfahren sei das sogenannte stochastische Gradientenverfahren:
+\begin{equation}\label{eq:equation19}
+    \bm{w}(t+1) = \bm{w}(t) - \rho_t\frac{\partial{J}(\bm{w})}{\partial{\bm{w}}}\bigg\rvert_{\bm{w} = \bm{w}(t)}
+\end{equation}
+$\rho_t$ die Schrittweite.
+Die Perzeptron-Kostenfunktion ist stetig und stückweise linear.
+An der Differenzierbarenstellen erhalten wir
+\begin{displaymath}
+    \frac{\partial{J(\bm{w})}}{\partial\bm{w}} = \sum_{\bm{x}\in{Y}}{\delta_x\bm{w}}
+\end{displaymath}
+was zum Perzeptron-Algorithmus führt.
+
+\paragraph{Das Perzeptron-Algorithmus}
+\begin{itemize}
+    \item Wähle $w(0)$ zufällig, $\rho_0, t=0$
+    \item Wiederhole bis $Y=\emptyset$
+    \begin{itemize}
+         \item $Y = \emptyset$
+         \item For $i=1$ bis $N$
+         \begin{itemize}
+             \item Falls $\delta_{x_i}\bm{w}(t)^\intercal{x_i} \geq 0$, then $Y = Y\cup\{x_i\}$
+         \end{itemize}
+        \item Endfor
+        \item $\bm{w}(t+1) = \bm{w}(t) - \rho_t\sum_{\bm{x}\in Y}{\delta_x}\bm{x}$
+        \item $\rho_t$ einstellen/updaten
+         \item $t = t+1$
+    \end{itemize}
+\end{itemize}
+
+\paragraph{Beispiel}\mbox{}\\
+Abbildung \ref{fig:perzeptron1} stellt die gestrichelte Linie dar:
+\begin{displaymath}
+    x_1 + x_2 - 0.5 = 0
+\end{displaymath}
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{perzeptron}
+    \caption{Beispiel des Perzeptron Algorithmus. Nach Update des Gewichtsvektors, wird die Linie von seinem Anfangszustand
+        (gestrichelt) zum (solid) Zustand umgestellt und alle Punkte sind richtig klassifiziert.}
+    \label{fig:perzeptron1}
+\end{figure}
+die mit dem Gewichtsvektor $[1, 1, -0.5]^\intercal$ alle Punkten außer $[0.4, 0.05]^\intercal$ und $[-0.26, 0.75]^\intercal$
+richtig klassifiziert. \\
+Wenden wir das Perzeptron-Algorithmus, so erhalten wir:
+\begin{displaymath}
+    \bm{w}(t+1) = \begin{bmatrix}1\\1\\-0.5\end{bmatrix} - 0.5(-1) \begin{bmatrix}0.45\\0.05\\1\end{bmatrix} - 0.7(+1)\begin{bmatrix}-0.2\\0.75\\1\end{bmatrix}
+\end{displaymath}
+oder
+\begin{displaymath}
+    \bm{w}(t+1) = \begin{bmatrix}1.41\\0.51\\0.5\end{bmatrix}
+\end{displaymath}
+welche die solide Linie $1.45x_1 + 0.51x_2-0.5 = 0 $ ergibt. \\
+Alle Vektoren sind jetzt richtig klassifiziert und das Algorithmus wird beendet.\\
+\\
+Eine andere Version des Perzeptron-Algorithmus ist das Rosenblatt-Perzeptron-Algorithmus, bei dem alle $N$ zu klassifizierenden
+Vektoren zyklisch ein nach dem anderen angewendet werden.
+Hat das Verfahren nach Anwendung aller Vektoren nicht konvergiert, so wird es wiederholt bis Konvergenz erreicht
+ist, also wenn alle Punkten richtig klassifiziert sind. \\
+Sind $\bm{w}(t)$ und $\bm{x}_{(t)}$ der Gewichtsvektor und Feature-Vektor in der $i$-ten Iteration, so sieht das Algorithmus
+wie fogt aus:
+\paragraph{Rosenblatt-Perzeptron-Algorithmus}
+\begin{itemize}
+    \item $\bm{w}(t+1)=\bm{w}(t) + \rho \bm{x}_{(t)}$ falls $\bm{x}_{(t)} \in \omega_1 $ und $\bm{w}^\intercal x_{(t)} \leq 0$
+    \item $\bm{w}(t+1)=\bm{w}(t) - \rho \bm{x}_{(t)}$ falls $\bm{x}_{(t)} \in \omega_2 $ und $\bm{w}^\intercal x_{(t)} \geq 0$
+    \item $\bm{w}(t+1) = \bm{w}(t)$ sonst
+\end{itemize}
+Also, falls das aktuelle Trainings-Datensatz falsch klassifiziert ist, wird der Gewichtsvektor durch Addition bzw.
+Subtraktion proportional zu $x_{(y)}$ korrigiert, sonst passiert nichts.
+
+\paragraph{Beispiel}\mbox{}\\
+In Abbildung \ref{fig:rosenblatt} sind vier Punkten im zwei dimensionalen Raum: $(-1, 0), (0, 1)$ gehören zur Klasse $\omega_1$ und
+$(0, -1), (1, 0)$ zur Klasse $\omega_2$. \\
+Unser Ziel ist einen linearen Klassifikator mit dem Rosenblatt-Perzeptron-Algorithmus zu entwerfen. \\
+Setzen wir $\rho = 1$ und $\bm{w}(0) = [0, 0, 0]^\intercal$ \\
+\begin{itemize}
+    \item Schritt 1:
+    \begin{displaymath}
+        \bm{w}^\intercal(0)\begin{bmatrix}-1\\0\\1\end{bmatrix} = 0 \text{, }\bm{w}(1) = \bm{w}(0)+\begin{bmatrix}-1\\0\\1\end{bmatrix}=\begin{bmatrix}-1\\0\\1\end{bmatrix}
+    \end{displaymath}
+    \item Schritt 2:
+    \begin{displaymath}
+        \bm{w}^\intercal(1)\begin{bmatrix}0\\1\\1\end{bmatrix}= 1 > 0\text{, }\bm{w}(2) = \bm{w}(1)
+    \end{displaymath}
+    \item Schritt 3:
+    \begin{displaymath}
+        \bm{w}^\intercal(2)\begin{bmatrix}0\\1\\1\end{bmatrix}= 1 > 0 \text{, }\bm{w}(3) = \bm{w}(2) = \begin{bmatrix}0\\-1\\1\end{bmatrix} =\begin{bmatrix}-1\\1\\0\end{bmatrix}
+    \end{displaymath}
+    \item Schritt 4:
+    \begin{displaymath}
+        \bm{w}^\intercal(3)\begin{bmatrix}1\\0\\1\end{bmatrix}= -1 > 0\text{, }\bm{w}(4) = \bm{w}(3)
+    \end{displaymath}
+    \item Schritt 5:
+    \begin{displaymath}
+        \bm{w}^\intercal(4)\begin{bmatrix}-1\\0\\1\end{bmatrix}= 1 > 0\text{, }\bm{w}(5) = \bm{w}(4)
+    \end{displaymath}
+    \item Schritt 6:
+    \begin{displaymath}
+        \bm{w}^\intercal(5)\begin{bmatrix}0\\1\\1\end{bmatrix}= 1 > 0 \text{, }\bm{w}(6) = \bm{w}(5)
+    \end{displaymath}
+    \item Schritt 7:
+    \begin{displaymath}
+        \bm{w}^\intercal(6)\begin{bmatrix}0\\-1\\1\end{bmatrix}=-1 < 0 \text{, } \bm{w}(7) = \bm{w}(6)
+    \end{displaymath}
+\end{itemize}
+\begin{figure}[h]
+    \includegraphics[width=\textwidth]{rosenblatt}
+    \caption{Die Punkte (-1,0), (0, 1), (0, -1), (1, 0) sind durch die Gerade $x_1=x_2$ separiert bzw. in zwei klassifikiert.}
+    \label{fig:rosenblatt}
+\end{figure}
+Da in den letzten vier Schritten keine Korrektion durchgeführt wurde, sind alle Punkte richtig klassifiziert und das
+Verfahren bricht ab.
+Die Lösung $\bm{w} = [-1, 1, 0]^\intercal$, also $-x_1 + x_2 = 0$ ist die Klassifikationslinie.
+
+\paragraph{Das Perzeptron}\mbox{}\\
+Nachdem das Perzeptron-Algorithmus zu einem Gewichtsvektor $\bm{w}$ und Bias $w_0$ konvergiert hat, können wir die
+unklassifizierten Feature-Vektoren in zwei Klassen unterteilen, und zwar mit folgenden einfachen Vorschrift:
+\begin{displaymath}
+    \begin{split}
+        \text{Falls} \ \bm{w}^\intercal\bm{x} + w_0 > 0 \text{, } \bm{x} \text{ gehört zu }\omega_1\\
+        \text{Falls} \ \bm{w}^\intercal\bm{x} + w_0 < 0 \text{, } \bm{x} \text{ gehört zu }\omega_2
+    \end{split}
+\end{displaymath}
+\begin{figure}[h]
+    \begin{subfigure}[h]{.55\textwidth}
+        \centering
+        \def\svgwidth{\linewidth}
+        \input{../img/perzeptron_a.pdf_tex}
+        \caption{Input Kombinierer und Aktivierungsfunktion sind separat.}
+        \label{fig:perzeptron_a}
+    \end{subfigure}
+    \begin{subfigure}[h]{.45\textwidth}
+        \centering
+        \def\svgwidth{\linewidth}
+        \input{../img/perzeptron_b.pdf_tex}
+        \caption{Input Kombinierer und Aktivierungsfunktion sind ein Element.}
+        \label{fig:perzeptron_b}
+    \end{subfigure}
+    \caption{Einfaches Perzeptron Modell.}
+    \label{fig:einfaches_perzeptron}
+\end{figure}
+Diese Regel nennt man Perzeptron Regel und wird graphisch wie mit Hilfe einem künstlichen Neuron, wie in Abbildung \
+\ref{fig:einfaches_perzeptron}, dargestellt. \\
+
+Ein künstliches Neuron bildet die Basis für das Modell der künstlichen neuronalen Netze, ein Modell aus der Neuroinformatik,
+ das durch biologische neuronale Netze motiviert ist.
+Die Synapsen der Nervenzellen werden hierbei durch die Addition gewichteter $w_1,\dots,w_l$ Eingaben $x_1,\dots,x_l$ abgebildet, die Aktivierung des
+Zellkerns durch eine Aktivierungsfunktion mit Schwellenwert. \\
+Im Falle des Perzeptron ist die Aktivierungsfunktion die Heaviside Step-Funktion: $f(\bm{x}) = 0$ falls $x < 0$ sonst $f(\bm{x}) = 1$.
+Die Aktivierungsfunktion sollte die Aktivität des Neurons simulieren.
+Je nach Ergebnis der Aktivierungsfunktion, wird der Eingabe-Vektor zu der entsprechenden Klasse zugewiesen. \\
+Mit dem Perzeptron können komplexeren Klassifikationsaufabe, wie wir im folgenden Kapitel sehen werden, gelöst werden.
+Es existieren weitere Variante des Perzeptron-Algorithmus: Das Pocket-Algorithmus, Kesler-Konstruktion sind einige Beispiele.
+
+\section{Methoden der Kleinsten Quadraten}\label{sec:methoden-der-kleinsten-quadraten}
+Eine weitere Klassisifikationsmethode die auch einfach zu implementieren ist, besteht darin, Fehler im Resultat zu erlauben
+und zu versuchen diese zu minimieren.
+Obwohl diese Methode suboptimal im Vergleich zu anderen, liefert sie in der Regel gute Ergebnisse. \\
+Die Methode der kleinsten Quadrate ist definiert durch:
+\begin{equation}
+    J(\bm{w}) = \sum_{i=1}^{N}{(y_i - \bm{x}_i^\intercal\bm{w})^2}\label{eq:equation20}
+\end{equation}
+und das Klassifikationsproblem wird jetzt:
+\begin{equation}
+    \begin{split}
+        \min J(\bm{w}) \Rightarrow & \sum_{i=1}^N{\bm{x}_i(y_i - \bm{x}_i^\intercal\bm{w}^*)} = 0
+        \\ \Rightarrow &(\sum_{i=1}^N{\bm{x}_i\bm{x}_i^\intercal})\bm{w}^* = \sum_{i=1}^N{\bm{x}_i{y}_i}
+    \end{split}\label{eq:equation21}
+\end{equation}
+Definieren wir
+\begin{displaymath}
+    \bm{X} = \begin{bmatrix}x_1^\intercal\\x_2^\intercal\\\vdots\\x_n^\intercal\end{bmatrix} =
+    \begin{bmatrix}
+        x_{11}, x_{12}, \dots, x_{1l} \\
+        x_{21}, x_{22}, \dots, x_{2l}\\
+        \vdots \ddots \vdots \\
+        x_{N1}, x_{N2}, ..., x_{Nl}
+    \end{bmatrix} ,
+    \bm{y} = \begin{bmatrix}
+            y_1\\
+            y_2\\
+            \vdots\\
+            y_N
+    \end{bmatrix}
+\end{displaymath}
+Also $X \in \mathbb{R}^{N\text{x}l}$ bezeichnet die verfügbare Training-Feature Vektoren und $y$ deren entsprechende Ausgabe. \\
+Da $\sum_{i=1}^{N}{\bm{x}_i\bm{x}_i^\intercal} = \bm{X}^\intercal\bm{X}$ und $\sum_{i=1}^{N}{\bm{x}_iy_i} = \bm{X}^\intercal\bm{y}$
+können wir schreiben:
+\begin{displaymath}
+(\bm{X}^\intercal\bm{X})\bm{w}^* = \bm{X}^\intercal\bm{y}\Rightarrow \bm{w}^* = (\bm{X}^\intercal\bm{X})^{-1}\bm{X}^\intercal\bm{y}
+\end{displaymath}
+Der optimale Gewichtsvektor ist also durch die Lösung eines linearen Gleichungssystems erhalten.
+Die Matrix $X^\dagger \equiv (\bm{X}^\intercal\bm{X})^{-1}\bm{X}^\intercal$ wird als Pseudoinverse von $\bm{X}$ bezeichnet
+und ist wichtig nur wenn $\bm{X}$ invertierbar ist.
+$X^\dagger$ ist eine Generalisierung des Inverses eines invertierbaren quadratische Matrix.
+Genauer, falls $X$ in $l\text{x}l$-quadratische und invertierbare Matrix ist, dann $X^\dagger = X^{-1}$ und die Gewichte sind
+Lösung des Gleichungssystems $\bm{W}\bm{w}^* = \bm{y}$.
+Falls die Anzahl der Gleichungen $N$ größer ist als die Anzahl der Unbekannten, was sehr oft in der Praxis vorkommt, gibt
+ist im Allgemein keine Lösung.
+Die Lösung aus dem Pseudoinverse ist der Vektor, der \eqref{eq:equation20} minimiert. \\
+Es soll hervorgehoben sein, dass es neuronale Netzwerke existieren \cite{pseudo-inverse-net}, deren Struktur auf dem Konzept des Pseudoinverses
+basiert ist.
+Dabei werden die Gewichten des Netzes direkt durch Lösung eines Gleichungssystems gelöst.
+
+\paragraph{Beispiel}\mbox{}\\
+Sei $\omega_1$ eine Klasse bestehend aus den zwei-dimensionalen Vektoren $[0.2, 0.7]^\intercal$, $[0.3, 0.3]^\intercal$,
+$[0.4, 0.5]^\intercal$, $[0.6, 0.5]^\intercal$, $[0.1, 0.4]^\intercal$ und $\omega_2$ aus $[0.4, 0.6]^\intercal$,
+$[0.6, 0.2]^\intercal$, $[0.7, 0.4]^\intercal$, $[0.8, 0.6]^\intercal$, $[0.7, 0.5]^\intercal$. \\
+Gesucht ist ein linearer Klassifikator mit Anwendung der Methode der kleinsten Quadrate: $w_{1}x_1 + w_2x_2+w_0 = 0$. \\
+Erweitern wir $\bm{X}$ mit dem Eintrag $1$, um den Bias $w_0$ zu inkludieren und erhalten $X$ als eine 10x3 Matrix.
+\begin{displaymath}
+    \bm{X}^{\intercal}\bm{X} = \begin{bmatrix}
+        2.8 & 2.24 & 4.8 \\
+        2.24 & 2.41 & 4.7 \\
+        4.8 & 4.7 & 10
+    \end{bmatrix},
+    \bm{X}^\intercal\bm{y} = \begin{bmatrix}
+        -1.6 \\
+         0.1 \\
+         0.6
+    \end{bmatrix}
+\end{displaymath}
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{abb3_4}
+    \caption{Methode der kleinsten Quadrate. Die Aufgabe ist hier nicht linear separierbar. Einige Punkte sind falsch klassifiziert.}
+    \label{fig:figure}
+\end{figure}
+wobei $\bm{y} = [1, 1, 1, 1, 1, -1, -1, -1, -1, -1]^\intercal$. \\
+Die Lösung der Gleichung liefert $[w_1, w_2, w_0] = [-3.218, 0.241, 1.431]$.
+
+\section{Logistische Diskrimination}\label{sec:logistische-diskrimination2}
+Die logistische Diskrimination bzw.\ Regression geht von der Idee der Chancen aus, d.h dem Verhältnis von $\bm{P(\omega_i)}$
+zur Gegenwahrscheinlichkeit $1-P(\omega_i)$:
+\begin{equation}
+    \ln\frac{P(\omega_i | \bm{x})}{P(\omega_M | \bm{x})} = w_{i,0} + \bm{w_i}^\intercal\bm{x}, \ i= 1,2,\dots,M-1\label{eq:equation22}
+\end{equation}
+Gesucht sind also $w_{i,0}, w_i,\ i = 1,2, \dots, M-1$ so dass
+\begin{equation}
+    \sum_{i=1}^{M}{P(w_i|\bm{x})} = 1\label{eq:equation23}
+\end{equation}
+Kombiniert man \eqref{eq:equation22} und \eqref{eq:equation23} so erhält man die a priori Wahrscheinlichkeiten:
+\begin{equation}
+    P(\omega_M|\bm{x}) = \frac{1}{1 + \sum_{i=1}^{N-1}{\exp(w_{i,0} + \bm{w_i}^\intercal\bm{x})}}\label{eq:equation24}
+\end{equation}
+\begin{equation}
+    P(\omega_i|\bm{x}) = \frac{\exp({w_{i,0} + \bm{w_i}^\intercal\bm{x}})}{1 + \sum_{i=1}^{N-1}{\exp(w_{i,0} + \bm{w_i}^\intercal\bm{x})}}\label{eq:equation25}
+\end{equation}
+oder im Falle der zwei Klassen klassifizierung:
+\begin{displaymath}
+    \begin{split}
+        P(\omega_2|\bm{x}) = \frac{1}{1 + \sum_{i=1}^{N-1}{\exp(w_0 + \bm{w}^\intercal \bm{x})}} \\
+        P(\omega_1|\bm{x}) = \frac{\exp{(w_0 + \bm{x}^\intercal\bm{w}})}{1 + \sum_{i=1}^{N-1}{\exp(w_0 + \bm{w}^\intercal\bm{x})}} \\
+    \end{split}
+\end{displaymath}
+Die Unbekannte Gewichte werden üblicherweise mit einem Likelihood-Verfahren bestimmt. \\
+Sei $\bm{\theta} = [w_{0,i}, w_1,\dots, w_{N-1}]$ und $x_k, \ k = 1,2,\dots,N$ der Trainings-Feature-Vektor, von denen $\bm{x_k}^{(m)}$,
+$k=1,2,\dots,N_m$ Vektoren zur Klasse $m=1,\dots,M$ gehören.
+Also $\sum_{m}{N_m}=N$.
+Die zu minimierende Log-Likelihood Funktion ist gegeben durch:
+\begin{equation}
+    L(\bm{\theta}) = \ln{\left\{\prod_{k=1}^{N_1}{P(\bm{x}_k^{(1)}|w_{1;\bm{\theta}})} \prod_{k=1}^{N_2}{P(\bm{x}_k^{(2)}|w_{2;\bm{\theta}})}\dots\prod_{k=1}^{N_M}{P(\bm{x}_k^{(M)}|w_{M;\bm{\theta}})}\right\}}
+    \label{eq:equation26}
+\end{equation}
+Da
+\begin{displaymath}
+    P(\bm{x_k}^{(m)}|w_{m;\bm{\theta}}) = \frac{P(\bm{x}_k^{(m)})P(\bm{x}_m|\bm{x}^{(m)})}{P(w_m)}
+\end{displaymath}
+\eqref{eq:equation29} impliziert
+\begin{equation}
+    L(\bm{\theta}) = \sum_{k=1}^{N_1}{\ln{P(w_1|\bm{x_k}^{(1)})}} + \sum_{k=1}^{N_2}{\ln{P(w_2|\bm{x_k}^{(1)})}}+\dots+\sum_{k=1}^{N_M}{\ln{P(w_M|\bm{x_k}^{(M)})}} + c
+    \label{eq:missing1}
+\end{equation}
+wobei $P(w_i|\bm{x_k}^{(m)}) = P(w_i|\bm{x_k}^{(m)} | \bm{\theta})\bigg\rvert_{i=1}^M$ und $c_i = c(\bm{\theta})$ mit
+\begin{displaymath}
+    c \coloneqq \ln{\left(\frac{\prod_{k=1}^N{P(\bm{x_k})}}{\prod_{m=1}^{M}{P(w_m)^{N_m}}}\right)}
+\end{displaymath}
+Die Unbekannten $\bm{\theta}$ erhält man durch Wahl einen beliebigen Optimierungsverfahren, nachdem man \eqref{eq:equation24} und \eqref{eq:equation25}
+in \eqref{eq:missing1} eingesetzt hat.

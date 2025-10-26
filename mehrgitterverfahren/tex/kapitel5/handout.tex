@@ -1,0 +1,173 @@
+\documentclass[11pt]{article}
+
+\usepackage{amsthm}
+\usepackage[utf8]{inputenc}
+\usepackage{blindtext}
+\usepackage[a4paper, margin=1cm, includefoot, heightrounded]{geometry}
+\usepackage{csquotes}
+\usepackage{titlesec}
+\usepackage{sectsty}
+\usepackage{amsmath}
+\usepackage[german]{babel}
+\usepackage{pxfonts}
+\usepackage{enumitem}
+\usepackage{mathtools}
+\usepackage{amssymb}
+
+
+\newtheoremstyle{mytheoremstyle}%
+{10pt}%
+{10pt}%
+{}%
+{}%
+{\upshape\bfseries}%
+{}%
+{.5em}%
+{\thmname{#1}\thmnumber{ #2}: \thmnote{(#3)} \mbox{} \\}%
+
+\theoremstyle{mytheoremstyle}
+\newtheorem{theorem}[section]{Theorem}
+\newtheorem{corollary}[section]{Korrolar}
+\newtheorem{lemma}[section]{Lemma}
+\newtheorem{definition}[section]{Definition}
+\newtheorem{notation}[section]{Notation}
+
+\sectionfont{\normalsize\centering\underline\bfseries}
+
+
+\begin{document}
+    \section*{Seminar zum Algebraischen Mehrgitterverfahren}
+    \section*{Zusammenfassung zum Kapitel \enquote{Algebraische 2-Gitterverfahren}}
+    \begin{description}[style=multiline, leftmargin=1.7cm, before={\renewcommand\makelabel[1]{\bfseries ##1:}}]
+        \item[Problem] \enquote{Gegeben einen Glätter $R$, was ist der optimale Grobraum einer gegebenen Dimension, so dass das
+        resultierende AMG-Verfahren die beste Konvergenz besitze?}
+        \item[Resultat] Der optimale Grobraum besteht aus den kleinen Eigenvektoren des Spektrums von $RA$.
+        \item[Aufgabe] Gute, jedoch günstige Approximation des algebraischen Niederfrequenz-Eigenraums, die einen
+        AMG Algorithmus mit guter Konvergenzeigenschaft ergibt.
+    \end{description}
+
+    \paragraph{Diskretisierungsproblem}\label{subsec:diskretisierungsproblem}
+    \begin{equation}
+        Au = f, \quad A : V \rightarrow V', \quad u \in V, \quad f \in V' \mbox{ und $A$ SPD Operator} \label{eq:equation}
+    \end{equation}
+
+    \begin{notation}
+        Ein algebraisches 2-Gitterverfahren besteht üblicherweise aus:
+        \begin{itemize}
+            \item einem Glätter $R: V' \rightarrow V$
+            \item einem Grobraum $V_c$ (nicht unbedingt Unterraum von V) mit einem Prolongationsoperator $P: V_c \rightarrow V$
+            \item einem Grobraum Löser $B_c: V_c' \rightarrow V_c$
+        \end{itemize}
+    \end{notation}
+
+    \begin{definition}
+        Die Restriktion von \eqref{eq:equation} ist gegeben durch $A_{c}u_c = f_c$ wobei $A_c=P'AP$ und $f_c=P'f$
+    \end{definition}
+
+    \begin{definition}
+        Definieren wir:
+        \begin{itemize}
+            \item $(u,v)_{\bar{R}^{-1}} = (\bar{T}^{-1}u, v)_A = (\bar{R}^{-1}u, v)$ mit $\bar{T} = \bar{R}A$ und
+            $\bar{R} \coloneqq R+R^\intercal -R^\intercal AP$ SPD Symmetrising von $R$.
+            \item $B_c \approx A_c^{-1}$
+            \item $N \coloneqq Ker(A)$ mit Annahme $N \subset V_c$
+            \item $W \coloneqq N^{\perp}$ bezüglich $(.,.)_{\bar{R}^{-1}}$
+            \item $W_c \coloneqq V_c \cap W$ bzgl. $(.,.)_{\bar{R}^{-1}}$
+            \item $Q_1: V \rightarrow W$ orthogonale Projektion bzgl. $(.,.)_{\bar{R}^{-1}}$
+            \item $A_c$ SPD auf $V_c$ und invertierbar auf $W_c$
+            \item $A^\dagger \coloneqq Q_1'\hat{A}^{-1}_{c}Q_1$ Pseudoinverse von $A_c$, Annahme $A_c^\dagger=A_c^{-1}$
+            \item $Q_c: V \rightarrow V_c$ orthogonale Projektion bzgl. $(.,.)_{\bar{R}^{-1}}$ und $(Q_{c}u, v_c)_{\bar{R}^{-1}} = (u,v_c)_{\bar{R}^{-1}}$
+            \item $\Pi_c: V \rightarrow W_c$ orthogonale Projektion bzgl. $(.,.)_{A}$ und $(\Pi_{c}u, v_c)_{A} = (u,v_c)_{A}$
+        \end{itemize}
+    \end{definition}
+
+    \begin{definition}
+        $g \in V'$, AMG Algorithmus $B: V' \rightarrow V$ ist definiert durch:
+        \begin{enumerate}
+            \item Grobraumkorrektur: $w = PB_{c}P'g$
+            \item Nach-Glättung: $Bg = w + R(g - Aw)$
+        \end{enumerate}
+    \end{definition}
+
+    \begin{lemma}[Fehler des algebraischen 2-Gitter Verfahren]
+        Der Operator des Propagationsfehlers für das algebraische 2-Gitterverfahren $E = I - BA$ ist $E=(I-RA)(I-\Pi_c)$,
+        wobei $\Pi_c = PA_c^{-1}P'A$ orthogonale Projektion auf $V_c$.
+    \end{lemma}
+
+    \begin{theorem}[Konvergenzrate eines algebraischen 2-Gitterverfahrens]
+        $N \subset V_c$, $B_c = A_c^{-1}$.
+        Die Konvergenzrate des algebraischen 2-Gitterverfahren ist gegeben durch
+        \begin{equation}
+            \begin{gathered}
+                ||E||^2_A = 1 - \frac{1}{K(V_c)} \\
+                \mbox{wobei } K(V_c) = max_{v \in W}\frac{||(I - Q_c)v||^2_{\bar{R}^{-1}}}{||v||^2_A} = max_{v \in W} min_{v_c \in W_c} \frac{||v-v_c||^2_{\bar{R}^{-1}}}{||v||^2_A}
+            \end{gathered}
+            \label{eq:equation2}
+        \end{equation}
+    \end{theorem}
+
+    \begin{theorem}[Minimale Konvergenzrate und optimaler Grobraum des SSC-Verfahrens]
+        $\{\mu_j, \zeta_j\}_{j=1}^n$ Eigenpaar von $\bar{T} = \bar{R}A$ und $\{\zeta_j\}$ orthogonal bzgl. $(.,.)_{\bar{R}^{-1}}$.
+        Die Konvergenzrate $||E(V_c)||_A$ von SSC-Methode ist minimal für Grobräume $V_c^{opt} = span\{\zeta_j\}_{j=1}^{n_c} \in argmin_{dim V_c = n_c, N \in V_c} K(V_c)$.
+        In diesem Fall gilt $||E||^2_A = 1 - \mu_{n_c + 1}$.
+    \end{theorem}
+
+    \begin{theorem}[Uniforme Konvergenz des algebraischen 2-Gitterverfahrens]
+        Das algebraische 2-Gitterverfahren erfüllt
+        \begin{equation}
+            1 - \frac{1}{c_{D}K(V_c, D)} \leq ||E||^2_A \leq 1 - \frac{1}{c^{D}K(V_c, D)} \leq 1 - \frac{1}{c^DC}\label{eq:equation3}
+        \end{equation}
+        mit $min_{w \in V_c}||v-w||^2_D \leq C||v||^2_A$, $D$ SPD Operator und $c_{D}K(V_c, D) \leq K(V_c) \leq c^{D}K(V_c, D)$, so dass
+        \begin{displaymath}
+            c_D(Dv,v) \leq (\bar{R}^{-1}v,v) \leq c^D(Dv,v) \forall v \in V
+        \end{displaymath}
+    \end{theorem}
+
+    \begin{definition}[Algebraische Niederfrequenz-Vektoren]
+        $\epsilon \in (0, 1)$ fest, $v \in V$ heißt $\epsilon$-glatt (bzw. $v$ ist $\epsilon$-algebrischer Niederfrequenz-) Vektor
+        bzgl. $A$, falls $||v||_A^2 \leq \epsilon||v||^2_{\bar{R}^{-1}}$. \\
+        $\mathcal{L}_\epsilon = \left\{   v: ||v||^2_A \leq \epsilon||v||^2_{\bar{R}^{-1}} \right\}$
+        bezeichnet die Menge aller algebraischen glatten Vektoren.
+    \end{definition}
+
+    \begin{lemma}[Glättungseigenschaft]
+        \begin{equation}
+            (\bar{R}Av, v)_A \leq \epsilon||v||^2_A \Rightarrow v \text{ ist algebraisch glatt}\label{eq:equation4}
+        \end{equation}
+    \end{lemma}
+
+    \begin{corollary}[algebraisch glatt $\rightarrow$ langsame Konvergenz]
+        Die algebraischen glatten Fehlerkomponenten sind die Komponenten bei denen der Glätter langsam konvergiert.\\
+        \begin{displaymath}
+            \eqref{eq:equation4} \iff ((I-\bar{R}A)v, v)_A \geq (1-\epsilon)(v,v)_A \iff \frac{||\zeta v||^2_A}{||v||_A^2} \geq 1 - \epsilon, \quad \zeta = I - RA
+        \end{displaymath}
+    \end{corollary}
+
+    \begin{definition}[Algebraische Hochfrequenz-Vektoren]
+        $\delta \in (0, 1)$ fest, $v \in V$ heißt $\delta$-algebraischer Hochfrequenz-Vektor, falls $||v||^2_A \geq \delta||v||^2_{\bar{R}^{-1}}$.\\
+        Die Menge $\mathcal{H}_\delta = \left\{v \in V: ||v||^2_A \geq \delta||v||^2_{\bar{R}^{-1}}\right\}$ bezeichnet die Menge der algebraischen Hochfrequenz-Vektoren.
+    \end{definition}
+
+    \begin{lemma}[Konvergenz aus Eigenvektoren]
+        $(\phi_i, \mu_i)$ seien alle Eigenpaare von $\bar{R}A$, also $\bar{R}A\phi_i = \mu_i\phi_i$.
+        Dann $span\{\phi_i, \mu_i \leq \epsilon\} \subset \mathcal{L}_\epsilon$ und $span\{\phi_i, \mu_i \geq \delta\} \subset \mathcal{H}_\delta$.
+    \end{lemma}
+
+    \begin{definition}[Approximation des Niederfrequenzraums]
+        Für $\epsilon \in (0,1)$ klein genug, $span\{\phi_i, \mu_i \leq \epsilon \}$ heißt $\epsilon$-naher Nullraum von $\bar{R}A$.
+    \end{definition}
+
+    \begin{lemma}[Konvergenz aus algebraischen Hochfrequenz-Vektoren]
+        Falls $V_c \subset V$, so dass $V = V_c + V_{hf}$.
+        Dann gilt für das zugehörige AMG 2-Gitter Verfahren $||E||_A \leq 1 - \frac{\delta}{c_1}$ mit $||v_{hf}||^2_A \leq c_1||v||^2_A$.
+    \end{lemma}
+
+    \begin{corollary}
+        Falls $V_{hf}$ aus $\delta$-algebraischen Hochfrequenz-Vektoren, dann gilt für den Grobraum $V_c \coloneqq Range(I-P_{hf})$
+        und $P_{hf}: V \rightarrow V_{hf}$ die $A$-orthogonale Projektion darstellt,
+        \begin{displaymath}
+            ||E||_A \leq 1 - \delta
+        \end{displaymath}
+    \end{corollary}
+
+\end{document}

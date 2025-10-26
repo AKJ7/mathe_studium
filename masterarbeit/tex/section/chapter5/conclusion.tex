@@ -1,0 +1,70 @@
+This work has reached its conclusion.
+
+From the very beginning, the importance of variational inequalities as a tool to model and study a wide
+range of problems in science, engineering, and finance has been presented.
+Due to the analytical difficulties arising from the discretization of the solutions, a call for a unified
+framework for a high-order discretization scheme has been made.
+
+For this purpose,~\autoref{ch:analysis:-mathematial-basis} has reintroduced essential functional analytical
+concepts such as Hilbert spaces, generalized gradient, projection operators, and monotonicity.
+These have proved just enough to set the necessary conditions to demonstrate the well-posedness of variational
+inequality problems in a finite-dimensional setting.
+To extend this result to problems of an infinite-dimensional nature, the definition of derivability has been
+mitigated.
+Indeed, with the introduction of Sobolev spaces and their convergence properties, the well-posedness has been extended to
+infinite-dimensional problems, in a result named the theorem of Lion-Stampacchia.
+The chapter ended, but not before revising concepts of Newton differentiability for semismooth functions and turning
+variational inequality problems into a numerically friendly formulation called \enquote{mixed formulation}.
+
+The central work of this thesis could already be deduced.
+Indeed,~\autoref{ch:unified-framework-for-the-high-order-discretization-of-variational-inequalities} demonstrated how
+the mixed formulation of variational inequalities could take an algebraic form.
+This was achievable by the usage of complementarity functions, which transformed the complementarity constraints of the
+mixed formulation into a semismooth function.
+The resulting equation could now be solved using the semismooth Newton method introduced in the previous chapter.
+
+To demonstrate its effectiveness, the developed framework was employed in~\autoref{ch:optimization:-application-on-certains-problems-in-engineering-and-finance}
+to solve two very simple but important problems in mechanics and financial sciences:
+the contact problems between two membranes and a market equilibrium.
+The former has been discretized using the \ac{FEM}, \ac{dG} and \ac{HHO} numerical methods.
+Numerical simulations based on the \ac{FEM} have successfully shown quadratic convergence of the algorithm
+for high-order shape functions.
+The solution of the market equilibrium problem, in turn, revealed that the framework is applicable even without the use
+of any discretization method.
+
+In conclusion, this work establishes a bridge between mathematical theory and computational practice in the study
+of variational inequalities, by unifying diverse discretization methods under a single algebraic formulation.
+It contributes to the broader goal of creating flexible and efficient tools for the analysis of complex systems.
+
+We limit our research here; our interest in this topic nonetheless continues.
+Indeed, several improvements can still be made.
+As proposed in~\cite[Chapter 8]{FacchineiFrancisco2003FVIa}, global methods for the solution of nonsmooth problems, such
+as the Path Search Algorithms (\cite[Chapter 8.1]{FacchineiFrancisco2003FVIa}), Line Search Algorithms
+(\cite[Chapter 8.2]{FacchineiFrancisco2003FVIa}), or Trust Region Methods (\cite[Chapter 8.4]{FacchineiFrancisco2003FVIa}), 
+could be studied.
+Other improvements lie in the choice of better complementarity functions (\cite[Chapter 9.3]{FacchineiFrancisco2003FVIa})
+or the usage of alternative semismooth Newton
+methods such as the \textit{Semismooth Inexact Newton Method} (SINM) (\cite[Theorem 7.55]{FacchineiFrancisco2003FVIa}),
+the \textit{Semismooth Adaptive Inexact Newton Method} (SAINM) (\cite{dabaghi:hal-01666845}), the
+\textit{Semismooth Inexact LM Newton Method} (SILMNM) (\cite[Theorem 7.5.10]{FacchineiFrancisco2003FVIa}), or the
+\textit{Linear Newton Methods} (LNM) (\cite[Theorem 7.5.15]{FacchineiFrancisco2003FVIa}) to improve computational
+accuracy.
+
+\citeauthor{forcing-term} have described promising choices of the forcing terms $\varepsilon_{\text{lin}}$ in an (inexact) Newton Method
+(see~\cite{forcing-term}).
+It would be of great interest to also study the impact of such an adaptive stopping condition on the overall performance
+of the proposed algorithms.
+To help reduce perturbation and improve the resolution of the large linear system, as encountered in~\autoref{eq:equation8},
+preconditioning and GMRES methods could also be made into practice.
+
+Above all, it can be studied how far the proposed scheme can be extended.
+\cite{tsekrekos2024variational, FacchineiFrancisco2003FVIa} describe diverse technics to numerically solve quasi- and hemi variational problems.
+Among these methods, the mixed formulation can be found.
+In the case of the generalized Nash equilibrium as a quasi-variational inequality, for example,~\cite{generalized-nash} offered a mixed formulation.
+So long as the variational problem can be brought into its mixed formulation and well-posedness of the algebraic formulation is assured,
+so can the unified framework generate a valid solution.
+
+Considering these improvements, the unified framework for the high-order discretization of variational inequalities
+could become a very powerful tool to solve a large class of variational inequality problems at rapid speed.
+
+\newpage

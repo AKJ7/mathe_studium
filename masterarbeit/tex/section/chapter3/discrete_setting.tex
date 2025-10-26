@@ -1,0 +1,62 @@
+\section{Discrete setting}\label{sec:discrete-setting}
+
+The study of our work, revolving around the discretization of variational inequalities, the discrete
+analogs of the continuous case is introduced.
+
+Denote by $X_h$ the discrete analog for every space and operator $X$ defined in~\autoref{sec:continuous-mixed-formulation}.
+Let $\tilde{V}_h$ and $\tilde{\Lambda}_h$ be two finite-dimensional Hilbert spaces equipped respectively with the
+scalar products $\inner{\cdot}{\cdot}_{\tilde{V}_h}$ and $\inner{\cdot}{\cdot}_{\tilde{\Lambda}_h}$.
+$V_h$ and $\hat{\Lambda}_h$ are linear subspaces of $\tilde{V}_h$ such that $\tilde{V}_h = V_h \oplus \hat{V}_h$ and
+$V^{g}_h = \{g_h\} + V_h$ its affine subspace where $g_h \in \tilde{V}_h$.
+$\phi_h: \tilde{V}_h \longrightarrow \tilde{\Lambda}_h$ is assumed to be a surjective mapping for every $\lambda_h \in \hat{\Lambda}_h$.
+Hence, there exists a $v_h \in \tilde{V}_h$, such that
+\begin{align*}
+    \phi_h(v_h) = \lambda_h, \quad \forall \lambda_h \in \hat{\Lambda}_h
+\end{align*}
+Let $\Lambda_h \subset \tilde{\Lambda}_h$ be a cone, i.e., there exists $\check{\Lambda}_h \subset \tilde{\Lambda}_h$ such
+that
+\begin{align}
+    \Lambda_h = \left\{ \, \rchi \in \tilde{\Lambda}_h: \inner{\rchi_h}{\mu_h}_{\tilde{\Lambda}_h} \geq 0, \forall \mu_h \in \check{\Lambda}_h \, \right\} \label{eq:def-lambda_h}
+\end{align}
+We also assume the following constraint conditions are fulfilled:
+\begin{subequations}
+    \begin{gather}
+        \rchi_h \in \Phi_h(\hat{V}_h) \iff \left( \, \rchi_h \in \Lambda_h \text{ and } -\rchi_h \in \Lambda_h \, \right) \label{eq:discrete1} \\
+        \text{span}\left( \Lambda_h \right) = \tilde{\Lambda}_h \label{eq:discrete2}
+    \end{gather}
+\end{subequations}
+
+The assumption~\eqref{eq:discrete1} means that the unilateral constraint is relaxed only on the Dirichlet boundary nodes.
+The solution will still satisfy the constraints since the Dirichlet conditions are strongly imposed on the element of $K^g$.
+
+\eqref{eq:discrete2} explains that the constraint is always unilateral, i.e.\ the elements of $\Lambda_h$ are never
+imposed to be vanishing anywhere, hence never prohibiting bilateral conditions.
+
+$\hat{V}_h$ denotes the space of all Lagrange basis functions associated to the nodes where the Dirichlet boundary
+conditions are imposed.
+
+The following analogon to the space $K^g$ can then be defined
+\begin{equation}
+    K^g_h = \left\{ \, v_h \in V^g_h: \phi_h(v_h) - \psi_h \in \Lambda_h \, \right\}\label{eq:def_kgh}
+\end{equation}
+
+$K^g_h$ like its continuous analog is a non-empty closed convex set of $V^g_h$ with a given $\psi_h \in \tilde\Lambda_h$
+\begin{align*}
+    a_h: \tilde{V}_h \times \tilde{V}_h \longrightarrow \mathbb{R}
+\end{align*}
+is assured to be continuous on $\tilde{V}_h \times \tilde{V}_h$ and the linearform
+\begin{align*}
+    l_h: \tilde{V}_h \longrightarrow \mathbb{R}
+\end{align*}
+is continuous in regard to $\tilde{V}_h$.
+
+The discrete variational inequality reads:
+
+\begin{problem}[Discrete formulation of VI] \label{pro:discrete_setting1}
+    Find $u_h \in K^g_h$ such that
+    \begin{equation}
+        a_h(u_h, v_h - u_h) \geq \inner{l_h}{v_h-u_h}, \quad \forall v_h \in K^g_h\label{eq:equation13}
+    \end{equation}
+    The existence of a unique solution is a direct result of Lion-Stampacchia existence Theorem for the finite
+    dimensional space (\autoref{th:existence-finite}).
+\end{problem}

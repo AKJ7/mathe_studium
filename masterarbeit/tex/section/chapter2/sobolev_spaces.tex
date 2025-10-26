@@ -1,0 +1,290 @@
+\section{Sobolev spaces}\label{sec:sobolev-spaces}
+
+\begin{definition}[Weak derivative]
+    Let $u: \Omega \in \mathbb{R}^N \longrightarrow \mathbb{R}$. $g$ is called a weak derivative of $u$
+    with respect to the variable $x_i$, $i = 1,\dots,N$ if
+    \begin{align*}
+        \int_{\Omega}{u(x)\phi_{x_i}(x)dx} = -\int_{\Omega}{g(x)\phi(x)dx} \quad \forall \phi \in C^1_c(\Omega)
+    \end{align*}
+    We denote $g$ as $\frac{\partial{u}}{\partial{x_i}} = u_{x_i}, i =1,\dots,N$ and is unique almost everywhere.
+
+    The weak derivative is another important component required to find weak solutions.
+    It allows the generalization of the concept of the derivative of functions that are not
+    differentiable in the classical sense.
+    It also permits the extension of the function space $C^1(\Omega)$ to a larger class of
+    vector spaces called Sobolev spaces, containing functions whose weak derivative are
+    Lebesgue integrable.
+\end{definition}
+
+
+\begin{definition}[Lebesgue space]
+    The Lebesgue space $L^p(\Omega)$, where $\Omega \subset \mathbb{R}^N$ open, is defined as
+    \begin{align*}
+        L^p(\Omega) \coloneqq \left\{ \, u: \Omega \longrightarrow \mathbb{R},\; u \text{ is measurable and }
+                                  \int_{\Omega}{|u|^{p}dx} < \infty  \, \right\}
+    \end{align*}
+    $L^p(\Omega)$ is a Banach space equipped with the norms:
+    \begin{align*}
+    \norm{u}_{L^p(\Omega)} = \begin{cases}
+                                          \left( \int_{_\Omega}{|u|^p dx} \right)^\frac{1}{p}, & p \in [1, \infty)\\
+                                          \esssup_{x\in\Omega}{|u(x)|}, & p=\infty
+    \end{cases}
+    \end{align*}
+    If $p=2$, then $L^2(\Omega)$ is a Hilbert space with inner product:
+    \begin{align*}
+    \inner{u}{v}_{L^2(\Omega)} = \int_{\Omega}{u\cdot vdx}
+    \end{align*}
+\end{definition}
+
+
+\begin{definition}[Sobolev spaces]
+    The Sobolev space $W^{1,p}(\Omega)$ is defined as:
+    \begin{align*}
+        W^{1,p}(\Omega) \coloneqq \Bigl\{ \, u \in L^p(\Omega): \exists g_1,\dots,
+                                      \mspace{150mu}
+                                      \notag\\
+                                      g_N \in L^p(\Omega), \int_{\Omega}{u\frac{\partial\phi}{\partial x_i}dx} = -\int_{\Omega}{g_i\phi dx},\, \forall \phi \in C^1_c(\Omega), \, i=1,\dots,N \, \Bigl\}
+    \end{align*}
+    where $g_i$ are the weak derivative of $u$.
+
+    The Sobolev space $W^{1,p}(\Omega)$ is a Banach space when equipped with the norms
+    \begin{align*}
+        \norm{u}_{W^{1,p}(\Omega)} = \left( \norm{u}^p_{L^p(\Omega)} + \sum_{i=1}^{N}{\norm{\frac{\partial{u}}{\partial x_i}}_{L^p(\Omega)}}  \right)^{\frac{1}{p}}, \quad p \in [1, \infty)
+    \end{align*}
+    When $p=2$, the Sobolev space $W^{1,2}(\Omega) \coloneqq H^1(\Omega)$ is a Hilbert space when endowed with the inner product
+    \begin{align*}
+        \inner{u}{v}_{W^{1,2}(\Omega)} = \inner{u}{v}_{L^2(\Omega)} + \sum_{i=1}^{N}{\inner{\frac{\partial u}{\partial x_i}}{\frac{\partial v}{\partial x_i}}}_{L^2(\Omega)}
+    \end{align*}
+\end{definition}
+
+
+\begin{example}[Weakly differentiable but not differentiable functions]
+    The function $u(x) = |x|$ defined on $I=[-1, 1]$ does not possess a classical derivative at $x = 0$, but has 
+    as weak derivative $u(x) = -\bm{1}_{(-1,0)}(x) + \bm{1}_{(1, 0)}(x)$.
+    Hence, $u \in W^{1,2}(I)$.
+\end{example}
+
+Functions in Sobolev spaces can be understood as limits of sequences of smoother functions in the above norms.
+
+
+\begin{theorem}[Meyers-Serin] \label{th:meyers-serin}
+    Let $\Omega \subset \mathbb{R}^N$ be open.
+    Then $C^\infty(\Omega)\cap W^{1,p}(\Omega)$ is dense in $W^{1,p}(\Omega)$.
+    This means $W^{1,p}(\Omega)$ can be defined as a completion of $C^\infty(\Omega)$ in the norm $\norm{\cdot}_{W^{1,p}(\Omega)}$.
+
+    \begin{proof}
+        See~\cite[Remark 5]{Brezis2010FunctionalAS}.
+    \end{proof}
+\end{theorem}
+
+
+\autoref{th:meyers-serin} has enormous consequences in the studies of \ac{FEM}.
+Since \ac{FEM} relies on a variational or weak formulation of differential equations to be solved, it
+validates the use of Sobolev spaces.
+The usage of smooth functions, as is the case for the polynomial space $\mathbb{P}$, to approximate
+weak solutions of partial differential equations is therefore justified.
+
+The space $W^{1,p}_0(\Omega)$ is important and will be used in the upcoming work.
+It can be defined as follows:
+
+\begin{definition}[The space $W^{1,p}_0$]
+    A very useful space is the $W^{1,p}_0$ Sobolev space, defined as:
+    \begin{align*}
+        W^{1,p}_0(\Omega) & \coloneqq \left\{ \, \text{The closure of } C^1_c(\Omega) \text{ in  } W^{1,p} \, \right\} \\
+                 & \coloneqq \left\{ \, u \in W^{1,p}(\Omega),\; u = 0 \text{ on } \partial\Omega \, \right\}
+    \end{align*}
+    The first definition explains how the elements in $W^{1,p}_0(\Omega)$ are limits (in the
+    $W^{1,p}$-norm) of sequences of $C^1_c(\Omega)$ functions, i.e., classical differentiable functions
+    that vanish on the boundary $\partial\Omega$.
+\end{definition}
+
+The Sobolev spaces $W^{1,p}_0(\Omega)$ are clearly Banach spaces with the norm $W^{1,p}(\Omega)$ as subspace of the original
+space $W^{1,p}(\Omega)$.
+However, the fundamental result called the Poincar\'e-Inequality allows us to define a convenient equivalent norm for
+$W^{1,p}_0(\Omega)$.
+
+
+\begin{theorem}[Poincar\'e Inequality]\label{th:poincare-inequality}
+    Let $\Omega \subset \mathbb{R}^N$ be bounded.
+    For any $u \in W^{1,p}_0(\Omega)$, there exists a constant $c_p = c_p(\Omega, N)$ such that
+    \begin{align*}
+        \norm{u}_{L^p(\Omega)} \leq c_p\norm{Du}_{L^p(\Omega)}
+    \end{align*}
+    This leads to the conclusion that
+    \begin{align*}
+        \norm{u}_* = \norm{Du}_{L^p(\Omega)}
+    \end{align*}
+    is an equivalent norm for $W^{1,p}_0(\Omega)$.
+
+    \begin{proof}
+        See~\cite[Corollary 9.19]{Brezis2010FunctionalAS} and~\cite[Corollary 7.62]{intro-to-second-pde}.
+    \end{proof}
+\end{theorem}
+
+Sobolev functions belong to Lebesgue spaces.
+Their spaces inherit the structure of Lebesgue spaces as each Sobolev-function can
+be considered as an element of an appropriate Lebesgue space, i.e., Sobolev-spaces can
+be injected/embedded into suitable Lebesgue spaces or even spaces of continuous
+functions.
+
+\begin{theorem}[Sobolev embedding] \label{theorem:sobolev_embedding}
+    Let $\Omega \subset \mathbb{R}^N$ be an open set of class of $C^1$ with
+    $\partial\Omega$ bounded or $\Omega = \mathbb{R}^N_+$, then:
+    \begin{enumerate}[(i)]
+        \item if $p < N$:
+        \begin{align*}
+            W^{1,p}(\Omega) \subset L^{\frac{pN}{N-P}}(\Omega)
+        \end{align*}
+        is a continuous injection, while
+        \begin{align*}
+            W^{1,p}(\Omega) \subset L^q(\Omega), \quad \forall q \in [1, \frac{pN}{N-p}]
+        \end{align*}
+        is a compact injection if $\Omega$ is bounded.
+        \item if $p=N$
+        \begin{align*}
+            W^{1,p}(\Omega) \subset L^q(\Omega), \quad \forall q \in [p, \infty]
+        \end{align*}
+        is a continuous injection, and
+        \begin{align*}
+            W^{1,p}(\Omega) \subset L^q(\Omega), \quad \forall q \in [p, \infty]
+        \end{align*}
+        if $\Omega$ is bounded
+        \item if $p >N$
+        \begin{align*}
+            W^{1,p}(\Omega) \subset L^{\infty}(\Omega)
+        \end{align*}
+        is a continuous injection and
+        \begin{align*}
+            W^{1,p}(\Omega) \subset L^{\infty}(\bar{\Omega})
+        \end{align*}
+        is a compact injection if $\Omega$ is bounded.
+    \end{enumerate}
+
+    \begin{proof}
+        See~\cite[Theorem 8.8]{Brezis2010FunctionalAS}.
+        \cite[Chapter 8]{intro-to-second-pde} could also provide insightful commentaries.
+    \end{proof}
+\end{theorem}
+
+
+\begin{proposition}[Convergence results]
+    The following is a collection of convergence properties of measurable and Sobolev functions:
+    \begin{enumerate}[(i)]
+        \item $u_n \rightarrow u$ in $L^p(\Omega)$ if $\norm{u_n - u}_{L^p(\Omega)} \rightarrow 0$ as $n \rightarrow \infty$.
+        \\
+        $u_n \rightarrow u$ in $L^p(\Omega) \implies \exists (u_n)_{n \in \mathbb{N}}$ such that $u_n \rightarrow u$ almost
+        everywhere in $\Omega$. \label{prop:convergence-result1}
+        \item $u_n \rightharpoondown u $ in $L^p(\Omega)$ if $\int_\Omega{v\cdot u_ndx} \rightarrow \int_\Omega{v\cdot u}dx,\; \forall
+            v \in L^q(\Omega),\; p \in (1, \infty)$ and $q$ such that $\frac{1}{p} + \frac{1}{q} = 1$.
+        \\
+        $\norm{u_n}_{L^q(\Omega)} < c$, $c$ independent of $n$ $\implies$ there exists a weakly converging subsequence of
+        $(u_n)_{n\in\mathbb{N}}$ in $L^p(\Omega),\; p \in (1, \infty)$. \label{prop:convergence-result2}
+        \item $u_n \rightarrow u$ in $W^{1,p}(\Omega)$ if $\norm{u_n - u}_{W^{1,p}(\Omega)} \rightarrow 0$ as $n \rightarrow \infty$.
+        In this case $u_n \rightarrow u$ and $Du_n \rightarrow Du$ in $L^p(\Omega)$. \label{prop:convergence-result3}
+        \item $u_n \rightharpoondown u$ in $W^{1,p}(\Omega)$ if $u_n \rightharpoondown u$ and $Du_n \rightharpoondown u$
+        in $L^p(\Omega)$.
+        \\
+        If $\norm{u_n}_{W^{1,p}(\Omega)} < c$ for $c$ independent of $n$, then there exists a weakly converging subsequence
+        of $(u_n)_{n\in\mathbb{N}}$ in $W^{1,p}(\Omega),\; p \in (1, \infty)$. \label{prop:convergence-result4}
+        \item If $W^{1,p}(\Omega) \subset L^s(\Omega)$ for $q$ as in~\autoref{theorem:sobolev_embedding} with
+        compact injection, then out of a weakly converging sequence in $W^{1,p}(\Omega)$, a strongly converging
+        subsequence can be extracted in $L^q(\Omega)$. \label{prop:convergence-result5}
+        \item The norms are lower semi-continuous with respect to the weak convergence:
+        \begin{align*}
+            u_n \rightharpoondown u \text{ in } L^p(\Omega) \implies \norm{u}_{L^p(\Omega)} \leq \liminf_n{\norm{u_n}_{L^p(\Omega)}} \\
+            u_n \rightharpoondown u \text{ in } W^{1,p}(\Omega) \implies \norm{u}_{W^{1,p}(\Omega)} \leq \liminf_n{\norm{u_n}_{W^{1,p}(\Omega)}}
+        \end{align*} \label{prop:convergence-result6}
+    \end{enumerate}
+    \begin{proof}
+        \eqref{prop:convergence-result2} is a result of~\cite[Remark 6.68(i) and Theorem 6.72]{intro-to-second-pde}
+        as well as~\cite[Theorem 6.72]{intro-to-second-pde}.
+        For~\eqref{prop:convergence-result3} refer to~\cite[Remark 7.20]{intro-to-second-pde}.
+        The proof to~\eqref{prop:convergence-result5} can be found in~\cite[Proposition 8.29]{intro-to-second-pde}.
+        \eqref{prop:convergence-result6} is proven in~\cite[Theorem 6.69]{intro-to-second-pde}
+    \end{proof}
+\end{proposition}
+
+Sobolev spaces are by default not defined on the boundary of the proposed set $\Omega$.
+The following theorem provides the mathematical rigor to the boundary behavior of Sobolev functions, which may not be
+continuous.
+
+
+\begin{theorem}[Traces]
+    Let $\Omega \subset \mathbb{R}^{N}$, $N \geq 2$ be a bounded and open set with Lipschitz boundary $\partial\Omega$ or
+    $\Omega = \mathbb{R}^{N-1}\times\mathbb{R}_+$.
+    Then there exists a unique continuous linear map called trace such that:
+    \begin{align*}
+        \gamma: W^{1,2}(\Omega) \longrightarrow L^2(\partial\Omega) :
+        \gamma(u) = \restr{u}{\partial\Omega}, \quad \forall u \in W^{1,2}(\Omega) \rightarrow L^2(\partial\Omega) \cap C(\bar{\Omega})
+    \end{align*}
+    $\gamma(u)$ prescribes the behavior of the function $u$ on the boundary of $\partial\Omega$ and is called its trace.
+
+    \begin{proof}
+        Refer to~\cite[Theorem 7.49]{intro-to-second-pde}.
+    \end{proof}
+
+\end{theorem}
+
+
+\begin{definition}[The space $H^{1/2}(\partial\Omega)$]
+    The space $H^{1/2}(\partial\Omega)$ encompasses every function on $\mathbb{R}^{N-1}$ or $\partial\Omega$ that can
+    be expressed as traces of Sobolev functions in $\mathbb{R}^{N-1}\times\mathbb{R}_+$ or $\Omega$ respectively and
+    is defined by
+    \begin{align*}
+        H^{1/2}(\partial\Omega) = \gamma(W^{1,2}(\Omega))
+    \end{align*}
+\end{definition}
+
+The Sobolev space $H^{1/2}(\partial\Omega)$ has some very useful properties that are collected in the following listing
+
+\begin{theorem}[Properties of the space $H^{1/2}(\partial\Omega)$]
+    Let $\Omega$ be either $\mathbb{R}^{N-1}\times\mathbb{R}_+$ with $\partial\Omega = \mathbb{R}^{N-1}$ or a bounded
+    domain in $\mathbb{R}^{N}$ with Lipschitz boundary, then
+    \begin{enumerate}[(i)]
+        \item $H^{1/2}(\partial\Omega) \coloneqq \gamma(W^{1,2}(\Omega))$ is a Banach space endowed with the norm
+        \begin{align*}
+            \norm{u}^2_{H^{1/2}(\partial\Omega)} = \int_{\partial\Omega}{|u(x)|^{2}dx} + \int_{\partial\Omega}\int_{\partial\Omega}{\frac{|u(x) - u(y)|}{|x - y|^{n+1}}dsds}
+        \end{align*}
+        where $ds$ is the surface measure on $\partial\Omega$ (In the case where $\Omega = \mathbb{R}^{N-1}\times\mathbb{R}$,
+        it is the measure on $\mathbb{R}^{N-1}$).
+        \item The mapping $\gamma: W^{1,2}(\Omega) \longrightarrow H^{1/2}(\partial\Omega)$ is linear and continuous.
+        \item There exists a linear continuous map, called the lifting operator:
+        \begin{align*}
+            \mathscr{L}: H^{1/2}(\partial\Omega) \longrightarrow W^{1,2}(\Omega)
+        \end{align*}
+        defined by:
+        \begin{align*}
+            g \in H^{1/2}(\partial{\Omega}) \longrightarrow \mathscr{L}(g) = \bar{g},\; \gamma(\bar{g}) = g, \quad \forall g \in H^{1/2}(\partial{\Omega})
+        \end{align*}
+        \item The set $\left\{ \, \restr{u}{\partial\Omega}: u \in C^\infty(\mathbb{R}^N) \, \right\}$ is dense in $H^{1/2}(\partial\Omega)$.
+    \end{enumerate}
+    \begin{proof}
+        Refer to ~\cite[Theorem 7.52]{intro-to-second-pde}, ~\cite[Chapter 1.3.1 - 1.3.2]{simpleIntroductionMixedFinite} and~\cite{RSMUP_1957__27__284_0}.
+    \end{proof}
+\end{theorem}
+
+The Lifting operator $\mathscr{L}$ is a very important tool when working with non-homogeneous (non-vanishing boundary
+conditions) Dirichlet boundary value problems in dimensions higher than 1.
+It allows to translate a function $u \in W^{1,p}(\Omega)$ with $u = g$ on $\partial\Omega$ (in the sense of trace) and
+transform it to $\bar{u} = u - \bar{g} = u - \mathscr{L}(g) \in W^{1,2}_0(\Omega)$.
+A non-homogenous can therefore be treated as a homogeneous boundary value problem.
+A simple example is the following:
+\begin{align*}
+    u: \Omega \coloneqq (0, 1) \longrightarrow \mathbb{R},\; x \longmapsto x
+\end{align*}
+Here $g(0) = 0$, $g(1) = 1$, $g: \partial\Omega = \{0, 1\} \longrightarrow \mathbb{R}$ and $\mathscr{L} = u$.
+
+
+There exists Sobolev spaces of higher dimensions.
+These are very useful when studying the regularization properties of the solution.
+
+
+\begin{definition}[Higher order Sobolev space]
+    Sobolev spaces of higher order are defined as so:
+    \begin{align*}
+        W^{m,p}(\Omega) = \left\{ \, u: \Omega \longrightarrow \mathbb{R}: Du \in W^{m-1, p} \, \right\}, \quad p,m \in \mathbb{N}
+    \end{align*}
+    where $W^{0,p} = L^p(\Omega)$.
+
+    For ease of use, also define $H^m(\Omega) \coloneqq W^{m,2}(\Omega)$.
+\end{definition}

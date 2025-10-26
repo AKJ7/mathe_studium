@@ -1,0 +1,65 @@
+\chapter{Polynomiale Klassifikatoren}\label{ch:polynomiale-klassifikatoren}
+
+Eine weitere Klasse von nichtlineare Klassifikatoren sind Polynomiale Klassifikatoren, die versuchen die Entscheidungslinie
+$g(\bm{x})$ als Polynom $r$-ten Grades bezüglich $\bm{x}$ zu schreiben. \\
+Für $r=2$, haben wir:
+\begin{equation}
+    g(\bm{x}) = w_0 + \sum_{i=1}^{l}w_{i}x_{x} + \sum_{i=1}^{l-1}{\sum_{m=i+1}^{l}{w_{im}x_{i}x_m}} + \sum_{i=1}^{l}w_{ii}x_i^2\label{eq:equation33}
+\end{equation}
+Ist $\bm{x} = [x_1, x_2]^\intercal$, dann wäre die generelle Form von $\bm{y}$
+\begin{displaymath}
+    \bm{y} = [x_1, x_2, x_{1}x_{2}, x_1^2x_2^2]^{\intercal}
+\end{displaymath}
+und
+\begin{displaymath}
+    g(\bm{x}) = \bm{w}^{\intercal}\bm{y} + w_0
+\end{displaymath}
+mit $\bm{w}^{\intercal} = [w_1, w_2, w_{12}, w_{11}, w_{22}]$.\\
+Die Anzahl der freien Parameter (Gewichte und Bias) bestimmt die neue Dimension $k$ des Entscheidungsraumes.\\
+Die generalisierte Form von \eqref{eq:equation33} für Polynome $k$-ten Grades enthält Produkte der Form $x_1^{P_1}x_2^{P_2}\dots x_l^{P_l}$
+wobei $P_1+P_2+\dots+P_l \leq r$.
+Für ein Polynom $r$-ten Grades und einen $l$-dimensionalen $\bm{x}$ kann man leicht zeigen, dass:
+\begin{displaymath}
+    k = \frac{(l+r)!}{r!l!}
+\end{displaymath}
+\paragraph{Beispiel}\mbox{}\\
+Wir betrachten wieder unser nichtlinear separierbare XOR-Problem.
+Also $l=2$.
+Definiere
+\begin{displaymath}
+    \bm{y} = [x_1, x_2, x_{1}x_2]^{\intercal}
+\end{displaymath}
+Der Input-Vektor kann auf den Kanten der Einheitswürfel abgebildet werden und zwar wie folgt:
+\begin{displaymath}
+    \begin{split}
+    (0,0) \rightarrow (0,0,0) \\
+    (0,1) \rightarrow (0,1,0) \\
+    (1,0) \rightarrow (1,0,0) \\
+    (1,1) \rightarrow (1,1,1)
+    \end{split}
+\end{displaymath}
+Diese Kanten sind mit der Hyperebene
+\begin{displaymath}
+    y_1+y_2-2y_3-\frac{1}{4} = 0
+\end{displaymath}
+separierbar. \\
+Also
+\begin{displaymath}
+    g(\bm{x}) = -\frac{1}{4} + x_1 + x_2 -2x_{1}x_{2} > 0, \ \bm{x} \in \text{A, sonst B}
+\end{displaymath}
+Es existieren heutzutage polynomiale neuronale Netzwerke, die gute Ergebnisse in Bilderkennung ergeben.
+\begin{figure}[h]
+    \begin{subfigure}[h]{.4\textwidth}
+        \centering
+        \def\svgwidth{\linewidth}
+        \input{../img/abb_4_11.pdf_tex}
+        \caption{Entscheidungsebene in 3D}\label{fig:figure4_10_a}
+    \end{subfigure}
+    ~
+    \begin{subfigure}[h]{0.6\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{abb_4_10_b}
+        \caption{Entscheidungslinie in 2D}
+    \end{subfigure}
+    \caption{XOR-Kassifikationsaufgabe mit einem polynomialen Klassifikator}
+\end{figure}

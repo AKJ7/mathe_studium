@@ -1,0 +1,454 @@
+\section{Newton methods}\label{sec:newton-method}
+As shown in~\autoref{th:lion_stampacchia}\eqref{item:lion_stamppachia},~\autoref{prop:saddle_point} and~\autoref{eq:mixed-formalation-for-vi} variational
+inequalities can be reformulated as Nonlinear Optimization Problems (\ac{NLP}).
+To find the solution $u^*$ of the system of equations, there exist several numerical optimization
+algorithms that, iteratively through small incremental refinements, approximate the solution numerically.
+The most used include the gradient methods, line search methods, multigrid methods, and, by far the most
+important, the Newton methods.
+They result from the linear approximation through usage of Taylor's expansion of $k$-times
+differentiable functions.
+
+
+Setting
+\begin{equation}
+    \phi(u) \coloneqq \frac{1}{2}a(u, u) - \inner{f}{u} \text{ or } \phi(u) \coloneqq L(u),\; u\coloneqq(u,\lambda)\label{eq:linear-vi}
+\end{equation}
+Assume $\phi$ is a differentiable function.
+Solving~\eqref{eq:linear-vi} resolves itself into finding extrema $u^*$ to fulfill the necessary first-order optimization
+condition $\phi'(u^*) \approx 0$.
+
+Let $u^{(k)}$ be the solution and $d^{(k)}$ the correction term at the $k$-th iteration; then the problem can be turned into its iterative form:
+\begin{problem}[Iterativ formulation of NLP]
+    Find the appropriate value $d^{(k)}$, so that
+    \begin{align*}
+        G(u^{(k)} + d^{(k)}) = G(u^{(k)}) + G'(u^{(k)})d^{(k)} + \theta(|d|) \approx 0,\quad \forall k = 1,\dots
+    \end{align*}
+    Here, the first Taylor expansion of $G \coloneqq \phi'$ has been employed.
+\end{problem}
+
+To obtain the model problem, the term $\theta(|d|)$ is ignored, resulting in the linearized
+problem:
+\begin{problem}[Classical Newton Method]
+    Find $d^{(k)}$ so that
+    \begin{align*}
+        G(u^{(k)} + d^{(k)}) \approx G(u^{(k)}) + G'(u^{(k)}) d^{(k)} \approx 0, \quad \forall k=1,\dots
+    \end{align*}
+\end{problem}
+Its solution is then $d^{(k)} = -(G'(u^{(k)}))^{-1} \cdot G(u^{(k)})$ (when $\phi'(u^{(k)})$ is invertible),
+and the next iterate is given by $u^{(k+1)} = u^{(k)} + d^{(k)}$.
+In this case, $G$ denotes the gradient of $\phi$ and $G' = \phi''$ its Hessian.
+
+\begin{algorithm}
+    \caption{Classical (smooth) Newton method.}\label{alg:smooth_newton}
+    \begin{algorithmic}[1]
+        \Require Initial guess $u^{(0)} \in \mathbb{R}^n$
+        \Require  Tolerance $\tau > 0$
+        \State $k \gets 0$
+        \While{$\norm{G(u^{(k)})}_2 \geq \tau$}
+            \State Compute $d^{(k)} = -(G'(u^{(k)}))^{-1} \cdot G(u^{(k)})$
+            \State Update the solution $u^{(k+1)} \gets u^{(k)} + d^{(k)}$
+            \State $k \gets k + 1$
+        \EndWhile
+    \end{algorithmic}
+\end{algorithm}
+
+\begin{figure}
+    \centering
+    \includesvg[width=200px]{smooth_newton.svg}
+    \caption[Smooth Newton method]{Smooth Newton method: The quadratic convergence based on the gradient is visible during three iterations.}
+    \label{fig:smooth-newton}
+\end{figure}
+
+What makes the classical Newton method the numerical optimization of choice is its very high convergence rate.
+\autoref{fig:smooth-newton} exemplifies the convergence of the classical Newton method after two iterations.
+
+
+\begin{theorem}[Convergence of the classical Newton Method]\label{th:classical_newton}
+    If $\phi''$ is continuous and invertible near $u^*$, then the convergence of the classical smooth Newton method is superlinear:
+    \begin{align*}
+        \lim_{k\rightarrow +\infty} \frac{\norm{u^{(k+1)} - u^*}_2}{\norm{u^{(k)} - u^*}_2} = 0
+    \end{align*}
+
+    If, in addition, $\phi \in C^3(\Omega)$ then the convergence rate is quadratic:
+    \begin{align*}
+        \limsup_{k\rightarrow +\infty} \frac{\norm{u^{(k+1)} - u^*}_2}{\norm{u^{(k)} - u^*}_2^2}< \infty
+    \end{align*}
+
+    \begin{proof}
+        Refer to~\cite[Definition 7.2.1]{FacchineiFrancisco2003FVIa}
+    \end{proof}
+\end{theorem}
+
+\autoref{alg:smooth_newton} is called the classical Newton method and sets the basis for very fast converging
+numerical algorithms.
+This algorithm, however, does not imply global convergence and heavily depends on the start value $u^{(0)}$, as indicated
+by~\autoref{th:classical_newton}.
+The theorem says, however, that if $u^{(k)}$ is close to the solution, then $u^{(k+1)}$ is infinitely closer.
+
+There are two properties required to make the Newton method functional: $u^{(0)}$ must be chosen in such
+a manner to create global convergence, and $G(u^{(k)}) = \phi'(u^{(k)})$ must be invertible.
+Both properties depend on the continuous derivability of $\phi$ and the non-singularity of $\phi'(u^{(k)})$.
+
+The classical Newton method can be applied to nonsmooth functions if the gradient $\phi'$ is replaced by
+a good enough approximation.
+Consider:
+\begin{equation}
+    G(u^{(k)} + d) = G(u^{(k)}) + G'(u^{(k)})d = 0\label{eq:semismooth_newton}
+\end{equation}
+with $d = u^{(k + 1)} - u^{(k)}$.
+Since $G'(u^{(k)})d$ is a good approximation of $G(u^{(k)} + d) - G(u^{(k)})$ at least for small $d$,
+then the Jacobian can be replaced by a mapping $A(u^{(k)})$ belonging to a family of approximations $\mathscr{A}(u)$,
+where each element $A(u, \cdot) \in \mathscr{A}(u)$ is a function mapping $\mathbb{R}^n \longrightarrow \mathbb{R}^n$ with
+\begin{align*}
+    G(u^{(k)}) + A(u^{(k)}, d) = 0
+\end{align*}
+The idea is to rather consider the linearized model given by $G(u^{(k)}) + \mathbb{H}d$, where $\mathbb{H}$ is any element of the generalized
+Jacobian $\partial{G(u)}$ as defined in~\autoref{def:clarke_gradient}.
+In this case, $\mathscr{A} = \partial{G}$.
+The following definition contains the essential features required to develop local Newton methods for nonsmooth equations.
+
+\begin{figure}
+    \centering
+    \includesvg[width=200px]{nonsmooth_newton.svg}
+    \caption[Nonsmooth Newton method]{Nonsmooth Newton method: Despite the non-differentiable point, the Newton method is still applicable.}
+    \label{fig:nonsmooth_newton}
+\end{figure}
+
+
+\begin{definition}[Nonsmooth Newton Method]
+    Let $G$ be a locally Lipschitz continuous functions from an open set $\Omega \subseteq \mathbb{R}^n \longrightarrow \mathbb{R}^m$.
+    We say that $G$ has a Newton approximation at a point $\bar{u} \in \Omega$ if there exists a neighborhood
+    $\Omega' \subseteq \Omega$ such that for every point $u \in \Omega'$ there is a family $\mathscr{A}(u)$ of
+    functions each mapping $\mathbb{R}^n$ to $\mathbb{R}^m$ and satisfying the following properties:
+    \begin{enumerate}[(i)]
+        \item $A(u, 0) = 0$ for every $A(u,\cdot) \in \mathscr{A}(u)$. \label{th:newton_approximation_1}
+        \item for any $u \in \Omega'$ different from $\bar{u}$ and any $A(u, \cdot) \in \mathscr{A}(u)$
+            \begin{align*}
+              \lim_{u \rightarrow \bar{u}, A(u,\cdot) \in \mathscr{A}} \frac{\norm{G(u) + A(u, \bar{u} - u) - G(\bar{u})}_2}{\norm{u - \bar{u}}_2} = 0
+            \end{align*}
+        then $\mathscr{A}$ is called a Newton approximation scheme for $G$ at $\bar{u}$.  \label{th:newton_approximation_2}
+
+        If this requirement is straightened to
+        \item
+            \begin{align*}
+                  \limsup_{u \rightarrow \bar{u}, A(u,\cdot) \in \mathscr{A}} \frac{\norm{G(u) + A(u, \bar{u} - u) - G(\bar{u})}_2}{\norm{u - \bar{u}}^2_2} < \infty
+            \end{align*}
+            then, $G$ is said to have a strong Newton approximation at $\bar{u}$ and $\mathscr{A}$ is a strong
+            Newton approximation scheme. \label{th:newton_approximation_3}
+
+            If the additional requirement is met:
+        \item In case $n = m$, $\mathscr{A}$ is a family of uniformly Lipschitz homeomorphism on $\Omega'$.
+        This means, there exist positive constants $L_{\mathscr{A}} > 0$ and $\varepsilon_{\mathscr{A}} \in \mathbb{R}$
+        such that $\forall u \in \Omega',\; \forall A(u, \cdot) \in \mathscr{A}(u)$, there are two open sets
+        $U_u$, $V_u$ both containing $B_{\varepsilon_A}(0)$ such that $A(u, \cdot)$ is a Lipschitz homeomorphism mapping
+        $U_u$ onto $V_u$ with $L_{\mathscr{A}}$ being the Lipschitz modulus of the inverse of the restricted map $\restr{A(u, \cdot)}{U_u}$.  \label{th:newton_approximation_4}
+
+        Then, the (strong) Newton approximation is said to be non-singular and the (strong) approximation scheme
+        $\mathscr{A}$ is non-singular.
+\end{enumerate}
+
+    Condition~\eqref{th:newton_approximation_1} shows that~\eqref{eq:semismooth_newton} agrees with $G(u)$ for $d = 0$.
+    \eqref{th:newton_approximation_2} and~\eqref{th:newton_approximation_3} stipulate that~\eqref{eq:semismooth_newton}
+    approximates well the value of $G(\bar{u})$.
+    \eqref{th:newton_approximation_4} is necessary to guarantee that the
+    Newton equation is solvable in the neighborhood of $\bar{u}$ and ensures superlinear convergence.
+    This condition is similar to the non-singularity of the Jacobian of $G$ when $G$ is continuously differentiable.
+    \autoref{fig:nonsmooth_newton} shows the inner-working of the nonsmooth Newton method at a non-differential point $x^{(0)}$.
+\end{definition}
+
+\begin{algorithm}
+\caption{Nonsmooth Newton method.}\label{alg:nonsmooth_newton}
+\begin{algorithmic}[1]
+\Require Initial guess $u^{(0)} \in \mathbb{R}^n$
+\Require Tolerance $\tau > 0$
+\Require Ball radius $\delta > 0$
+\State $k \gets 0$
+\While{$\norm{G(u^{(k)})}_2 \geq \tau$}
+    \State Select an element $A(u^{(k)}, \cdot)$ in $\mathscr{A}(u)$ and find a $d^{(k)} \in B_\delta(0)$ such that
+        \begin{align*}
+            G(u^{(k)}) + A(u^{(k)}, d^{(k)}) = 0
+        \end{align*}
+    \State Update the solution $u^{(k+1)} \gets u^{(k)} + d^{(k)}$
+    \State $k \gets k + 1$
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+
+
+\begin{theorem}[Quadratic convergence of the nonsmooth Newton method]
+    Let $G: \mathbb{R}^n \supseteq \Omega \longrightarrow \mathbb{R}^n$ with $\Omega$ Lipschitz continuous in a
+    neighborhood of $u^* \in \Omega$, satisfying $G(u^*) = 0$.
+    If $G$ admits a nonsingular Newton approximation $\mathscr{A}$ at $u^*$, then for every $\varepsilon \in (0, \varepsilon_A]$,
+    there exists a neighborhood $B_\delta(u^*)$ of $u^*$ such that if $u^{(0)}$ belongs to $B_\delta(u^*)$, then the
+    Newton algorithm \autoref{alg:nonsmooth_newton} generates a unique sequence ${u^{(k)}}$ that converges superlinearly to $u^*$.
+    If the Newton approximation $\mathscr{A}$ is strong, then the convergence is quadratic.
+
+    \begin{proof}
+        Refer to~\cite[Theroem 7.2.5]{FacchineiFrancisco2003FVIa}
+    \end{proof}
+\end{theorem}
+
+In practical implementations of the nonsmooth Newton methods, the nonsmooth function exhibits piecewise smoothness
+properties that can be leveraged to simplify the algorithm.
+
+Let
+\begin{align*}
+    G: \mathbb{R}^n \longrightarrow \mathbb{R}^n, \quad n \in \mathbb{R}^n
+\end{align*}
+be a piecewise continuous function, and suppose $u^* \in \mathbb{R}^n$ is a zero of $G$ with the set
+$\left\{ \, G^1(u), \dots, G^n(u) \, \right\}$ be $C^1$ pieces of $G$ at $u^*$.
+
+The set of active constraints $P(u)$ at the point $u$ is given by
+\begin{align*}
+    P(u) = \left\{ \, i : G(u) = G^i(u) \, \right\}
+\end{align*}
+A natural Newton approximation scheme of such a function $G$ is given by
+\begin{align*}
+    \mathscr{A} = \left\{ \, JG^i(u): i \in P(u) \, \right\}
+\end{align*}
+In this case, $A(u, \cdot)$ are all linear, which facilitates the resolvability of the
+Newton algorithm; furthermore, the assumption of the non-singularity of the $JG^i(\cdot)$ for
+all $i \in P(u)$ is made to ensure the uniqueness of the solutions.
+This results in:
+
+\begin{algorithm}
+    \caption{Piecewise Smooth Newton Method.}\label{alg:piecewise_smooth_newton}
+    \begin{algorithmic}[1]
+        \Require Initial guess $u^{(0)} \in \mathbb{R}^n$
+        \Require Tolerance $\tau > 0$
+        \State $k \gets 0$
+        \While{$\norm{G(u^{(k)})}_2 \geq \tau$}
+            \State Select $i_k$ in $P(u^{(k)})$ and find a direction $d^{(k)}$ such that
+                \begin{align*}
+                    G(u^{(k)}) + JG^{i_k}(u^{(k)})d^{(k)} = 0
+                \end{align*}
+            \State Update the solution $u^{(k+1)} \gets u^{(k)} + d^{(k)}$
+            \State Increment the iteration $k \gets k + 1$
+        \EndWhile
+    \end{algorithmic}
+\end{algorithm}
+
+
+\begin{theorem}[Newton method for piecewise continuous functions] \label{th:newton_piecewise}
+    Let $G: \mathbb{R}^n \supseteq \Omega \longrightarrow \mathbb{R}$ with $\Omega$ open be a piecewise continuous
+    function with $C^1$ pieces $\left\{ \, G^i, \;  i=1,\dots,k \, \right\}$ and $u^*$ be a zero of $G$.
+    Suppose that the Jacobians $JG^i(u^*)$ are nonsingular for all $i \in P(u^*)$.
+    Then, there exists a neighborhood $B_\delta(u^*)$ such that if $u^{(0)}$ belongs to the neighborhood,
+    \autoref{alg:piecewise_smooth_newton} generates a unique sequence ${u^{(k)}}$ that converges superlinearly to $u^{*}$.
+    If the Jacobians of all active pieces of $G$ at points near $u^*$ are locally Lipschitz at $u^*$, then the convergence
+    rate is quadratic.
+
+    \begin{proof}
+        Refer to~\cite[Theorem 7.2.15]{FacchineiFrancisco2003FVIa}.
+    \end{proof}
+\end{theorem}
+
+
+\begin{example}[Case of the $\min$-Function]\label{ex:min_newton}
+    Consider the nonsmooth equation
+    \begin{align*}
+        H = \min(F(u), G(u)), \quad \forall u \in \mathbb{R}^n
+    \end{align*}
+    with $F$ and $G$ two continuously differentiable maps from $\mathbb{R}^n$ to itself.
+
+    For any arbitrary vector $u$, let the $n\times n$ matrix $\mathbb{A}(u)$ be defined row-wise as
+    \begin{align*}
+        \mathbb{A}_i(u) = \begin{cases}
+                     \nabla F_i(u)^{\intercal}, \text{ if } F_i(u) < G_i(u) \\
+                     \text{either } \nabla F_i(u)^{\intercal} \text{ or } \nabla G_i(u)^{\intercal}, \text{ if } F_i(u) = G_i(u) \\
+                     \nabla G_i(u)^{\intercal}, \text{ if } G_i(u) < F_i(u)
+        \end{cases}
+    \end{align*}
+    There are $2^{|B(u)|}$ matrices of this form for every $u$, when
+    \begin{align*}
+        \beta(u) = \left\{ \, i : F_i(u) = G_i(u) \, \right\}
+    \end{align*}
+    These matrices are the Jacobian matrices of the $C^1$ pieces of the function $H$ at $u$.
+    When applied to the equation $H(u) = 0$, \autoref{alg:piecewise_smooth_newton} generates a sequence
+    $\{u^{(k)}\}$ in the following way: for each $k$ with $u^{(k)}$ given, the next iterate $u^{(k+1)}$
+    is defined as $u^{(k)} + d^{(k)}$, where $d^{(k)}$ is a solution of the system of linear equations:
+    \begin{align*}
+        H(u^{(k)}) + \tilde{\mathbb{A}}(u^{(k)})d^{(k)} = 0
+    \end{align*}
+    where $\tilde{\mathbb{A}}(u^{(k)})$ is any one of the $2^{|\beta(u^{(k)})|}$ matrices defined above.
+    The local convergence of such a Newton sequence $\{u^{(k)}\}$ to a zero $u^*$ of $H$ is guaranteed by
+    \autoref{th:newton_piecewise}.
+    In order for this theorem to be applicable, the postulate is made that every matrix $\mathbb{A}(u^*)$ is non-singular.
+    The pair $(JF(u^*), JG(u^*))$ can be collected into the rows of a matrix $\mathbb{M}$ satisfying
+    \begin{equation} \label{eq:representation_matrix1}
+        \mathbb{M}_i = \begin{cases}
+                  JF_i(u^*), \forall i \text{ such that } F_i(u^*) = 0 < G_i(u^*) \\
+                  JG_i(u^*), \forall i \text{ such that } F_i(u^*) > 0 = G_i(u^*)
+        \end{cases}
+    \end{equation}
+    is non-singular.
+
+    From this example, the following variation of the nonsmooth Newton method with the $\min$-function can be derived:
+\end{example}
+
+
+\begin{algorithm}
+    \caption{$\min$-based Newton Method.}
+    \begin{algorithmic}[1]
+        \Require Initial guess $u^{(0)} \in \mathbb{R}^n$
+        \Require Tolerance $\tau > 0$
+        \State $k \gets 0$
+        \While{$\norm{\min{(F(u^{(k)}), G(u^{(k)}))}}_2 \geq \tau$}
+            \State Select $\mathbb{A}^{(k)}$ in $\mathscr{A}_{\min}(u^{(k)})$ and find a solution $d^{(k)}$ such that:
+            \begin{align*}
+                \min{(F(u^{(k)}), G(u^{(k)}))} + \mathbb{A}^{(k)}d^{(k)} = 0
+            \end{align*}
+            \State Update the solution $u^{(k+1)} \gets u^{(k)} + d^{(k)}$
+            \State Increment the iteration $k \gets k + 1$
+        \EndWhile
+    \end{algorithmic}\label{alg:min_newton_method}
+\end{algorithm}
+In addition to the convergence properties described in \autoref{ex:min_newton}, the above algorithm is actually
+finitely convergent when $F$ and $G$ are both affine functions.
+The following theorem formalizes this fact.
+
+
+\begin{theorem}[Convergence properties of the $\min$-Newton method]
+    Let $F, G: \mathbb{R}^n \supseteq \Omega \longrightarrow \mathbb{R}^n$ be continuously differentiable functions and
+    defined on the open set $\Omega$.
+    Let $u^*$ be a solution of the variational inequality:
+    \begin{align*}
+        \inner{G(u^*)}{u^* - u}, \quad \forall u \in F(u)
+    \end{align*}
+    such that every row representative matrix of $\mathbb{M}$ of the pair $(JF(u^*), JG(u^*))$ satisfies \autoref{eq:representation_matrix1}
+    is non-singular.
+    Then, the following two statements hold:
+    \begin{enumerate}[(i)]
+        \item There exists a neighborhood $B_\delta(u^{(0)})$ for which \autoref{alg:min_newton_method} generates a
+        unique sequence $\{u^{k}\}$ converging to $u^*$ superlinearly.
+        If $JF$ and $JG$ are locally Lipschitz at $u^*$, then the convergence is quadratic.
+        \item If $F$ and $G$ are affine functions, then there exists a $\bar{k}$ such that $u^{\bar{k}} = u^{*}$.
+    \end{enumerate}
+
+    \begin{proof}
+        Refer to ~\cite[Theorem 7.2.18]{FacchineiFrancisco2003FVIa}
+    \end{proof}
+\end{theorem}
+
+
+The generalized Jacobian is a powerful tool with which many classical results can be extended to locally Lipschitz
+functions.
+However, due to the fact that the generalized Jacobian matrix $\mathbb{H} \in \partial G(u)$ does not define a Newton approximation
+scheme of $G$, in other words, since
+\begin{align*}
+    \lim_{\bar{u} \neq u \rightarrow \bar{u}}\frac{G(u) + \mathbb{H}(\bar{u} - u) - G(\bar{u})}{\norm{u - \bar{u}}_2} = 0
+\end{align*}
+does not generally hold for Lipschitz continuous functions, a straightforward extension of the smooth Newton method for
+nonsmooth functions using the Clarke generalized Jacobian $\partial G$ is not generally valid.
+
+It can, however, be applied to semismooth functions, which are locally Lipschitz continuous functions for which the
+Clarke generalized Jacobian defines a valid Newton approximation.
+
+
+\begin{definition}[Semismooth functions]\label{def:semismooth}
+    Let $G: \mathbb{R}^n \supseteq \Omega \longrightarrow \mathbb{R}^n$ with $\Omega$ open be a locally Lipschitz
+    continuous function on $\Omega$.
+    $G$ is said to be semismooth at a point $u^* \in \Omega$ if $G$ is directionally differentiable near $\bar{u}$
+    and there exists a neighborhood $\Omega' \subseteq \Omega$ of $\bar{u}$ and a function $\Delta: (0, \infty) \longrightarrow [0, \infty)$
+    with
+    \begin{align*}
+        \lim_{t \downarrow 0} \Delta(t) = 0
+    \end{align*}
+    such that, for any $u \in \Omega'$ different from $\bar{u}$
+    \begin{align*}
+        \frac{\norm{G'(u;u -\bar{u})-G'(\bar{u}; u-\bar{u})}_2}{\norm{u -\bar{u}}_2} \leq \Delta(\norm{u - \bar{u}}_2)
+    \end{align*}
+    If the above requirement is strengthened to
+    \begin{align*}
+        \limsup_{\bar{u}; u \rightarrow \bar{u}} \frac{\norm{G'(u;u - \bar{u})-G'(\bar{u}; u- \bar{u})}_2}{\norm{u - \bar{u}}_2} < \infty
+    \end{align*}
+    then $G$ is said to be strongly semismooth at $\bar{u}$.
+    If $G$ is (strongly) semismooth at each point of $\Omega$, then $G$ is (strongly) semismooth on $\Omega$.
+\end{definition}
+
+
+\begin{proposition}[Subclass of semismooth functions]
+    Let $\phi: \mathbb{R}^n \supseteq \Omega \longrightarrow \mathbb{R}$ with $\Omega$ open, and a point $\bar{u}$ belonging
+    to $\Omega$ be given.
+    The following conditions are valid:
+    \begin{enumerate}[(i)]
+        \item If $\phi$ is continuously differentiable in a neighborhood of $\bar{u}$, then $\phi$ is semismooth at $\bar{u}$
+        \item If $\phi$ is continuously differentiable with a Lipschitz continuous gradient in a neighborhood of $\bar{u}$,
+        then $\phi$ is strongly semismooth at $\bar{u}$.
+        \item If $\phi$ is convex in a neighborhood of $\bar{u}$, then $\phi$ is semismooth at $\bar{u}$.
+    \end{enumerate}
+
+    \begin{proof}
+        See~\cite[Proposition 7.4.5]{FacchineiFrancisco2003FVIa}.
+    \end{proof}
+\end{proposition}
+
+
+\begin{proposition}[Linear maps are semismooth]
+    Every piecewise affine map from $\mathbb{R}^n$ to $\mathbb{R}^m$ is strongly semismooth.
+
+    \begin{proof}
+        See~\cite[Proposition 7.4.7]{FacchineiFrancisco2003FVIa}.
+    \end{proof}
+\end{proposition}
+
+Consider the system of equations
+\begin{align*}
+    G(u) = 0
+\end{align*}
+where $G: \mathbb{R}^n \supseteq \Omega \longrightarrow \mathbb{R}^n$ is locally Lipschitz on the open set $\Omega$, and $G$ is
+(strongly) semismooth.
+The generalized Jacobian $\partial G(u)$ is a (strong) Newton approximation scheme of $G$ at $u$, as shown in the previous
+sections; then, under suitable non-singularity conditions, the following algorithm is locally well-defined and superlinearly
+convergent.
+
+\begin{algorithm}
+    \caption{Semismooth Newton method.}\label{alg:semismooth_newton_method}
+    \begin{algorithmic}[1]
+        \Require Initial guess $u^{(0)} \in \mathbb{R}^n$
+        \Require Tolerance $\tau > 0$
+        \State $k \gets 0$
+        \While{$\norm{G(u^{(k)})}_2 \geq \tau$}
+            \State Select an element $\mathbb{H}^{(k)}$ in $\partial G(u^{(k)})$ and find a direction $d^{(k)}$ such that:
+                \begin{align*}
+                    G(u^{(k)}) + \mathbb{H}^{(k)}d^{(k)} = 0
+                \end{align*}
+            \State Update the solution $u^{(k+1)} \gets u^{(k)} + d^{(k)}$
+            \State Increment iteration step $k \gets k + 1$
+        \EndWhile
+    \end{algorithmic}
+\end{algorithm}
+
+The following lemma guarantees the nonsingularity of the generated generalized Jacobians $G$.
+It postulates that they are all at the zero $u^*$ nonsingular, and that $u^{(k)}$ is sufficiently close to $u^*$.
+
+\begin{lemma}[Nonsingularity property of generalized Jacobians]\label{lem:nonsingularity}
+    Let $J: \mathbb{R}^n \supseteq \Omega \longrightarrow \mathbb{R}^{n\times n}$, with $\Omega$ open, be a compact-valued,
+    upper semicontinuous set-valued mapping.
+    Suppose that at a point $\bar{u} \in \Omega$ all matrices in $J(\bar{u})$ are nonsingular.
+    Then, there exist positive constants $\kappa$ and $\delta$ such that
+    \begin{align*}
+        \sup_{u \in B_\delta(\bar{u}), \mathbb{H} \in J(u)}\max\left\{ \, \norm{\mathbb{H}}, \norm{\mathbb{H}^{-1}} \, \right\} \leq \kappa
+    \end{align*}
+    In particular, all the matrices $\mathbb{H} \in J(u)$ for $u \in B_{\delta}(\bar{u})$ are nonsingular.
+
+    \begin{proof}
+    See~\cite[Lemma 7.5.2]{FacchineiFrancisco2003FVIa}
+    \end{proof}
+\end{lemma}
+
+
+The following theorem proves a better convergence result of the semismooth Newton algorithm:
+
+\begin{theorem}[Convergence of the semismooth Newton algorithm]
+    Let $G: \mathbb{R}^n \supseteq \Omega \longrightarrow \mathbb{R}^n$ with $\Omega$ open be semismooth at $u^* \in \Omega$
+    satisfying $G(u^*) = 0$.
+    If $\partial G(u^*)$ is nonsingular, then there exists a $\delta > 0$ such that if $u^{(0)} \in B_{\delta}(u^*)$,
+    then the sequence $\{u^{(k)}\}$ generated by \autoref{alg:semismooth_newton_method} is well-defined and converges
+    superlinearly to $u^*$.
+    Furthermore, if $G$ is strongly semismooth at $u^*$, then the convergence rate is quadratic.
+
+    \begin{proof}
+    Refer to~\cite[Theorem 7.5.3]{FacchineiFrancisco2003FVIa}
+    \end{proof}
+\end{theorem}

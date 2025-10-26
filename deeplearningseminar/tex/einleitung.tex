@@ -1,0 +1,51 @@
+\chapter*{Einleitung}\label{ch:einleitung}
+\addcontentsline{toc}{chapter}{Einleitung}
+
+Wer heute von maschinelles Lernen nicht gehört hat, muss sicherlich taub sein.
+Überall, in allen Brachen finden es Anwendungen: Sei es in der Bewertung von Schäden, Kaufempfehlungen in Online
+Geschäften, in der Medizin bei der Bewerbung von CT-Scans, autonome fahrende Fahrzeuge, Kursentwicklung von Aktien in
+der Wirtschaft, Sprachen- und Zeichenerkennung, \dots sind ein oder mehrere maschinelle Lernen-Modelle im Ansatz. \\
+
+Maschinelles Lernen ist ein Oberbegriff für die \enquote{künstliche} Generierung von Wissen aus Erfahrung: Ein künstliches
+System lernt aus Beispielen und kann diese nach Beendigung der Lernphase verallgemeinern.
+Dazu bauen Algorithmen bei maschinellen Lernen ein statistisches Modell auf, das auf Trainingsdaten beruht. \\
+Viel Aufgaben können mit maschinellen Lernen gelöst werden.
+Die Größe sind:
+\begin{description_italic}
+    \item[Klassifikation:] Kategorisierung der Eingabe
+    \item[Klassifikation mit fehlenden Eingaben:] Teil der Eingabe ist unbekannt oder nicht immer verfügbar.
+    Das Modell lernt also mehrere Klassifikationen Abbildungen, jeweils für die mögliche Untermenge der Daten.
+    \item[Regression:] Das Modell soll aus vorhandenen Daten unbekannte vorhersagen können.
+    \item[Transktiption:] Hierbei soll das Modell ein relativ unstrukturierte Representation von Daten merken und sie
+    im Text bzw.\ diskrete Form übersetzen.
+    Beispielsweise Google Street View Zeichererkennungsproblem (engl.\ Character Recognition Problem), wobei die Namen
+    und Adressen von Straße aus Bildern gelesen werden sollen.
+    \item[Machinelle Übersetzung:] Reihenfolge von Symbolen einer Sprache in eine andere umwandeln.
+    Zum Beispiel in Natural Language Processing (NLP), französische Sätze in englische zu übersetzen.
+    \item[Annomalieerkennung:] Erkennung von fremden und ungewöhnlichen Muster in Daten.
+    Beispielsweise Kreditkartebetrüge.
+    \item[Synthese und Probenahme:] Das maschinelle Lernen Algorithmus soll aus dem Trainingsdatensatz neue Beispiele
+    erzeugen.
+    \item[Zurechnung fehlender Werten:] Einige Einträge der Eingabe fehlen und der Algorithmus sollte sie vorhersagen.
+    \item[Entrauschen:] Abreinigung von Daten.
+\end{description_italic}
+
+Je nach Art des Lernverfahrens unterscheidet man:
+\begin{description_italic}
+    \item[Uberwachtes Lernen:] Das System wird trainiert durch Anpassung der Parameter des Modells mit der Trainingsdaten.
+    Dazu muss ein Trainingsdatensatz vorhanden sein.
+    \item[Unüberwachtes Lernen:] Hier ist der Trainingsdatensatz nicht vorhanden oder wird nicht verwendet. 
+    Das Modell lernt stattdessen aus der Eigenschaften der Daten.
+    \item[Semi-Überwachtes Lernen:] Ein Teil der Daten ist unbekannt.
+    Das Modell kombiniert üblicherweise Verfahren aus beider vorigen Methoden.
+    \item[Bestärkendes Lernen:]  Das Modell lernt durch ein bestraffendes Verfahren.
+    Algorithmen dieser Art sind häufig, falls der Trainingsdatensatz ungenau oder veränderlich ist.
+    \item[Selbstüberwachtes Lernen: ] Autonomes Lernen zwischen überwachtes und unüberwachtes Lernen.
+\end{description_italic}
+
+Deep Learning bezeichnet eine Methode des maschinellen Lernens, die künstliche Netzwerke mit zahlreichen Zwischenschichten
+zwischen Eingabeschicht und Ausgabeschicht einsetzt und dadurch eine umfangreiche innere Struktur herausbildet.
+Es ist besonders interessant, da es Aufgaben mit simplere sukzessive Strukturen modelliert und löst.\\
+
+Wir werden im Laufe dieser Ausarbeitung die Grundlage von Deep Learning und neuronalen Netzwerke, ein praktisches
+Beispiel und schließlich weitere führende und interessante Themen sehen.

@@ -1,0 +1,252 @@
+\chapter{Bayes'sche Schätztheorie}\label{ch:bayes'sche-schätztheorie}
+
+In diesem Kapitel wird eine der Entwurf von Klassifikatoren mit Wahrscheinlichkeitstechniken behandelt.
+Dies erfoglt aus der statistischen Eigenschaften der gewähten Features.
+Das Ziel besteht also darin, Klassifikatoren zu entwerfen, die unbekannte Muster in die hochstwahrscheinliche Klasse zu
+klassifizieren. \\
+
+\section{Bayes'sche Entscheidungstheorie}\label{sec:bayes'sche-entscheidungstheorie}
+Fangen wir mit dem einfachsten Fall des Klassifikationsproblems an: \\
+Seien $\omega_{1}$, $\omega_{2}$ zu denen unsere zu klassifizieren Muster gehört kann und seien folgenden Annahmen erfüllt:
+\begin{enumerate}
+    \item Die a priori Wahrscheinlichkeiten $P(\omega_{1})$, $P(\omega_{2})$ sind bekannt.
+        Wenn nicht können alle Ereignisse die diskrete Gleichverteilung $P(\omega_{i}),\ i = 1, 2$ zugewiesen werden, also:
+        \begin{equation}
+            P(\omega_{1}) \approx \frac{N_{1}}{N} \text{ und } P(\omega_{2}) \approx \frac{N_2}{N}\label{eq:equation}
+        \end{equation}
+        wobei $N_{1}$, $N_{2}$ die totale Anzahl von Münster in $\omega_{1}$ bzw $\omega_{2}$ und $N$ deren Summe bezeichnet.
+    \item Die bedingte Wahrscheinlichkeit $P(\bm{x}|\omega_{i}),\ i=1, 2$, die Verteilung der Feature-Vektoren in jeder Klasse
+        sind bekannt.
+\end{enumerate}
+Mit der Formel von Bayes:
+\begin{equation}
+    P(\omega_{i}|x) = \frac{P(x|\omega_{i})P(\omega_{i})}{P(\bm{x})}\label{eq:equation2}
+\end{equation}
+erhalten wir die Formel der totalen Wahrscheinlichkeit:
+\begin{equation}
+    P(\bm{x}) = \sum_{i=1}^{2}{P(\bm{x}|\omega_{i})P(\omega_{i})}\label{eq:equation3}
+\end{equation}
+
+Zu der Frage in welcher Klasse ein Eingabe-Feature $\bm{x}$ gehört, kann man also so beantworten: $\bm{x}$ gehört zur
+Klasse $\omega_{i}$, falls die Wahrscheinlichkeit, dass $\bm{x}$ zu dieser Klasse gehört größer ist, als dieser anderer Klassen. \\
+Genauer:
+\begin{equation}
+    \begin{split}
+        \text{If } P(\omega_{1}|\bm{x}) < P(\omega_{2}|\bm{x}) \text{ $\bm{x}$ gehört zu $\omega_{1}$} \\
+        \text{If } P(\omega_{1}|\bm{x}) > P(\omega_{2}|\bm{x}) \text{ $\bm{x}$ gehört zu $\omega_{2}$}\label{eq:equation4}
+    \end{split}
+\end{equation}
+Mit Bayes Formel ist dies äquivalent zu
+\begin{equation}
+    P(\bm{x}|\omega_{1})P(\omega_{1}) \lessgtr P(\bm{x}|\omega_{2})P(\omega_{2})\label{eq:equation5}
+\end{equation}
+ohne $P(\bm{x})$, da sie gleich ist für beide Klassen. \\
+Sind die Wahrscheinlichkeiten a priori gleich, also $P(\omega_{1}) = P(\omega_{2})=\frac{1}{2}$, so wird \eqref{eq:equation5}
+zu
+\begin{equation}
+    P(\bm{x}|\omega_{1}) \lessgtr P(\bm{x}|\omega_{2})\label{eq:equation6}
+\end{equation}
+Somit hängt die Suche nach dem Maximum nach dem Wert der bedingten Whatscheinlichkeiten ab.
+Abbildung~\ref{fig:bayesian1} stellt für ein Bespiel mit zwei gleichverteilten Klassen die Variation dar.
+\begin{figure}[h]
+    \centering
+    \def\svgwidth{\linewidth}
+    \input{../img/bayes.pdf_tex}
+    \caption{Beispiel zweier Regionen $R_1$ und $R_2$ erzeugt durch den Bayesschen Klassifikator mit Input Feature $l=1$.
+    Die Linie in $x_0$ teilt den Feature Raum in zwei Regionen $R_1$ und $R_2$. $w_1$ für $R_2$ und $w_2$ für $R_2$}
+    \label{fig:bayesian1}
+\end{figure}
+Aus Abbildung~\ref{fig:bayesian1} ist es klar, dass Fehler in der Verteilung vorkommen können.
+Es gibt eine finite Wahrscheinlicheit, dass ein $\bm{x}$ in $R_2$ liegt, wenn er zur Klasse $R_1$ gehören soll.
+Das selbe gilt, wenn $\bm{x}$ in $R_1$ liegt anstatt $R_2$. \\
+Die totale Wahrscheinlichkeit des Fehlers $P_e$ in unserem Fall erhält man selbstverständlich durch:
+\begin{equation}
+    P_e = \frac{1}{2}\int_{-\infty}^{x_0}{P(\bm{x}|\omega_2)dx} + \frac{1}{2}\int_{x_0}^{+\infty}{P(\bm{x}|\omega_1)dx}\label{eq:equation7}
+\end{equation}
+was die gestrichte Fläche entspricht. \\
+Wir können nun unsere empirische Betrachtung mathematisch formulieren.
+
+\begin{theorem}[Minierung des Klassifikationsfehlers]
+    Die Optimierung der Bayes'sche Klassifikation gelingt durch Minimierung der Wahrscheinlichkeit des Fehlers.
+\end{theorem}
+\begin{proof}
+    Seien $R_1$ und $R_2$ die Regionen des Feature-Raums in denen wir für $w_1$, $w_2$ entscheiden können.
+    Der Fehler, wenn $\bm{x}\in R_1$, wenn er zu $\omega_2$ gehört oder $\bm{x}\in R_2$, wenn er zu $R_1$ gehört ist
+    gegeben durch
+    \begin{equation}
+        P_e = P(\bm{x} \in R_2, \omega_1) + P(\bm{x} \in R_1, \omega_2)\label{eq:equation8}
+    \end{equation}
+    wobei $P(.,.)$ die gesamte Verteilung beider Ereignisse bezeichnet. \\
+    Also
+    \begin{equation}
+        \begin{split}
+            P_e &= P(\bm{x} \in R_2 | \omega_{1})P(\omega_1) + P(\bm{x} \in R_1 | \omega_2)P(\omega_2) \\
+                &= P(\omega_1)\int_{R_2}{P(\bm{x}|\omega_1)dx} + P(\omega_2)\int_{R_1}{P(\bm{x}|\omega_2)dx}
+        \end{split}\label{eq:equation9}
+    \end{equation}
+    oder mit dem Satz von Bayes:
+    \begin{equation}
+        P_e = \int_{R_2}{P(\omega_1|\bm{x})P(\bm{x})dx} + \int_{R_1}{P(\omega_2|\bm{x})P(\bm{x})dx}
+    \end{equation}
+    Wir sehen also, dass $P_e$ minimal ist, wenn $R_1$ und $R_2$ so gewählt sind, so dass
+    \begin{equation}
+        \begin{split}
+        R_1: P(\omega_1|\bm{x}) > P(\omega_2|\bm{x}) \\
+        R_2: P(\omega_2|\bm{x}) > P(\omega_1|\bm{x})
+        \end{split}\label{eq:equation11}
+    \end{equation}
+    Da die Vereinigung von $R_1$ und $R_2$ den ganzen Wahrscheinlichkeitsraum überdeckt, haben wir
+    \begin{equation}
+        \int_{R_1}{P(\omega_1|\bm{x})P(\bm{x})dx} + \int_{R_2}{P(\omega_1|\bm{x})P(\bm{x})dx} = P(\omega_1)\label{eq:equation10}
+    \end{equation}
+    ~\eqref{eq:equation9} und~\eqref{eq:equation10} ergeben
+    \begin{equation}
+        P_e = P(\omega_1) - \int_{R_1}{(P(\omega_1|\bm{x}) - P(\omega_2|\bm{x}))P(\bm{x})dx}
+    \end{equation}
+    Die letzte Gleichung besagt also, dass $P_e$ minimal ist, falls $R_1$ die Region des Raums ist, wo $P(\omega_1|\bm{x}) > P(\omega_2|\bm{x})$.
+    Also die Umkehrung müsste für $R_2$ gelten.
+\end{proof}
+Eine Generalisierung für $M>2$ Klassen $\omega_1, \omega_2, \dots , \omega_M$ mit Unbekannten Features und Eingabe-Vektor
+$x$ gehört zur Klasse $\omega_i$, falls
+\begin{equation}
+    P(\omega_i|\bm{x}) > P(\omega_j|\bm{x}) \text{ } \forall j \neq i
+\end{equation}
+\\
+Üblicherweise ist eine optimale Klassifikation basierend auf der Minimierung der Klassifikationsfehler unrealistisch. Dies
+liegt daran, dass dadurch auftretende Fehler in den Klassen gleichwertig angenommen werden, was in der Realität nicht immer
+der Fall ist.
+Ein Beispiel: \\
+In der Medizin, der Fehler eine harmlose Krankheit falsch zu klassifizieren ist niedriger als, wenn bösartige Krankheiten
+schlecht klassifiziert sind.
+Das Klassifikationsproblem ohne Gewichtungskonzepte scheitert: \\
+Seien $\omega_1$ die Klasse der böseartigen Krankheiten und $\omega_2$ die Klasse der harmlose, $R_1$ und $R_2$ ihre
+ensprechende Regionen. Der Fehler der Wahrschleinlichkeit $r$ erhalten wir durch folgende Modifikation:
+\begin{equation}
+    r = \lambda_{12}P(\omega_1)\int_{R_2}{P(\bm{x}|\omega_1)dx} + \lambda_{21}P(\omega_2)\int_{R_1}{P(\bm{x}|\omega_2)dx}\label{eq:equation12}
+\end{equation}
+wobei beide Terme die zur gesamte Fehler der Wahrscheinlichkeit beitragen gewichtet nach Ihrer Wichtigkeit mit $\lambda_{12}$
+und $\lambda_{21}$ gewichtet sind. \\
+Verallgemeinern wir unser erkenntnis und definieren den Risiko- bzw. Verlust bzgl. $\omega_k$ durch
+\begin{equation}
+    r_k = \sum_{i=1}^{M}{\lambda_{ki}\int_{R_i}{P(\bm{x}|\omega_k)dx}}\label{eq:equation13}
+\end{equation}
+und den durchschnitten Risiko bzw. Verlust durch
+\begin{equation}
+    r = \sum_{k=1}^{M}{r_{k}P(w_k)} = \sum_{i=1}^{M}{\int_{R_i}({\sum_{k=1}^{M}{\lambda_{ki}P(\bm{x}|\omega_k)P(\omega_k)}})dx}\label{eq:equation14}
+\end{equation}
+was jetzt zu minimieren ist. \\
+
+
+\section{Diskriminante Funktionen und Entscheidungsräumen}\label{sec:diskriminante-funktionen-und-entscheidungsräumen}
+Wir haben gesehen, dass die Klassifikation in M Klassen äquivalent zur Minimierung einer Risiko- bzw. Fehlerwahrscheinlichkeit.
+Falls die Regionen $R_i$, $R_j$ stetig sind, dann sind sie durch eine Entscheidungsebene teilbar.
+Die minimale Wahrscheinlichkeit des Fehlers ist gegeben durch
+\begin{equation}
+    P(w_i|\bm{x}) - P(w_j|\bm{x}) = 0\label{eq:equation15}
+\end{equation}
+Sie ist entweder positive oder negative je nachdem von welcher Seite der Ebene man sich befindet. \\
+Manchmal anstatt mit Wahrscheinlichkeiten zu arbeiten, verwendet man äquivalente Funktionen, da sie einfacher zu behandeln
+sind.
+Beispielsweise $g_i(\bm{x}) = f(P(\omega_i|\bm{x}))$, wobei $f$ eine monoton wachsende Funktion ist. $g_i$ wird
+diskriminante Funktion genannt. \\
+Der Entscheidungstest aus~\eqref{eq:equation15} wird also:
+\begin{displaymath}
+    \text{Klassifiere } \bm{x} \text{ in } \omega_i \text{ falls } g_i(\bm{x}) > g_j(\bm{x}) \ \forall \ j \neq i
+\end{displaymath}
+und die Entscheidungsebene, die die stetigen Regionen verteilen, sind durch
+\begin{displaymath}
+    g_{ij}(\bm{x}) \equiv g_i(\bm{x}) - g_j(\bm{x}) = 0, \ i, \ j = 1, 2, \dots, M, \forall \ i \neq j
+\end{displaymath}
+gegeben. \\\\
+Bis jetzt haben wir Klassifikationsprobleme durch Bayes'sches Wahrscheinlichkeitsargument betrachtet und das Ziel war
+den Klassifikationsfehler zu minimieren.
+Wir werden jedoch sehen, dass nicht alle Probleme durch diesen Vorschrift geeignet lösbar sind: Manchmal sind die
+Wahrscheinlichkeitsverteilungen zu kompliziert und ihre Einschätzung keine einfache Aufgabe ist.
+In solchen Fällen lohnt es sich stattdessen die Entscheidungsebene direkt mit alternative Kostenfunktionen zu modellieren.
+Solche Vorgehensweise geben Ursprung zur Diskriminante Funktionen und Entscheidungsebene, die nicht (notwendigerweise) zur Bayes'sche
+Klassifikation zu tun haben.
+Sie sind jedoch in der Regel suboptimaler.
+
+
+\section{Naives Bayes Klassifikatoren}\label{sec:naives-bayes-klassifikatoren}
+In diesem Abschnitt werden wir eine andere Methode zur Abschätzung der Wahrscheinlichkeitsverteilungsfunktionen
+$P(\bm{x}|\omega_i), i=1,2,\dots,M$ sehen. \\
+Da für eine zuverlässige Abschätzung eine große Menge an Daten $N$ gebraucht ist, wäscht die Anforderung an Daten
+exponential schnell mit der Dimension des Eingable-Raums.
+Nehmen wir zum Beispiel an, dass für eine Wahrscheinlichkeitsverteilungfunktion in einem 1-dimensionalen Raum, N Daten
+gebraucht sind, dann wurden $N^l$ Daten für ein $l$-\\dimensionalen Raum.
+Also, großere Werte von $l$ machen die genaue Abschätzung einer multidimensionale Wahrscheinlichkeitsverteilungsfunktion
+zur \enquote{Illusion}, da in der Praxis Daten schwer zu erhalten sind: Fluch der Dimensionalität (engl.\ Curse of Dimensionality). \\
+Um dieses Problem zu beseitigen könnte man annehmen, dass die Input Features $j=1,\dots,N$ unabhängig sind. Wir können
+also schreiben
+\begin{displaymath}
+    P(\bm{x}|\omega_i) = \prod_{j=1}^{l}{P(\bm{x}_j|\omega_i)}, \forall i=1, 2, \dots M
+\end{displaymath}
+Also, um eine $l$-dimensionale Verteilungsfunktion abzuschätzen, würde $lN$ Datenpunkte genügen, um eine gute Abschätzung
+zu erhalten.
+Diese Annahmen führen zum Naives Bayes Klassifikator, der die zu klassifieren Punkten $x=[x_1, \dots, x_l]$ zur Klasse
+\begin{equation}
+    \omega_m = \arg\max_{\omega_i}{\prod_{j=1}^l{P(\bm{x}_j|\omega_i)}}, i=1,2,\dots,M\label{eq:equation16}
+\end{equation}
+zuweist.
+
+\section{Bayes'sche Netzwerke}\label{sec:bayes'sche-netzwerke}
+Die stochastische Unabhängigkeit der Input-Features wurde im vorigen Abschnitt vorausgesetzt, um den Fluch der
+Dimensionalität zu bekämpfen.
+Diese Annahme ist jedoch streng und in meisten Fällen nicht möglich.
+Gibt es ein Verfahren zwischen beiden Extremen?
+D.h ein Verfahren, das die schon vorhandene stochastische Unabhängigkeit der Daten verwendet ohne eine globale vorauszusetzen?\\
+Das Verfahren, das wir sehen werden basiert sich auf die Wahrscheinlichkeit Kettenregel:
+\begin{equation}
+    P(\bm{x}_1, \bm{x}_2,\dots, \bm{x}_l) = P(\bm{x}_l|\bm{x}_{l-1},\dots,\bm{x}_1)P(\bm{x}_{l-1}|\bm{x}_{l-2},\dots,\bm{x}_1)\dots P(\bm{x}_2|\bm{x}_1)P(\bm{x_1})\label{eq:equation17}
+\end{equation}
+Sie besagt, dass die gebundene Wahrscheinlichkeitsfunktion kann als Produkt von bedingten Wahrscheinlichkeiten geschrieben werden.
+Die bedingte Abhängigkeit von $x_i$ beschränkt sich also in Untermengen des Features, die in jeden Termen auftreten.
+\eqref{eq:equation17} kann somit wie folgt umgeschrieben werden:
+\begin{equation}
+    \begin{split}
+        P(\bm{x}) &= P(\bm{x}_1)\prod_{i=2}^{l}{P(\bm{x_i}|A_i)} \text{ wobei } \\
+        A_i &\subset \{x_{i-1},x_{i-2},\dots,x_1\}
+    \end{split}
+\end{equation}
+Zum Beispiel für $l=6$ und
+\begin{displaymath}
+    \begin{split}
+        P(x_6|x_5,\dots,x_1) &= P(x_6|x_5,x_4) \\
+        P(x_5|x_4,\dots,x_1) &= P(x_6|x_4) \\
+        P(x_4|x_3,x_2,x_1) &= P(x_4|x_2,x_1) \\
+        P(x_3|x_2,x_1) &= P(x_3|x_2) \\
+        P(x_2|x_1) &= P(x_2)
+    \end{split}
+\end{displaymath}
+Dann
+\begin{displaymath}
+    A_6=\{x_5, x_4\}, A_5=\{x_4\}, A_4=\{x_2,x_1\}, A_3=\{x_2\}, A_2=\emptyset
+\end{displaymath}
+Was man in Abbildung~\ref{fig:bayesian2} dargestellt erhält.\\
+\begin{figure}[h]
+    \centering
+    \def\svgwidth{0.4\linewidth}
+    \input{../img/bayesian_netzwerk.pdf_tex}
+    \caption{Graphische Illustration von bedingten Abhängigkeiten}
+    \label{fig:bayesian2}
+\end{figure}
+Dies ist ein Bayessches Netzwerk und kann formel wie folgt definiert werden:
+
+\begin{theorem}
+    Ein Bayessches Netzwerk ist ein gerichter azyklischer Graph (DAG), in dem die Ecken Zufallsvariablen (Features) und
+    die Kanten bedingte Abhängigkeit zwischen den Variablen beschreiben.
+    Jeder Ecke des Netzes ist eine bedingte Wahrscheinlichkeitsverteilung $P(x_i|A_i)$ der durch ihn repräsentierten
+    Zufallsvariable, gegeben die Zufallsvariablen an den Elternknoten $A_i$ zugeordnet.
+\end{theorem}
+
+\paragraph{Beispiel} \mbox{} \\
+S = Raucher, C = Lungenkrebs, H = Herzinfarkt, H1 und H2 = Herzinfarkt-Tests, C1 und C2 = Lugenkrebs-Tests
+\begin{figure}[h]
+    \centering
+    \def\svgwidth{\linewidth}
+    {\renewcommand\normalsize{\tiny}\normalsize
+    \input{../img/bayesian_netzwerk2.pdf_tex}}
+    \caption{Ein Bayessches Netzwerk. das die bedingte Abhängigkeit modelliert}
+    \label{fig:bayesian3}
+\end{figure}

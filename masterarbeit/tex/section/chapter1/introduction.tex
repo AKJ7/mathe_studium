@@ -1,0 +1,80 @@
+Just as the moon landing marked a leap in technology,
+the 20th century also saw the birth of the theory of Variational Inequalities (\ac{VI}).
+Indeed, the technological advancements in the 20th century, notably in the fields of engineering, gave rise to a new
+class of optimization problems that required an extension of previously established
+methods of calculus of variations formulated by Euler and Lagrange: optimization problems with convex constraints.
+
+In many other disciplines, a similar situation arose.
+In management science and finance, for example,
+the impending globalization and internationalization boosted interest in the optimization
+of problems such as optimizing the flow of entities on networks or in the modeling of real options.
+These are  common tools in the valuation of risky projects or irreversible investments.
+Inasmuch as the problems differ, they can all be modeled and described in the same manner in mathematical terms using
+variational inequalities.
+They were first formally formulated individually by the Italians Hartman and Stampacchia in 1966
+\cite{hartman_stampacchia_1} as a tool to study partial differential equations principally drawn from mechanics and by
+Gaetano Fichera in 1961~\cite{fichera_1} to solve elastostatic problems, such as the Signorini Problem,
+posed in 1959.
+
+A variational inequality concerns itself, in its simplest general terms, with the solution of the following problem:
+Find $u \in K \subseteq V$ such that
+
+\begin{equation}
+    \alpha(u, v-u) \leq \inner{l}{v-u}_{V',V}
+    \label{eq:variation_inequality}
+\end{equation}
+for all $v \in V$ where $\alpha$ denotes a bilinear operator, $l$ a continuous linear operator, and $K \subseteq V$
+a closed convex subset of $V$.
+
+As will be shown in the course of this thesis, the existence of a solution is a result of Lion and Stampacchia's work.
+
+Due to their changing nature,
+physical phenomena are often modeled by equations that relate several partial derivatives of
+physical quantities such as forces, momentum, velocity, energy, temperature,~\ldots\ .
+Solutions of variational inequality fall for these reasons in the category of partial differential equations, which
+require discretization - approximation by equations of a finite number of unknowns - for numerical analysis.
+There are numerous ways to discretize a partial differential equation.
+The simplest numerical method uses the Finite Difference approximation (\ac{FDM}) for partial differential operators.
+The most used, however, is the continuous Galerkin Finite Elements Method (\ac{FEM}),
+which replaces the original function by a function that has some
+degree of smoothness over the global domain but also is piecewise polynomial on simple cells, such as triangles or
+rectangles.
+This method is the most general and well-understood discretization technique available.
+Despite its popularity and versatility, it is essential to be aware of its limitations.
+Firstly, \ac{FEM} can be computationally intensive, especially for large-scale problems with fine meshes.
+Moreover, the accuracy of its solutions is highly dependent on the quality of the mesh; a poorly constructed mesh can
+lead to inaccurate results.
+Finally, while the \ac{FEM} can handle non-linear problems, it requires sophisticated formulation that can increase
+computational efforts and complicates the convergence and the stability of the operation.
+Subsequently, new discretization schemes were developed to account for these limitations:
+the adaptive \ac{FEM} corrects the mesh
+by continuous refinements to improve the solution while increasing computational costs.
+The discontinuous Galerkin methods (\ac{dG}) employ discontinuous discrete polynomials, thereby extending the range of
+discretizable functions.
+Multigrid methods reduce computational efforts by iteratively reducing residual errors by projection on coarser/finer
+meshes or spaces.
+More recently, newer discretization techniques such as the Hybrid-High-Order Methods (\ac{HHO}) have been introduced.
+They are closely related to hybridizable discontinuous Galerkin and non-conforming virtual element methods.
+Just like other discontinuous skeletal methods, the unknowns are polynomial functions attached to the cells and the
+edges of the mesh.
+Those attached to the edges are independent and do not necessarily correspond to the traces of the cell polynomials.
+\ac{HHO} offers several attractive features:
+the support for polyhedral meshes, optimal convergence, and local conservation,
+have raised interest among mathematicians, engineers, and financial scientists alike.
+\ac{HHO} are, however, computationally costly and numerically sophisticated.
+
+As shown, none of these discretization schemes provide an all-around perfect set of features to discretize every partial
+differential equation.
+A practical solution is to design a unified framework for the numerical discretization of \ac{VI} to ease numerical
+treatment.
+
+The goal of this thesis is to undertake the task of designing such a framework.
+This will be done in three parts.
+Firstly,~\autoref{ch:analysis:-mathematial-basis} reintroduces the necessary theorems and results used throughout this work.
+It starts with the basic tools of functional analysis required for the existence theorem of Lion-Stampacchia and ends with
+the introduction of iterative solvers built on the Newton methods.
+In~\autoref{ch:unified-framework-for-the-high-order-discretization-of-variational-inequalities} the unified framework will be presented and tested on different types of discretization schemes.
+This will be done by building upon the presented results in the previous chapter.
+Finally,~\autoref{ch:optimization:-application-on-certains-problems-in-engineering-and-finance} demonstrates usages of the framework with applications on some problems in the fields of mathematical
+modeling, engineering, and finance.
+\newpage

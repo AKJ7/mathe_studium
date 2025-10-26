@@ -1,0 +1,177 @@
+\section{Important preliminaries}
+\label{sec:important-preliminaries}
+
+
+Certain specific partial differential equations (for example, the Laplace equation $\Delta{u}=0$)
+can be solved in the classical sense.
+However, many others, if not most others, cannot.
+Consider, for example, the scalar conservation law:
+\begin{equation*}
+    u_t + \partial_{x}F(u) = 0
+\end{equation*}
+This partial differential equation governs various one-dimensional phenomena involving fluid
+dynamics and, in particular, models the formation and propagation of shock waves, which are
+curves of discontinuity.
+Solutions that are not necessarily continuously differentiable or even continuous must be allowed
+to preserve the underlying physics.
+Unfortunately, the conservation law does not provide any solutions in the classical sense; it is, however,
+well-posed if we allow for properly defined generalized or weak solutions.
+The idea is to basically abandon the concept of smoothness and instead first find valid solutions,
+called weak solutions, and then perform a regularization analysis 
+(for example, analyze their smoothness-properties).
+This technique is the very building block for numerical analysis, as the discretized version of
+the solution does not depend on the smoothness requirements of the solutions.
+Certain methods, like the discontinuous or continuous Galerkin finite difference methods, can be employed
+to discretize weak solutions that are not even differentiable in the classical sense.
+
+To help set the tools for the analysis of weak solutions, a generalized abstract vector space
+is required.
+
+\begin{definition}[Hilbert spaces]\label{definition-hilbert-space}
+    A vector space $V$ is called a Hilbert space if it is a complete normed linear
+    space with norm $||.||_{V}$, generalized by the inner product $\inner{\cdot}{\cdot}_{V}$ defined as
+    \begin{equation*}
+        ||v||_{V}^2 = \inner{v}{v}_{V}
+    \end{equation*}
+    Recall that a space is complete under a norm if any Cauchy sequence in $(V, \norm{\cdot}_V)$
+    converges in $(V, \norm{\cdot}_V)$.
+
+    We define an inner product $\inner{\cdot}{\cdot}$ as the positive, symmetric and bilinear
+    mapping
+    \begin{align*}
+        \inner{\cdot}{\cdot}_V: V\times V \longrightarrow \mathbb{R}
+    \end{align*}
+    with $\inner{x}{x}_V= 0$ if and only if $x = 0$.
+\end{definition}
+
+
+\begin{proposition}[Properties of Hilbert spaces]
+    For any Hilbert space, the following hold
+    \begin{enumerate}[(i)]
+        \item $\norm{x}_V^2  = \inner{x}{x}_V \geq 0, \quad \forall x \in V$  \label{property-hilbert1}
+        \item $\left\| \inner{x_{1}}{x_{2}}_V \right\| \leq \norm{x_{1}}_V\norm{x_{2}}_V$, \quad $\forall x_1, x_2 \in V$
+        (Cauchy-Schwarz Inequality) \label{property-hilbert2}
+        \item $\norm{x_1 + x_2}_V^2 +  \norm{x_1 - x_2}_V^2 = 2\norm{x_1}_V^2 + 2\norm{x_2}_V^2, \quad \forall x_1, x_2 \in V$ \label{property-hilbert3}
+    \end{enumerate}
+    \begin{proof}
+        \eqref{property-hilbert1}-\eqref{property-hilbert3} follow directly from \autoref{definition-hilbert-space}.
+        For further information, refer to~\cite[Chapter 3.1]{functional_analysis}.
+    \end{proof}
+\end{proposition}
+
+\begin{example}[Some Hilbert spaces]
+    The following are very popular Hilbert spaces:
+    \begin{enumerate}[(i)]
+        \item The standard example of the finite dimensional Hilbert space is the $\mathbb{R}^n$, $n \in \mathbb{R}$
+        equipped with the standard Euclidean inner product $\inner{\bm{x}}{\bm{y}} = \bm{x}\cdot \bm{y} \coloneqq \sum_{i=1}^{n} {x_{i}y_i}$ for any
+        elements $\bm{x}=(x_1, x_2,\dots, x_n)$ and $\bm{y}=(y_1, y_2,\dots, y_n) \in \mathbb{R}^n$.
+        \item The following function spaces are also Hilbert spaces:
+        \begin{itemize}
+            \item The space $C^0(V, W) \coloneqq \left\{ f: V \longrightarrow W, f \text{ is continuous} \right\}$ of
+            continuous functions from $V$ to $W$ endowed with the inner product
+            \begin{align*}
+                \inner{f}{g}_{C^{0}(V, W)} = \int_{W}{f(x)g(x)dx}
+            \end{align*}
+            and the norm
+            \begin{align*}
+                \norm{f}_{C^0(V,W)} = \left( \int_{W}{f(x)^2dx}\right)^{\frac{1}{2}} \quad \forall f,g \in C^{0}(V,W)
+            \end{align*}
+            \item The space $C^k(V, W) \coloneqq \left\{ f: V \longrightarrow W, f \text{ is continuous and } k \text{-times differentiable} \right\}$
+            of $k$-times differentiable functions from $V$ to $W$ with:
+            \begin{align*}
+                \inner{f}{g}_{C^{k}(V, W)} = \sum_{\alpha=1}^{k}\left( \int_{W}{D^{\alpha}f(x)D^{\alpha}g(x)ds} \right)
+            \end{align*}
+            and
+            \begin{align*}
+                 \norm{f}_{C^0(V,W)} = \sum_{\alpha=1}^{k}\left( \int_{W}{D^{\alpha}f(x)^{2}dx}\right)^{\frac{1}{2}} \quad \forall f,g \in C^{0}(V,W)
+            \end{align*}
+            \item The space $C^k_c(V, W)$ of $k$-times continuously differentiable functions with compact support are also Hilbert spaces, when equipped
+            with the above-defined inner product and norm.
+        \end{itemize}
+    \end{enumerate}
+\end{example}
+
+An important concept for the analysis of partial differential equation is that of the (topological) dual space:
+
+\begin{definition}[Dual space]
+    The dual space of a Hilbert space $V$ denoted by $V^{'}$ is the space of linear bounded (and hence continuous) maps
+    \begin{equation*}
+        f': V \longrightarrow \mathbb{R}
+    \end{equation*}
+    where the mapping $f'$ is to be understood in the sense of a bilinear duality pairing: $\inner{\cdot}{\cdot}_{V',V}$:
+    \begin{equation*}
+        V'\times V \longrightarrow \mathbb{R}
+    \end{equation*}
+    defined by $f'\cdot v = \inner{f'}{v}_{V', V}$.
+
+    $V'$ is also a Hilbert space endowed with the so-called dual norm:
+    \begin{equation*}
+        ||f'||_{V'} = \sup_{v \in V}\frac{|f'(v)|}{||x||_V} =  \sup_{v \in V}\frac{|\inner{f'}{v}_{V',V}|}{||x||_V}
+    \end{equation*}
+\end{definition}
+
+\begin{example}[Some dual spaces]
+    The dual spaces of the previous Hilbert spaces are:
+    \begin{enumerate}[(i)]
+        \item The dual space of the standard Euclidean space $\mathbb{R}^n$ is still $\mathbb{R}^n$.
+        Because, the linear transformation $T: \mathbb{R}^n \eqqcolon \mathbb{R}^{1 \times n} \longrightarrow \mathbb{R}$
+        is the matrix $\mathbb{R}^{n \times 1}$ which is isomorphic by transposition to $\mathbb{R}^n$.
+        \item $\varphi: V \coloneqq C^0([0,1], \mathbb{R}) \longrightarrow \mathbb{R}$ defined as $\varphi(f) \coloneqq \int_{0}^{1}{f(x)dx}$
+        is an element of $V'$.
+        For example $\varphi(e^x) = \int_{0}^{1}{e^x}dx = e^1 - 1 = e - 1 \in \mathbb{R}$.
+    \end{enumerate}
+\end{example}
+
+
+\begin{definition}[Weak convergence]
+    A sequence $(x_n)_{n\in N} \in V$ converges weakly in $V$ if there exists some $x \in V$, such that
+    \begin{equation*}
+        \inner{v}{x_n} \rightarrow \inner{v}{x} \quad \forall v \in V'
+    \end{equation*}
+    This is denoted by $x_n \rightharpoondown x $ in $V$.
+\end{definition}
+Weak convergence is to be contrasted with strong convergence $x_n \rightharpoondown x$ which implies that
+$\norm{x_n - x} \rightarrow 0$.
+Strong convergence implies weak convergence but not the other way around, unless in finite dimensional spaces.
+
+Weak convergence is a way to reinstate the important Bolzano–Weierstrass theorem that closeness and boundedness
+implies convergence up to a subsequence, which is only valid in finite dimensional spaces.
+
+
+\begin{proposition}[Consequence of boundness in infinite dimensional space]
+    A bounded sequence in an infinite dimensional Hilbert space $V$ has a weakly convergent subsequence in $V$.
+
+    \begin{proof}
+        Refer to~\cite[Lemma 4.8-3]{functional_analysis}.
+    \end{proof}
+\end{proposition}
+
+
+\begin{definition}[Lower semicontinuity]
+    The norm is a lower semicontinuous functions in terms of weak convergence:
+    \begin{equation*}
+        x_n \rightharpoondown x \implies \norm{x} \leq \liminf_{n}{x_n}
+    \end{equation*}
+    It is important to note that:
+    \begin{align*}
+        x_n \rightarrow x \implies \norm{x_n} \rightarrow \norm{x} \\
+        x_n \rightharpoondown x \centernot \implies \norm{x_n} \rightarrow \norm{x}
+    \end{align*}
+    as in the second case $\liminf_{n}$ might not even exit.
+\end{definition}
+
+
+\begin{theorem}[Riesz-Frechet]\label{th:riesz}
+    Given any $f \in V'$, there exists a unique $v \in V$ such that
+    \begin{equation*}
+        \inner{f}{w}_{V', V} = \inner{v}{w}_{V}, \quad \forall w \in V
+    \end{equation*}
+    with $\norm{v}_V = \norm{v'}_{V'}$.
+
+    \begin{proof}
+        Refer to~\cite[Theorem 3.8-1]{functional_analysis}.
+    \end{proof}
+\end{theorem}
+The Riesz-Frechet Theorem establishes an important connection between Hilbert spaces
+and continuous dual spaces, allowing the usage of inner product instead of the dual
+pairing and vice versa.

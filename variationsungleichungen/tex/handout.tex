@@ -1,0 +1,223 @@
+\documentclass[12pt]{article}
+
+% Packages
+\usepackage{amsthm}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{blindtext}
+\usepackage[a4paper, margin=2cm, includefoot, heightrounded]{geometry}
+\usepackage{csquotes}
+\usepackage{titlesec}
+\usepackage{sectsty}
+\usepackage{amsmath}
+\usepackage[german]{babel}
+\usepackage{pxfonts}
+\usepackage{enumitem}
+\usepackage{mathtools}
+\usepackage{amssymb}
+\usepackage{biblatex}
+\usepackage{fancyhdr}
+\usepackage[charter]{mathdesign}
+\usepackage{xcolor}
+\usepackage{amsfonts}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{algorithmicx}
+\usepackage{bm}
+%\usepackage[charter, cal]{mathdesign}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{
+    <Vorname> <Nachname> \\
+    Datum: <Datum> \\
+    Wintersemester <Jahr>
+}
+\fancyhead[RE,LO]{
+    \textbf{Universität Duisburg-Essen} \\
+    Seminar zu Variationsungleichungen
+}
+\fancyfoot[LE,RO]{\thepage}
+
+\renewcommand{\headrulewidth}{1pt}
+\renewcommand{\footrulewidth}{1pt}
+
+
+\addbibresource{handout.bib}
+
+\newtheoremstyle{mytheoremstyle}%
+{10pt}%
+{10pt}%
+{}%
+{}%
+{\upshape\bfseries}%
+{}%
+{.5em}%
+{\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}: \mbox{} \\}%
+
+\theoremstyle{mytheoremstyle}
+\newtheorem{theorem}[section]{Theorem}
+\newtheorem{corollary}[section]{Korrolar}
+\newtheorem{lemma}[section]{Lemma}
+\newtheorem{definition}[section]{Definition}
+\newtheorem{notation}[section]{Notation}
+\newtheorem{remark}[section]{Bemerkung}
+\newtheorem{proposition}[section]{Satz}
+
+% Document
+\begin{document}
+    \mbox{}
+    \section*{\centering{Ein semiglattes Newton Verfahren mit analytischer Pfadverfolgung für die $H^1$-Projektion auf das Gibbs-Simplex}}
+
+    Variationsprobleme bei vielen modernen Anwendungen wie das Inpainting, Mehrphasenströmungsdynamik
+    oder Dataklassifizierung bestehen aus mehrphasigen Funktionen $u_1, \dots, u_n \in H^1(\Omega)^n \eqqcolon \mathbb{V}$, wobei $u_i \geq 0$ und $\sum u_i = 1$
+    punktweise fast überall.
+    $\Omega \in \mathbb{R}^d$ nichtleer, offen und beschränkt mit Lipschitz Rand $\Gamma$.
+    Das resultierende Minimierungsproblem hat die Gestalt:
+    \begin{equation}
+        \min \left\{\frac{1}{2}||u - \varphi||^2_\mathbb{V} \; \forall u \in \mathbb{V} \bigm | u \in \mathcal{G}\right\} \label{eq:equation} \tag{P}
+    \end{equation}
+    $\mathcal{G} = \left\{u \in \mathbb{V} \mid \bm{1}^\intercal u = 1, u_i \geq 0 \; \forall i = 1,\dots,n \right\}$ Gibbs Simplex.
+
+    \paragraph{Probleme}
+    \begin{itemize}
+        \item Verlust der $H^2$-Regularität des Minimierungsproblems nach $L^2$-Projektion
+        \item Aktualisierung bei semiglatten Newton Verfahren zu langsam.
+    \end{itemize}
+    
+
+    \paragraph{Resultate}
+    \begin{itemize}
+        \item Approximation des Problems mit Moreau-Yoshida-Regularisierung um $H^2$-Regularität zu bewahren.
+        \item Pfad-Verfolgerung Verfahren um Aktualisierung unnötige Parameter zu vermeiden.
+    \end{itemize}
+
+%    \begin{lemma}
+%        Sei $n=2$ und $\Gamma$ glatt, $\varphi \in (H^2(\Omega))^2$, sodass $\nabla(\varphi_1 + \varphi_2 - 1).n|_{\Gamma} = 0$
+%        \begin{displaymath}
+%            (P) \Leftrightarrow \min_{u \in \mathbb{V}}||u||^2 - (f,u)_{L^2}, \; 0 \leq u \leq 1
+%        \end{displaymath}
+%        wobei $f = -\Delta\tilde{\varphi}+\tilde{\varphi} \in L^2(\Omega)$ und $\tilde{\varphi} \coloneqq \varphi_1 + \varphi_2 - 1$.
+%    \end{lemma}
+
+    \begin{notation}
+        Die Moreau-Yoshida Regularisierung von \eqref{eq:equation} ist
+        \begin{equation}
+            \theta(\gamma) = \min \left\{\frac{1}{2}||u-\varphi||^2_\mathbb{V} + \frac{\gamma}{2}\sum_{i=1}^{n}\int_{\Omega}{(-u_i)^2_{+}dx}
+                + \frac{\gamma}{2}\int_{\Omega}{|\mathbf{1}^\intercal u - 1|^{2}dx}  \text{ für } u \in \mathbb{V}\right\}
+            \tag{$P_\gamma$}\label{eq:equation2}
+        \end{equation}
+    \end{notation}
+
+    \begin{theorem}
+        Es gelten:
+        \begin{enumerate}
+            \item \eqref{eq:equation} und \eqref{eq:equation2} haben jeweils eine eindeutige Lösung $\bar{u}$ und
+            $\bar{u}^\gamma$ für $\gamma > 0$.
+            \item Die optimale Lösung $\bar{u}^\cdot \coloneqq \bar{u}(\gamma, \cdot): (0, \infty) \rightarrow \mathbb{V}$
+            ist global Hölderstetig mit Exponent $\frac{1}{2}$ und lokal Lipschitz stetig.
+            \item Für jede Folge $\gamma_k \rightarrow +\infty$, konvergiert die Folge $\{\bar{u}^{\gamma_k}\}$ stark gegen
+            $\bar{u}$ in $\mathbb{V}$.
+            \item Der Optimalwert $\theta: (0, \infty) \rightarrow \mathbb{R}$ ist nichtnegativ, monoton wachsend mit
+            $\lim_{\gamma \downarrow 0}\theta(\gamma) = 0$, ist lokal Lipschitz stetig und hat obere Schranke $\theta_\infty$.
+            \item Existiert ein $s>0$, so dass $\beta(\bar{u}^k) = \mathcal{O}(\gamma^{-1-s})$, dann $||\bar{u}^\gamma-\bar{u}||_{\mathbb{V}} = \mathcal{O}(\gamma^{\frac{s}{2}})$.
+        \end{enumerate}
+    \end{theorem}
+
+%    \begin{remark}
+%        Wegen
+%        \begin{displaymath}
+%            \frac{1}{2}||\bar{u}^{\gamma} - \varphi||^2_{\mathbb{V}} + \gamma\beta(\bar{u}^\gamma) \leq \frac{1}{2}||\bar{u}-\varphi||^2_{\mathbb{V}}
+%        \end{displaymath}
+%        und $\frac{1}{2}||\bar{u}^\gamma - \varphi||^2_\mathbb{V} \rightarrow \frac{1}{2}||\bar{u}-\varphi||^2_\mathbb{V}$, wenn $\gamma \rightarrow +\infty$,
+%        folgt $\gamma \beta(\bar{u}^\gamma) \rightarrow 0$, also $\beta(\bar{u}^\gamma) = o(\gamma^{-1})$.
+%    \end{remark}
+
+
+    \begin{theorem}
+        Mit den obigen Annahmen, der optimale Wert $\theta: (0, +\infty) \rightarrow \mathbb{R}$ ist stetig differenzierbar mit
+        Ableitung in $\bar{\gamma} > 0$
+        \begin{equation}
+            \frac{\partial \theta}{\partial \gamma}(\bar{\gamma}) = \beta(\bar{u}^{\bar{\gamma}})\label{eq:equation3}
+        \end{equation}
+    \end{theorem}
+
+    \begin{notation}[Optimalitätsbedingung erster Ordnung]
+        \begin{gather*}
+            -\Delta{\bar{u}^\gamma_i} + \bar{u}^{\gamma}_i + \bm{1}\mu^{\gamma} = -\Delta\varphi_i + \varphi_i, \; \text{ in } \Omega \\
+            \frac{\partial(\bar{u}^\gamma_i - \varphi_i)}{\partial n} = 0, \; \text{ auf } \Gamma \\
+            \lambda_i^{\gamma} = \gamma(-\bar{u}^\gamma_i)_+, \\
+            \mu^{\gamma} = \gamma(\bm{1}^\intercal\bar{u}^\gamma - 1)
+        \end{gather*}
+        Notiere: $-\lambda_i^\gamma = \gamma\partial(\frac{1}{2}||(\cdot)_+||^2_{L^2(\Omega)})(\bar{u}^\gamma_i)$ und $\mu^\gamma = \gamma\partial_{u_i}(\frac{1}{2}||\bm{1}^\intercal \cdot - 1||^2_{L^2(\Omega)})(\bar{u}^\gamma)$.\\
+        Definiere:
+        \begin{displaymath}
+            d_i^{\eta} \coloneqq \frac{\bar{u}_i^{\gamma + \eta} - \bar{u}_i^\gamma}{\eta}, \quad \chi_i^{\eta} \coloneqq \frac{\lambda_i^{\gamma + \eta} - \lambda_i^{\gamma}}{\eta}, \quad \nu^{\eta} \coloneqq \frac{\mu^{\gamma + \eta} - \mu^\gamma}{\eta}
+        \end{displaymath}
+    \end{notation}
+
+    \begin{proposition}
+        Die Richtungsableitung von $\hat{\beta(\gamma, \cdot)} \coloneqq (\beta \circ \bar{u}^{\cdot}): (0, \infty) \rightarrow \mathbb{R}$
+        in $\gamma > 0$ in der ersten Richtung ist gegeben durch
+        \begin{equation}
+            \hat{\beta}'(\gamma;1) = -\sum_{i=1}^{n}\left( \int_{\Omega}(-\bar{u}^\gamma_i)_{+}\bar{d_i}dx + \int_{\Omega}(\mathbf{1}^\intercal\bar{u}^\gamma -1)\bar{d}_{i}dx\right)\label{eq:equation4}
+        \end{equation}
+        wobei $\bar{d} \in \mathbb{V}$ eindeutige Lösung des folgenden Variationsproblems
+        \begin{displaymath}
+            \begin{split}
+                \min \left\{ \frac{1}{2}||d||^2_\mathbb{V} - \sum_{i=1}^n\left( (-\bar{u}^\gamma_i)_+ - (\mathbf{1}^\intercal\bar{u}^\gamma-1), d_i \right)_{L^2(\Omega)} + \frac{\gamma}{2}\int_{\Omega}{|\mathbf{1}^\intercal d|^2 dx} \right. \\
+                    \left. + \frac{\gamma}{2}\sum_{i=1}^{n}{\int_{\{\bar{u}_i^\gamma = 0\}} {(-d_i)^2_+ dx}} + \frac{\gamma}{2}\int_{\{\bar{u}^\gamma_i < 0\}}{|d_i|^2 dx} \right\}
+            \end{split}
+            \label{eq:equation10} \tag{$D_\gamma$}
+        \end{displaymath}
+        Außerdem gilt $\hat\beta(\gamma; 1) \leq 0$, $\forall \gamma > 0$.
+        Also $\theta: (0, \infty) \rightarrow \mathbb{R}$ ist konkav.
+    \end{proposition}
+
+    \thispagestyle{empty}
+    \begin{algorithm}
+        \caption{$H^1$-Projektion auf das Gibbs Simplex}
+        \begin{algorithmic}
+            \Require $tol > 0$, $\gamma > 0$, $\varphi \in H^1(\Omega, \mathbb{R}^n)$, $k \gets 0$, $u_0 \gets \frac{1}{n}\bm{1}$
+            \Repeat \Comment{Äußere Schleife}
+                \State $k \gets k + 1$, $l \gets 1$, $u_{k, 1} \gets u_{k-1}$
+                \Repeat \Comment{Innere Schleife}
+                    \State Setze $\gamma \gets \gamma_k$, $u_{alt} \gets u_{k, l}$ und löse \eqref{eq:equation5} mit $u_{k, l+1}$
+                    \State $l \gets l+1$
+                \Until{Abbruchskriterium erreicht ist}
+                \State $u_k \gets u_{k, l+1}$
+                \State $\lambda_k \gets -\gamma_k(-u_k)_{+}$, $\mu_k \gets \gamma_k(\mathbf{1}^{\intercal}u_k - 1)$
+                \State Aktualisiere $\gamma_{k+1}$
+            \Until{Abbruchskriterium erreicht ist}
+        \end{algorithmic}
+        \label{alg:algorithm}
+    \end{algorithm}
+    mit \eqref{eq:equation5}: Gegeben $\gamma > 0$ und $u_{alt}$, löse das reduzierte System
+    \begin{equation}
+        \begin{split}
+            A(u-\varphi) + \gamma I_{\{u_{alt} < 0\}}u + \gamma\mathbf{1}(\mathbf{1}^\intercal u - 1) = 0 \text { in } \Omega \\
+            \frac{\partial(u-\varphi)}{\partial n} = 0 \text{ auf } \partial \Omega
+        \end{split}\label{eq:equation5}
+    \end{equation}
+
+    \paragraph{Pfad-Verfolgerung:}
+        \begin{gather*}
+            \gamma_{k+1} = \frac{C_{2,k}}{E_k|C_{1,k} - \theta(\gamma_k)|} - E_k\\
+            E = \gamma^2\beta(\bar{u}^\gamma)\left(\frac{1}{2}||\bar{u}^k - \varphi||^2_\mathbb{V} \right)^{- 1} \\
+            C_1 = \left(\frac{\gamma\beta(\bar{u}^\gamma)}{\frac{1}{2}||\bar{u}^\gamma - \varphi||^2_\mathbb{V}} + 1\right)\theta(\gamma)\\
+            C_2 = \gamma^{-1}E(E + \gamma)\left(\frac{1}{2}||\bar{u}^\gamma - \varphi||^2_\mathbb{V} + \gamma\beta(\bar{u}^\gamma)\right)
+        \end{gather*}
+    Die innere Schleife bricht ab, wenn
+    \begin{displaymath}
+        ||A(u_{k, l+1} - \varphi) - \varphi_k(-u_{k, l+1})_+ + \gamma_k \mathbf{1}(\mathbf{1}^\intercal u_{k, l+1} - 1)||_{H^1(\Omega, \mathbb{R}^n)} \leq tol
+    \end{displaymath}
+    und die äußere, wenn
+    \begin{displaymath}
+        ||(r^1_k, r^2_k, r^3_k)||_2 \leq tol
+    \end{displaymath}
+    mit $r^1_k = ||(-u_k)_+||_{L^2(\Omega, \mathbb{R}^n)}$, $r^2_k = ||\mathbf{1}^\intercal u_k - 1||_{L^2(\Omega}$, $r^3_k = (\lambda_k, u_k)_{L^2(\Omega)}$.
+
+
+    \nocite{*}
+    \printbibliography[heading=bibintoc, title={Literaturverzeichnis}]
+\end{document}

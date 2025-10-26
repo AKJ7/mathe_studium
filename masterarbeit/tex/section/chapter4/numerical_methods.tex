@@ -1,0 +1,309 @@
+\section{Numerical discretization methods}\label{sec:numerical-methods}
+
+Numerical discretization methods for the solution of Partial Differential Equalities (\ac{PDE}) have been in practice
+since the 18th century.
+The introduction of the modern computer has, however, helped raise interests and helped lead to the
+creation of ever-improving numerical methods to solve \ac{PDE}.
+The simplest scheme, the \ac{FDM}, by far the simplest, works by discretizing both space and time domains
+into a finite number of intervals and the value of the solution at the endpoints of the interval and the
+value from nearby points.
+Since the discretization does not rely on the solution of the problem itself, this class of solvers struggles
+for these reasons with problems involving complex geometries.
+Moreover, the accuracy of the solution is highly dependent on the fineness of the discrete space.
+To help improve and solve this issue, new kinds of discretization schemes have been developed.\par
+In the context of this thesis, three important discretization schemes will be studied.
+Starting from the Galerkin Finite Element Method (\ac{FEM}), its discontinuous version, the discontinuous
+Galerkin method (\ac{dG}) and the Hybrid-High-Order (\ac{HHO}) will be introduced.
+These will be employed for the numerical solutions of the test problems.\par
+Formally, a finite element consists of the triplet:
+
+\begin{enumerate}[(i)]
+    \item A polygon $K \subset \mathbb{R}^d$
+    \item A polygonal space $\mathbb{P}_{\rho}$ of $K$
+    \item A set of $n = \dim{\mathbb{P}_{\rho}}$ linear functionals $L_i(\cdot), \; i=1,2,\dots,n$
+    defining the so-called Degrees of Freedom (\ac{DOF}).
+\end{enumerate}
+
+\begin{figure}[ht!]
+    \centering
+    \begin{subfigure}[b]{.3\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{mesh_p1_0_25}
+        \caption{Coarse mesh with $\mathscr{T}_0$ containing 40 elements with $h_0 = 0.25$.}
+    \end{subfigure}
+    \hspace{1em}
+    \begin{subfigure}[b]{.3\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{mesh_p1_0_125}
+        \caption{First refined mesh $\mathscr{T}_1$ containing 150 elements with $h_0 = 0.125$.}
+    \end{subfigure}
+    \hspace{1em}
+    \begin{subfigure}[b]{.3\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{mesh_p1_0_0625}
+        \caption{Second refined mesh $\mathscr{T}_2$ containing 584 elements with $h_0 = 0.0625$.}
+    \end{subfigure}
+    \caption[Conforming triangular mesh refinements for different mesh sizes.]{Conforming triangular mesh refinements for different mesh sizes.
+    The lower the egde-length $h_0$ becomes, the higher the element count gets. The figures were generated from~\autoref{lst:m-test-meshRefinement}.}
+    \label{fig:discretization}
+\end{figure}
+
+Let $\mathscr{T}_h$ be a conforming simplicial mesh of $\Omega$, i.e. $\mathscr{T}_h$ denotes the set of polygons $K$
+verifying $\cup_{K \in \mathscr{T}_h} \overline{K} = \overline{\Omega}$, where the intersection of the closure of
+two elements of $\mathscr{T}_h$ is either an empty set, a vertex, or an edge.
+With $\mathscr{N}_T$ the number of elements composing the mesh $\mathscr{T}_h$ is labeled.
+$\mathscr{E}_h$ in turn, denotes the set of mesh edges/nodes and $\mathscr{N}_{\mathscr{E}}$ its cardinality.
+
+Let $S \subset \Omega$, $h_S$ denotes the diameter of $S$.
+Moreover, $h_0 \coloneqq \max_{K \in \mathscr{T}_h} h_K$ represents the maximum edge-length of the mesh $\mathscr{T}_h$.
+
+Furthermore, let $\mathscr{V}_p$ the set of the Lagrange nodes $\bm{x}_l$ and $\mathscr{N}_p$ its cardinality.
+In the set $\mathscr{V}_p^{\text{int}}$ the interior nodes are collected, $\mathscr{N}_p^{\text{int}}$ denotes its cardinality.
+Analog, the boundary nodes are collected in the set $\mathscr{V}_p^{\text{ext}}$.
+The nodes of an element $K \in \mathscr{T}_h$ are collected in the set $\mathscr{V}_K$ and let respectively
+$\mathscr{V}_K^{\text{int}}$ and $\mathscr{V}_K^{\text{ext}}$ the set of lagrange nodes in $K \cap \Omega$ and in $K \cap \partial\Omega$.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=.5\linewidth]{mesh_p2_0_5}
+    \caption[Finite element mesh with $\mathbb{P}_2$-elements]{Finite element mesh with $\mathbb{P}_2$-elements with $h_0 = 0.5$ built with 14 elements.
+    $e_i$ represent the elements, while $n_j$ its nodes colored green. In red, the boundary of the domain is shown. This figure is a result of~\autoref{lst:m-test-meshP2}.}
+    \label{fig:fem-p2}
+\end{figure}
+
+The polygon $K$, also called element, is of different types depending on the dimension $d$ of the space.
+The most common types of polygons in use are lines, triangles, quadrilaterals, tetrahedrons and bricks.
+While triangles and tetrahedrons meshes easily represent domains with curved boundaries, quadrilaterals and brick meshes
+are computationally easier to implement.
+
+
+\subsection{The Galerkin Finite Element (FEM) method}\label{subsec:the-galerkin-finite-element-method}
+The aspect of the \ac{FEM} as a mathematical modeling tool of continua by discrete element can be related to work
+done independently in the 1940s by Mc. Henry D. and the russian-Canadian structural engineer Hrenni formulating bar
+assembly to stimulate plane stress systems.
+It was later revised and formalized by Richard Courant in his work
+(\cite{Courant1943VariationalMF}) for \ac{PDE}.
+The very key idea of the \ac{FEM} is based on the approximation of continuous functions using the Galerkin method.
+
+Let $\mathbb{P}_{\rho}$ be equipped with the shape functions $\{S_i\}_{i=1}^{n}$ with
+\begin{align*}
+    L_i(s_j) = \delta_{ij}, \quad i,j = 1,2,\dots,n
+\end{align*}
+
+\begin{figure*}
+    \centering
+    \begin{subfigure}{.3\linewidth}
+        \centering
+        \includesvg[width=\linewidth]{p1_fem_element.svg}
+        \caption{$\mathbb{P}_1$-element described with three nodes.}
+    \end{subfigure}
+    \hspace{2em}
+    \begin{subfigure}{.3\linewidth}
+        \includesvg[width=\linewidth]{p2_fem_element.svg}
+        \caption{$\mathbb{P}_2$-element described with six nodes.}
+    \end{subfigure}
+
+    \vspace{2em}
+    \begin{subfigure}{.3\linewidth}
+        \includesvg[width=\linewidth]{p3_fem_element.svg}
+        \caption{$\mathbb{P}_3$-element described with ten nodes.}
+    \end{subfigure}
+    \hspace{2em}
+    \begin{subfigure}{.3\linewidth}
+        \centering
+        \includesvg[width=\linewidth]{p4_fem_element.svg}
+        \caption{$\mathbb{P}_4$-element described with 15 nodes.}
+    \end{subfigure}
+    \caption{Nodal representation of triangle FEM-elements.}
+\end{figure*}
+
+\begin{table}
+    \centering
+    \begin{tabular}{ |m{2.5em}|m{8em}|m{5em}|m{3em}|m{3em}|m{3em}|m{3em}| }
+        \hline
+        Mesh & Number of mesh elements & Mesh size $h$ & $\mathbb{P}_1$ DOFs & $\mathbb{P}_2$ DOFs & $\mathbb{P}_3$ DOFs & $\mathbb{P}_4$ DOFs\\
+        \hline
+        $\mathscr{T}_0$ & 40 & 0.25 & 39 & 195 & 627 & 1503 \\
+        \hline
+        $\mathscr{T}_1$ & 150 & 0.125 & 180 & 807 & 2511 & 5838 \\
+        \hline
+        $\mathscr{T}_2$ & 584 & 0.0625 & 783 & 3315 & 10131 & 23175 \\
+        \hline
+        $\mathscr{T}_3$ & 2354 & 0.03125 & 3342 & 13743 & 41607 & 94380 \\
+        \hline
+        $\mathscr{T}_4$ & 9422 & 0.015625 & 13752 & 55767 & 168063 & 379674 \\
+        \hline
+    \end{tabular}
+    \caption[Number of DOFs for the finite Element discretization.]{Number of DOFs for the finite Element discretization. The DOFs are computed by summing up the
+    number of free nodes of the mesh. These values can be computed using~\autoref{lst:m-test-dofs}.}
+    \label{tab:dofs}
+\end{table}
+
+where $s_j$ denote the nodes of the polygons.
+By taking a linear combination of the shape functions and coefficients,
+a polygonal or finite element function in $\mathbb{P}_{\rho}(K)$ is resulted
+for every polygon $K$.
+The Lagrange family of $L_i(\cdot)$ is the most used of shape functions.
+The defining functionals are given by
+\begin{align*}
+    L_i(v) = \nu(N_i), \quad \forall i=1,2,\dots,N
+\end{align*}
+where $N_i$ represent the indexes of the node points and $\nu$ an element of $\mathbb{P}_{\rho}$.
+
+\begin{problem}[Finite Element Approximation of $u_h$]
+    Find $u_h \in K^g_h \subset \mathbb{P}_{\rho}$ such that:
+    \begin{equation}
+        a(u_h, v) = \inner{l}{v}, \quad \forall v \in V_h\label{eq:fem-approximation1}
+    \end{equation}
+    $V_h \subset V$ denotes a finite dimensional subset of $V$ consisting of continuous piecewise linear functionals on
+    a mesh $\mathscr{K}$ of $\Omega$ of size $h_0$ and $a(\cdot, \cdot)$ a coercive continuous bilinear form on $V$.
+    $\inner{l}{\cdot}$ is a continuous linear form on $V$.
+\end{problem}
+From the Lax-Milgram theorem (\autoref{th:lax-milgram}), it follows that the above problem is well-defined and has
+a unique solution.
+Let $\{\varphi_h\}_{i=1}^n$ be a basis of $V_h$.
+The \ac{FEM} is equivalent to
+\begin{equation}
+    a(u_h, \varphi_h) = \inner{l}{\varphi_h}, \quad \forall i=1,2, \dots, n\label{eq:fem-approximation2}
+\end{equation}
+Indeed, if~\autoref{eq:fem-approximation1} holds for $v$ for any basis function $\varphi_i, \; i=1,2,\dots,n$, then it also
+holds for $v$ a linear combination of these basis functions.
+Conversely,
+since any $v \in V_h$ is precisely such a linear combination,~\autoref{eq:fem-approximation2} implies~\autoref{eq:fem-approximation1}. \par
+Since the finite element solution $u_h \in V_h$ can be written as a linear combination
+\begin{equation}
+    u_h = \sum_{i=1}^{n}{\bm{\xi}_i}\varphi_i\label{eq:discrete_u}
+\end{equation}
+where $\bm{\xi}_i, \; i=1,2,\dots,n$ are $n$ unknown to be determined.
+Inserting~\autoref{eq:discrete_u} in~\autoref{eq:fem-approximation2}, we get:
+\begin{align*}
+    b_i = \inner{l}{\varphi_i} = \sum_{j=1}^{n}{\xi_j}a(\varphi_j, \varphi_i) = \sum_{j=1}^{n}\mathbb{A}_{ij}\xi_{j}, \quad \forall i=1,2,\dots,n
+\end{align*}
+which is $n$ linear algebraic equations for the unknown $\varphi_{j},\; j=1,2,\dots,n$.
+In matrix, the equation can be written as
+\begin{equation}
+    \mathbb{A}\bm{\xi} = \bm{b} \label{eq:fem-equation}
+\end{equation}
+where the entries of the $n\times n$-matrix $\mathbb{A}$ are given by $\mathbb{A}_{ij} = a(\varphi_j, \varphi_i)$ and the entries of
+the $n\times 1$ vector $\bm{b}$ are given by $\bm{b}_i = \inner{l}{\varphi_i}$.
+$\mathbb{A}$ and $\bm{b}$ are usually referred to as the stiffness matrix and the load vector respectively.
+Solving the linear equation~\eqref{eq:fem-equation} yields the finite element solution $u_h = \sum_{j=1}^{n}\bm{\xi}_j \varphi_j$.
+
+
+\subsection{The discontinuous Galerkin (dG) method}\label{subsec:the-discontinuous-galerkin-(dg)-method}
+The \ac{dG}-method was firstly proposed in~\cite{Reed1973TriangularMM} for the neutron transport equation as a way of
+solving the steady-state neutron transport equation
+\begin{align*}
+    \sigma u + \nabla\cdot(au) = f
+\end{align*}
+where $\sigma$ is a real constant, $a(x)$ is piecewise constant and $u$ is the unknown.
+It found applications primarily in the solution of hyperbolic \ac{PDE} equations such as the Maxwell equations,
+equations
+of acoustics, elasticity, shallow water and free surface wave description and gas dynamics.\par
+The development of the \ac{dG}-FEM method for elliptic and parabolic problems in turns goes back in time with the
+introduction of the interior penalty methods by Douglas Arnold in~\cite{GalerkinMethod}.
+In constrast to the (continuous) Galerkin-\ac{FEM} method, the polynomial space $\mathbb{P}_p$ is defined as
+\begin{align*}
+    \mathbb{P}_p(K) \coloneqq \left\{ \, \nu = \sum_{i=1}^{n}c_{i}x_i^{|\alpha|}, |\alpha| \leq p, \, x_i \in K, \, c_i \in \mathbb{R} \, \right\}
+\end{align*}
+Hence, the members of $V_h$ are linear on each element $K$ but generally discontinuous across element boundaries.
+
+\begin{figure*}
+    \centering
+    \begin{subfigure}[b]{.45\linewidth}
+        \includesvg[width=\linewidth]{jump_mean_dg.svg}
+        \caption{One dimensional example of the average and the jump operator.}
+    \end{subfigure}
+    \hspace{2em}
+    \begin{subfigure}[b]{.35\linewidth}
+        \centering
+        \includesvg[width=\linewidth]{facet_dg.svg}
+        \caption{Facet separating two elements.}
+    \end{subfigure}
+    \caption{One dimensional example of average and jump operator.}
+\end{figure*}
+
+This method has proven itself more flexible than the usual continuous Galerkin method, increasing the degree of freedom
+of the mesh.
+It is also physics-compliant, as the force components affect the facets of the elements, rather than the nodes, as is
+the case for the \ac{FEM}-Method.
+
+To enforce $C^0$ and $C^1$ behaviour on conforming elements for linear elliptic and parabolic problems,
+a penalizing term
+$\gamma$ is introduced as well as the jump and mean value operators:
+\begin{align*}
+    [[v\eta]] \equiv v^+ \eta^+ + v^- \eta^- \\
+    \{\{\nabla v\}\} \equiv \frac{\nabla v^+ + \nabla v^-}{2}
+\end{align*}
+with $v^+$ and $v^-$ being the restriction of $v \in V_h$ to the cells $K^+$ and $K^-$ that share a generic interior
+facet in $\mathscr{K}$ and $\eta^+$, $\eta^-$
+are the facet outward unit normals from either the perspective of $K^+$ and
+$K^-$ respectively.
+
+
+\subsection{The Hybrid-High-Order (HHO) method}\label{subsec:the-hybrid-high-order-(hho)-method}
+The \ac{HHO}-method, as introduced in~\cite{DIPIETRO20151, DiPietroErnLemaire+2014+461+472},
+is a discretization method for \ac{PDE} that offers notable advantages.
+Firstly, its support for general polytopal meshes in arbitrary space dimension, paving the way to a seamless treatment
+of complex geometric features and high-order space implementations.
+Combined with the ability to select the approximation order by adaptivity (hp-adaptivity), it is also physics-compliant
+like the \ac{dG}-method.
+Unlike the latter, \ac{HHO} provides a compact stencil along with the possibility to perform static condensation, hence
+reducing computational costs.
+
+The \ac{HHO}-method is therefore closely related to the hybridizable discontinuous Galerkin method and the nonconforming
+virtual element method.
+The unknowns are, as is the case for other discontinuous skeletal methods, polynomials attached to the cells, and the edges
+of the elements.
+Those attached to the edges are independent and do not necessarily correspond to the traces of the cell polynomials.
+The unknowns in the cell can be reduced or pruned through a static condensation procedure as shown in~\autoref{alg:semismooth_method_vi_condensed}.
+The size of the resulting linear system hence only depends on the number of edge unknowns.
+The cell unknowns are recovered by local solves in a post-processing step.
+Due to the nature of the discretization scheme, it is expected to have fewer degrees of freedom compared to classical
+methods such as the \ac{FEM}.
+
+\begin{figure*}[h]
+    \centering
+    \begin{subfigure}{.3\linewidth}
+        \centering
+        \includesvg[width=\linewidth]{p01_fem_element_hho.svg}
+        \caption{$\mathbb{P}_1(K) \times \mathbb{P}_0(F)$}
+    \end{subfigure}
+    \hspace{1em}
+    \begin{subfigure}{.3\linewidth}
+        \includesvg[width=\linewidth]{p21_fem_element_hho.svg}
+        \caption{$\mathbb{P}_2(K) \times \mathbb{P}_1(F)$}
+    \end{subfigure}
+    \hspace{1em}
+    \begin{subfigure}{.3\linewidth}
+        \includesvg[width=\linewidth]{p32_fem_element_hho.svg}
+        \caption{$\mathbb{P}_3(K) \times \mathbb{P}_2(F)$}
+    \end{subfigure}
+    \caption[Representation of the degrees of freedom $\hat{U}_K$.]{Representation of the degrees of freedom $\hat{U}_K$.
+    The cells DOFs are colored blue and the edges DOFs in red.}
+\end{figure*}
+
+In summary, the following \autoref{tab:table1} describes the differences between numerical schemes.
+Here \enquote{hp-adaptivity} denotes the ability of a scheme to approximate meshes with elements, each with elements
+each of different orders of approximation, thereby enabling local changes in both size and order.
+\begin{table}[H]
+    \centering
+    \begin{tabular}{ |m{4em}|m{5em}|m{5em}|m{5em}|m{5em}|m{5em}| }
+        \hline
+        { } & Complex Geometry & High order accuracy and hp-adaptivity & Explicit semi-discrete form & Conservation laws & Elliptic problems \\
+        \hline
+        FDM & \scalebox{0.75}[1]{$\times$} & \checkmark & \checkmark & \checkmark & \checkmark \\
+        \hline
+        FEM & \checkmark & \checkmark & \scalebox{0.75}[1]{$\times$} & (\checkmark) & \checkmark \\
+        \hline
+        dG-FEM & \checkmark & \checkmark & \checkmark & \checkmark & (\checkmark) \\
+        \hline
+        HHO & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
+        \hline
+    \end{tabular}
+    \caption[Comparison of the FEM-discretization schemes.]{Comparison of the FEM-discretization schemes. A \checkmark represents
+    success, while \scalebox{0.75}[1]{$\times$} indicates a short-coming in the method.
+    A (\checkmark) reflects that the method, with modifications, is capable of solving such problems but remains a less
+    natural choice.}
+    \label{tab:table1}
+\end{table}

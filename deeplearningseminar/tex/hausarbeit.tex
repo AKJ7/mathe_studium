@@ -1,0 +1,195 @@
+% Preamble
+\documentclass[11pt]{report}
+
+% Packages
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage[labelfont={bf,color=teal},textfont={small,color=black}]{caption}
+\usepackage[labelfont=bf,textfont=normalfont,singlelinecheck=off,justification=raggedright]{subcaption}
+\usepackage{svg}
+\usepackage[utf8]{inputenc}
+\usepackage[german]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{bookmark}
+\usepackage{hyperref}
+\usepackage{import}
+\usepackage{comment}
+\usepackage{blindtext}
+\usepackage{epigraph}
+\usepackage{color}
+\usepackage{titlesec}
+\usepackage{lipsum}
+\usepackage{lettrine}
+\usepackage[backend=biber, style=alphabetic, sorting=ynt]{biblatex}
+\usepackage{float}
+\usepackage[default, scale=1.0]{opensans}
+\usepackage{titleps}
+\usepackage{etoolbox}
+\usepackage{tikz}
+\usepackage{bm}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{amsfonts}
+\usepackage{mathtools}
+\usepackage{csquotes}
+\usepackage{listings}
+\usepackage{xcolor}[dvipsnames]
+\usepackage{enumitem, amssymb}
+\usepackage{inconsolata}
+\usepackage{pifont}
+\usepackage{xfp}
+\usepackage{textcomp}
+\usepackage{wasysym}
+\usepackage{multirow}
+\usepackage{multicol}
+
+% Styling
+
+\newlist{todolist}{itemize}{2}
+\setlist[todolist]{label=$\square$}
+
+\newlist{description_italic}{description}{1}
+\setlist[description_italic]{font=\normalfont\itshape\textbullet\space}
+
+
+
+\newcommand{\cmark}{\ding{51}}%
+\newcommand{\xmark}{\ding{55}}%
+\newcommand{\done}{\rlap{$\square$}{\raisebox{2pt}{\large\hspace{1pt}\cmark}}%
+\hspace{-2.5pt}}
+\newcommand{\wontfix}{\rlap{$\square$}{\large\hspace{1pt}\xmark}}
+\newcommand{\codify}[1]{{\color{gray}\fontfamily{zi4}\selectfont#1}}
+
+\newcommand{\nbOUT}[1]{>> {\fontfamily{zi4}\selectfont#1} \\}
+\newcommand*{\circled}[1]{\tikz[baseline=(char.base)]{
+    \node[shape=circle, draw, inner sep = 2pt] (char) {#1};}}
+\newcommand{\cl}[1]{{\color{blue}\ding{#1}}}
+\newcommand{\cll}[1]{{\color{blue}\ding{\fpeval{#1 + 191}}}}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.97,0.97,0.97}
+\definecolor{bordercolor}{rgb}{0.6,0.6,0.6}
+
+\lstdefinestyle{mystyle} {
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{gray},
+    keywordstyle=\color{codegreen},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\fontfamily{zi4}\selectfont,
+    frameround=tttt,
+    framesep=1pt,
+    framexleftmargin=5mm,
+    rulecolor=\color{bordercolor},
+    language=python,
+    captionpos=b,
+    frame=single,
+    keepspaces=false,
+    breakatwhitespace=false,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=4,
+    xleftmargin=8.5pt,
+    escapechar=~~,
+    escapeinside={(*@)}{(@*)}
+}
+\lstset{style=mystyle}
+\lstset{literate=%
+    {Ö}{{\''O}}1
+    {Ä}{{\''A}}1
+    {Ü}{{\''U}}1
+    {ß}{{\ss}}1
+    {ü}{{\''u}}1
+    {ä}{{\''a}}1
+    {ö}{{\''o}}1
+    {~}{{\textasciitilde}}1
+}
+\renewcommand{\lstlistingname}{Programm}
+
+\newcounter{code}[section]%neue section, Zähler beginnt von vorne
+\newenvironment{code}[1][]{\refstepcounter{code}\par\medskip\textbf{\sffamily In[\thecode]: #1}}{\medskip}
+
+\renewpagestyle{plain} {%
+\sethead{}{}{}
+\setfoot[\thepage][][]{}{}{\thepage}
+}%
+\pagestyle{plain}
+\hypersetup{
+    allcolors=black,
+    colorlinks=true,
+    citecolor=black,
+    filecolor=black,
+    urlcolor=teal
+}
+\titleclass{\part}{top}
+\titleformat{\part}
+[display]
+{\raggedleft\normalfont\large\bfseries}
+{\color{teal}\fontsize{50}{60}\selectfont\vspace{3pt}\MakeUppercase{\partname} \thepart}
+{0pt}
+{\vspace{1pc}\huge\MakeUppercase}
+\titlespacing*{\part}{0pt}{0pt}{20pt}
+
+\titleclass{\chapter}{top}
+\titleformat{\chapter}
+[display]
+{\raggedleft\normalfont\large\bfseries}
+{\color{teal}\fontsize{50}{60}\selectfont\vspace{3pt}\thechapter}
+{0pt}
+{\vspace{1pc}\huge}
+
+\theoremstyle{definition}
+\newtheorem{defintion}{Definition}[section]
+
+\newtheoremstyle{break}
+{\topsep}{\topsep}%
+{\itshape}{}%
+{\bfseries}{}%
+{\newline}{}%
+\theoremstyle{break}
+\newtheorem{theorem}{Satz}
+
+% Paths
+\graphicspath{ {../img/} }
+% Generate Bibliography: >> biber ../out/*.bcf
+\addbibresource{./bib/referenz.bib}
+
+
+
+\begin{document}
+    \import{./}{titel.tex}
+    \clearpage
+    \thispagestyle{empty}
+    \newpage\null\thispagestyle{empty}\newpage
+    \tableofcontents
+    \import{sections/}{einleitung.tex}
+    \import{sections/}{notation.tex}
+    \part[Theoretische Grundlagen]{Theoretische Grundlagen}\label{part:theoretische-grundlagen}
+    \import{sections/}{part1/einleitung.tex}
+    \import{sections/}{part1/bayessche-schaetztheorie.tex}
+    \import{sections/}{part1/linear-klassifikatoren.tex}
+    \import{sections/}{part1/nicht-linear-klassifikatoren.tex}
+
+    \part[Anwendungsbeispiel]{Anwendungsbeispiel}\label{part:anwendungsbeispeil}
+    \import{sections/}{part2/einleitung.tex}
+    \import{sections/}{part2/vorbereitung.tex}
+    \import{sections/}{part2/aufbau-des-modells.tex}
+    \import{sections/}{part2/verbesserungen.tex}
+
+    \part[Weiterführende Themen]{Weiterführende Themen}\label{part:weiterführende-themen}
+    \import{sections/}{part3/einleitung.tex}
+    \import{sections/}{part3/polynomiale-klassifikatoren.tex}
+    \import{sections/}{part3/universale-approximationseigenschaft-von-netzen.tex}
+    \import{sections/}{part3/probleme-von-netzen.tex}
+    \import{sections/}{part3/convolutional-neural-network.tex}
+    \import{sections/}{abschliessende-betrachtungen.tex}
+
+    \import{./}{bib/referenz.tex}
+    \printbibliography[heading=bibintoc,title={Literaturverzeichnis}]
+\end{document}

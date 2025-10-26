@@ -1,0 +1,107 @@
+\section{Algebraisches Zweigitterverfahren}\label{sec:algebraisches-zwei-gitterverfahren}
+Wie im geometrischen Fall wollen wir wieder das System $Ax=b$ mit SPD Operator bzw.\ Matrix $A$ und $b \in V'$ lösen.
+Weitere Kenntnisse über die Struktur oder die Herkunft von $A$ setzen wir aber nicht mehr voraus.
+
+Für einen Mehrgitterverfahren benötigen wir:
+\begin{enumerate}
+    \item Einen Glätter bzw.\ Relaxationsverfahren (bzw.\ -Operator): $R: V' \rightarrow V$
+    \item Einen Grobraum $V_c$ (nicht unbedingt Unterraum von $V$) verknüpft mit $V$ mithilfe des Prolongationsoperators $P$:
+    \begin{displaymath}
+        P: V_c \rightarrow V
+    \end{displaymath}
+    \item Einen Grobgitterlöser $B_c: V'_c \rightarrow V_c$
+\end{enumerate}
+Oftmals werden 2) und 3) zusammen unter \enquote{Grobgitterkorrektur} bestehend aus den Komponenten Restriktion,
+Grobgitterlöser und Prolongation zusammengefasst.
+Die Begriffe sind noch geometrisch-behaftet (z.B.\ \enquote{grob}), die Algorithmen werden es jedoch nicht mehr sein.
+Insbesondere müssen wir unsere Vorstellung der Frequenz aus der geometrischen Mehrgitterverfahren verlassen.
+Das algorithmische Grundmuster (Zweigitterverfahren, V-Zyklus) sieht dabei zunächst nahezu unverändert aus.
+
+Wir definieren die symmetrisierte Version des Glätters $R$ mit $\bar{R} = R' + R - R'AR$.
+Sie sei SPD und mit innerem Produkt
+\begin{displaymath}
+(u, v)_{\bar{R}^{-1}} = (\bar{T}^{-1}u, v)_A = (\bar{R}^{-1}u, v)
+\end{displaymath}
+wobei $\bar{T} = \bar{R}A$ die Glättung von A bezeichnet.
+Offenbar gilt $||v||^2_A \leq ||v||^2_{\bar{R}^{-1}}$.
+
+\begin{definition}
+    Die Restriktion von \eqref{eq:equation} ist gegeben durch
+    \begin{displaymath}
+        A_c u_c = f_c
+    \end{displaymath}
+    mit $A_c = P'AP$, $f_c = P'f$.
+\end{definition}
+Den Grobgitterlöser wird üblicherweise so gewählt, dass $B_c \approx A_c^{-1}$.
+Je nach Wahl von $B_c$ unterscheidet man heißt ein Zweigitterverfahren exakt, falls $B_c = A_c^{-1}$ oder inexakt falls
+$B_c \neq A_c^{-1}$.
+
+Für die kommenden Analyse werden folgende Definitionen benötigt.
+
+\begin{definition}
+    Sei $A$ semi-definit:
+    \begin{itemize}
+        \item $N \coloneqq ker(A)$ und setzen voraus $N \subset V_c$
+        \item $W \coloneqq N^{\perp}$ bezüglich $(.,.)_{\bar{R}^{-1}}$
+        \item $W_c \coloneqq V_c \cap W$
+        \item $Q_1: V \rightarrow W$ sei orthogonale Projektion bezüglich $(.,.)_{\bar{R}^{-1}}$
+        \item $A_c$ ist semi-definit und invertierbar auf $W_c$
+        \item $\hat{A}_c$ sei die Restriktion von $A_c$ auf $W_c$
+        \item $A_c^{\dagger} = Q_1'\hat{A}_c^{-1}Q_1$ Pseudo-inverse von $A_c$ und setze $A_c^{-1} = A_c^{\dagger}$
+    \end{itemize}
+\end{definition}
+
+\begin{definition}[AMG Verfahren]
+    Ein AMG Verfahren besteht wie ein geometrisches aus:
+    \begin{description}
+        \item[Eine Vorglättung] Hier werden Fehler niedriger Frequenz reduziert, den Fehler geglättet und das Residuum wird
+        für die Übergabe an das Grobgitter vorbereitet.
+        \item[Eine Restriktion] verfasst die Projektion des Residuums von einem feinen Gitter zu einen Grobgitter bzw.\ Grobraum.
+        \item[Eine Grobgitterkorrektur] wobei eine (approximierte) Lösung in dem (inexakten) Grobgitter gesucht wird (direkt
+        wenn grob genug, sonst durch Glättungsschritte, bzw.\ -Iterationen)
+        \item[Die Prolongation] durch welche die Lösung zurück auf das feines Gitter projektiert wird.
+    \end{description}
+\end{definition}
+
+Fassen wir diese vier Schritte zusammen:
+Definieren wir das AMG-Verfahren als Operator $B: V' \rightarrow V$, der zum approximierte Inverse bzw.\ Vorkonditionierer
+von $A$ vergleichbar ist.
+Ein typisches AMG Zweigittermethode können wir wie folgt darstellen.
+\begin{algorithm}
+    \caption{AMG Zweigitterverfahren}\label{alg:algorithm}
+    Gegeben $g \in V'$, die \enquote{Action} $Bg$ ist definiert durch
+    \begin{description}
+        \item[Grobgitterkorrektur] $w = PB_c P'g$ (Restriktion, Grobgitterkorrektur, Prolongation)
+        \item[Nachglättung] $Bg = w + R(g - Aw)$
+    \end{description}
+\end{algorithm}
+
+Es existieren zwei mathematisch äquivalente Art und Weise die Parameter $V$, $V_{c}$, $P$ und $R$ zu wählen.
+
+Bei der ersten, Operator-Version genannt, werden sie so gewählt, sodass $V_c \subset V$.
+Dazu definiert man die naturelle Inklusion von $V_c$ in $V$ mit $P \eqqcolon \iota_c: V_c \rightarrow V$.
+Wendet man diese Version auf der finiten Elemente Diskretisierung zweiter Ordnung Randwertproblemen an, dann entsprechen
+$V_c$ und $V$ der finiten Elemente Unterräumen von $H^{1}(\Omega)$.
+Diese Version wird üblicherweise für die Analysis gebraucht aber nicht für die algorithmische Implementierung.
+
+
+Bei der Zweite, die Matrix-Version, $V_c = \mathbb{R}^{n_c}$ und $V = \mathbb{R}^{n}$ und $P: \mathbb{R}^{n_c} \rightarrow \mathbb{R}^n$
+bezeichnet die Prolongationsmatrix.
+
+Mithilfe von Basis-Funktionen $\{\phi_i^c\}_{i=1}^{n_c} \subset V$ kann eine Relation zwischen beiden Vorgehensweise erzeugt werden:
+\begin{equation}
+    (\phi_i^c,\dots, \phi_{n_c}^c) = (\phi_i, \dots, \phi_n)P\label{eq:equation9}
+\end{equation}
+Da $V$ bekannt ist, so sind auch die Basis-Funktionen $(\phi_1,\dots,\phi_n)$.
+Somit entspricht der Suche nach dem Grobraum $V_c \subset V$ auch der Suche nach der Prolongationsmatrix $P$.
+
+\begin{lemma}
+    Der Operator der Propagation des Fehlers für den Zweigitter AMG Operator $E = I - BA$ ist gegeben durch
+    \begin{equation}
+        E = (I - RA)(I-\Pi_c)\label{eq:equation5}
+    \end{equation}
+    wobei $\Pi_c = \iota_{c}A^{-1}_{c}i'_{c}A$, $(.,.)_A$-orthogonale Projektion auf $V_c$ oder in Matrixform $\Pi_c = PA_c^{-1}P^{\intercal}A$
+    Der Beweis ist trivial und folgt nach dem Einsetzen des Fehlerterms in Algorithmus (\ref{alg:algorithm}).
+\end{lemma}
+
+\newpage

@@ -1,0 +1,53 @@
+\section{Modellproblem und Diskretisierung}\label{sec:modellproblem-und-diskretisierung}
+
+Wir betrachten Randwertprobleme der Form
+\begin{equation}
+    Lu = -\nabla.\alpha(x).\nabla{u} = f, \quad x \in \Omega     \label{eq:equation}
+\end{equation}
+wobei $\alpha: \Omega \rightarrow \mathbb{R}^{d\text{x}d}$ eine Symmetrische Positiv Definite (SPD) Matrix Funktion mit
+\begin{displaymath}
+    \alpha_0||\xi||^2 \leq \xi^{\intercal}\alpha\xi \leq \alpha_1||\xi||^2 , \quad \xi \in \mathbb{R}^d
+\end{displaymath}
+für $\alpha_0$, $\alpha_1$ $> 0$ Konstante, $d = 1, 2, 3$  und $\Omega \subset \mathbb{R}^d$ beschränktes Gebiet mit Rand
+$\Gamma = \partial \Omega$.
+
+Die Variationsformulierung von \eqref{eq:equation} lautet: \\
+Finde $u \in V$, so dass
+\begin{equation}
+    a(u, v) = (f, v) \quad \forall \; v \in V \label{eq:equation3}
+\end{equation}
+$V$ sei ein Vektorraum mit Skalarprodukt $(., .)$.
+Durch Finite Elemente Diskretisierung des Modellproblems \eqref{eq:equation} erhalten wir ein lineares Gleichungssystem
+\begin{displaymath}
+    A\mu = b  , \;  (A)_{i,j} = a(\phi_j, \phi_i) \; \text{und} \; (b)_i = (f, \phi_i) \label{eq:equation1}, \quad i = 1,\dots,N
+\end{displaymath}
+mit $\{\phi_i\}_{i=1}^N$ modale Basis von $V_h$.
+
+Allgemein gilt
+\begin{equation}
+    Au = f \label{eq:equation2}
+\end{equation}
+für die Finite-Differenz und -Elemente Methode, wobei $A: V \rightarrow V'$ SPD und $V'$ Dualraum von $V$ sind.
+
+Eine Lösung dieses Systems mit dem Cholesky-Verfahren wurde ohne Berücksichtigung der schwachen Besetztheit $n^2$
+Speicherplätze benötigen und der Aufwand (die Komplexität) etwa $\frac{n^3}{3}$ Operationen.
+Bei Berücksichtigung einer Halbbandbreite $m$ sind nur noch $(m+1)n$ Speicherplätze und etwa $m^{2}n$ Operationen notwendig
+(wenn angenommen, dass die leere Einträge kein Speicher verwenden).
+
+Da jedoch für große Probleme auch die Bandbreiten groß (mindestens $\sqrt {d}$) mit vielen Nullen innerhalb des Bandes sind,
+werden die meisten Nullen innerhalb des Bandes während der Rechnung mit Elementen ungleich Null aufgefüllt ({\it{fill-in}}).
+Das führt von $O(n)$ Elementen ungleich Null zu $O(n\sqrt{n})$.
+Für Operation dieser Größenordnung kommen daher zwangsläufig fast nur iterative Verfahren in Frage.
+Bei diesen operationen kann dann die dünne  Struktur voll ausgenutzt werden, d.h. es wird keine Operation mit einem Element
+gleich Null geführt.
+
+Das Ziel bei diesen Algorithmen ist, Verfahren zu entwickeln, die für die bestehenden Problemklassen asymptotisch optimal
+sind, d.h.
+\begin{enumerate}
+    \item Es werden nur $O(n)$ Operationen benötigt
+    \item Der Aufwand ist unabhängig von der Diskretisierungsgröße $h$
+\end{enumerate}
+Eine wichtige Eigenschaft dieser Algorithmus ist ihre Glättungseigenschaft, d.h. Komponente der Fehler, die hohe Frequenzen
+erweisen zerfallen schneller als Komponenten mit niedriger Frequenz.
+
+\newpage

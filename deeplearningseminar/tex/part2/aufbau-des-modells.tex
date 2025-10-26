@@ -1,0 +1,416 @@
+\chapter{Aufbau des Modells}\label{ch:aufbau-des-modells}
+
+\section{Struktur}\label{sec:struktur}
+Die Struktur des Netzwerks basiert sich auf dem Datensatz.
+Da der MNIST-Datensatz sowohl die handgeschriebenen Bilder $X$ als auch ihren entsprechenden numerischen Wert liefert $y$,
+ist ein überwachtes Lernen möglich.
+Wir wollen anhand 28x28 Pixels einer Menge verschiedenen Bilder unser Netzwerk trainieren, d.h die Gewichten und Bias bestimmen,
+um die vorgegebene erwartete Klasse $y$ zu erhalten: Trainingsphase.
+In der Validierungs- bzw.\ Testphase wird die Güte des Modells überprüft, indem die Anzahl der richtig klassifizierte Bilder
+aus einer anderen Menge mit dem Falschen verglichen wird. \\
+\paragraph{Eigenschaft des Netzwerks}
+\begin{itemize}
+    \item \textit{Eingabeschicht}: 28x28 Neuronen stellen die Pixel der Bilder dar.
+    \item \textit{Ausgabeschicht}: 10 Neuronen bezeichnet die zehn verschiedenen Klassen
+    \item \textit{Zwischenschicht}: 100 Neuronen
+    \item \textit{Aktivierungsfunktion}: Die Sigmoid-Aktivierungsfunktion
+    \item \textit{Kostenfunktion}: Die Least-Squares Kostenfunktion
+    \item \textit{Optimierungsalgorithmus}: Das stochastisches Gradienten Verfahren
+\end{itemize}
+\begin{figure}[H]
+    \label{fig:figure12}
+    \caption[]{Struktur des Netzwerks}
+\end{figure}
+
+\section{Code}\label{sec:code}
+\begin{lstlisting}[label={lst:lstlisting6}, escapechar=~~]
+from sklearn.datasets import fetch_openml~~\cll{1}~~
+import numpy as np~~\cll{2}~~
+import matplotlib as mpl~~\cll{3}~~
+import matplotlib.pyplot as plt~~\cll{4}~~
+import random~~\cll{5}~~
+
+X, Y = fetch_openml('mnist_784', version=1,
+    return_X_y=True, as_frame=False) ~~\cll{6}~~
+X = X / 255 ~~\cll{7}~~
+\end{lstlisting}
+\begin{enumerate}
+    \item Zum Herunterladen des Datensatzes
+    \item Um mit Matrizen arbeiten zu können
+    \item Darstellung in der Ebene
+    \item Plotten
+    \item Zur Generierung zufälliger Werten
+    \item Herunterladen des Datensatzes. $X$ enthält die Bilder handgeschriebener Zahlen als $\mathbb{R}^{70000\text{x}784}$
+    Matrix mit Einträgen zwischen 0 und 255 (1 Byte = 8 bits = 2**8-1 = 255 mögliche Werte) und $Y$ deren numerische Zahlen
+    als $\mathbb{R}^{70000}$ wobei die Einträge zwischen 0 und 9 sind.
+    \item Normalisierung der Matrizeneinträge um mit Einträgen zwischen 0 und 1 zu arbeiten (da $\exp(255)$ zu groß).
+\end{enumerate}
+
+\begin{lstlisting}[escapechar=~~,label={lst:lstlisting7}]
+def vectorize(i~~\cll{1}~~):
+    x = np.zeros((10, 1))~~\cll{2}~~
+    x[i] = 1~~\cll{3}~~
+    return x
+\end{lstlisting}
+\begin{enumerate}
+    \item Erwartete Eingabe: \codify{np.array}.
+    \item Erzeugung eines $\mathbb{R}^{10}$ Nullvektors.
+    \item Setzen einer Zahl 1 an der $i$-te Stelle.
+\end{enumerate}
+
+\begin{lstlisting}[escapechar=~~,label={lst:lstlisting8}]
+groesse_trainingssatz = 60_000~~\cll{1}~~
+groesse_validierungssatz = 50_000~~\cll{2}~~
+datensatz = [*zip([np.reshape(x, (784, 1)) for x
+    in X[:groesse_trainingssatz]], [vectorize(int(x))
+    for x in Y[:groesse_trainingssatz]])]~~\cll{3}~~
+trainings_daten = datensatz[:groesse_validierungssatz]~~\cll{4}~~
+validation_daten = datensatz[groesse_validierungssatz:]~~\cll{5}~~
+test_daten = [*zip([np.reshape(x, (784, 1)) for x in
+    X[groesse_trainingssatz:]], [int(x) for x in
+    Y[groesse_trainingssatz:]])]~~\cll{6}~~
+\end{lstlisting}
+\begin{enumerate}
+    \item Totale Anzahl der Trainings- und Validierungsdaten.  Hier 60000.
+    \item Anzahl der Trainingsdaten. Hier 50000.
+    \item Umwandlung der ersten 60000 Bilder in $\mathbb{R}^{784}$-\codify{numpy} Array und der entsprechenden 60000
+    numerische Zahlen in $\mathbb{R}^{10}$ Vektoren. Damit sie in der Ausgabeschicht eingegeben werden können.
+    Außerdem wird eine Liste von Paaren $(X_i, y_i)$ erzeugt.
+    \item Trainingsdatensatz bestehend aus den ersten 50000 Tupeln des vorigen Schritts.
+    \item Validierungsdatensatz bestehend aus den ersten 50000 Tupeln des vorigen Schritts.
+    \item Umwandlung der restlichen 10000 Bilder in $\mathbb{R}^{784}$-\codify{numpy} Array als Testdaten.
+    Die Vektorisierung ist hier nicht erforderlich, da die Werte nicht in der Ausgabeschicht eingeführt werden.
+    Die Paare $(X_i, y_i)$ werden auch erzeugt.
+\end{enumerate}
+
+
+\begin{lstlisting}[escapechar=~~,label={lst:lstlisting9}]
+def least_square_ableitung(
+    erhalten, erwartet) ~~\cll{1}~~:
+    return erhalten - erwartet
+
+def sigmoid(z) ~~\cll{2}~~:
+    return 1.0 / (1.0 + np.exp(-z))
+
+def sigmoid_abgeleitet(wert) ~~\cll{3}~~:
+    x = sigmoid(wert)
+    return x * (1 - x)
+\end{lstlisting}
+
+\begin{enumerate}
+    \item Ableitung der Methode der Least-Squares Kostenfunktion: $y-\hat{y}$.
+    \item Unsere beliebte Sigmoid Aktivierungsfunktion: $\frac{1}{1+\exp(-z)}$.
+    \item Die Ableitung der Sigmoid Aktivierungsfunktion: $\sigma*(1-\sigma)$.
+\end{enumerate}
+
+
+\begin{lstlisting}[escapechar=~~,label={lst:lstlisting10}]
+class Netzwerk:
+    def __init__(self, groesse, activation=sigmoid,
+        activation_ableitung=sigmoid_abgeleitet,
+        kost_ableitung=least_square_ableitung):
+        self.anzahl_schichten = len(groesse)~~\cll{1}~~
+        self.groesse = groesse~~\cll{2}~~
+        self.biases = [np.random.randn(y, 1) for y in
+            groesse[1:]]~~\cll{3}~~
+        self.gewichte = [np.random.randn(y, x) for x,
+            y in zip(groesse[:-1], groesse[1:])]~~\cll{4}~~
+        self.activation_function = activation~~\cll{5}~~
+        self.activation_ableitung =
+            activation_ableitung~~\cll{6}~~
+        self.kosten_function_ableitung =
+            kost_ableitung~~\cll{7}~~
+    ~~...~~
+\end{lstlisting}
+\begin{enumerate}
+    \item Speicherung der Anzahl der Schichten des Netzes.
+    \item Wie 1.
+    \item Vektoren der Bias ohne die erste Schicht mit zufälligen Werten erzeugen (Erwartungswert 0 und Varianz 1).
+    \item Paarweise Erzeugung der Matrizen der Gewichten aus $\mathbb{R}^n\text{x}m$, wobei $n$ die Anzahl der Neuronen
+    der Schichten ohne die Ausgabeschicht und $m$ die Anzahl der Neuronen ohne Eingabeschicht.
+    \item Abspeicherung der gegebenen Aktivierungsfunktion.
+    \item Abspeicherung der gegebenen Ableitung der Aktivierungsfunktion.
+    \item Abspeicherung der gegebenen Ableitung der Kostenfunktion.
+\end{enumerate}
+
+\begin{lstlisting}[escapechar=~~,label={lst:lstlisting11}]
+class Netzwerk:
+    ~~...~~
+    def trainieren(self, trainings_daten,
+        totale_epochen, mini_batch_groesse,
+        schrittweite, validation_daten=None):
+        trainings_daten_groesse = len(trainings_daten)~~\cll{1}~~
+        genauigkeiten = []~~\cll{2}~~
+        for aktuelle_epoche in range(totale_epochen)~~\cll{3}~~:
+            random.shuffle(trainings_daten)~~\cll{4}~~
+            mini_batches = [trainings_daten[k:
+                k+mini_batch_groesse] for k in
+                range(0, trainings_daten_groesse,
+                mini_batch_groesse)]~~\cll{5}~~
+            for mini_batch in mini_batches:~~\cll{6}~~
+                self.__mini_batch_updaten(
+                    mini_batch, schrittweite)~~\cll{7}~~
+            ~~\cll{8}~~
+            if test_daten:
+                test_daten_groesse = len(test_daten)
+                richtig_klassifiziert =
+                    self.__evaluation(test_daten)
+                genauigkeiten.append(
+                    (richtig_klassifiziert /
+                    test_daten_groesse) * 100)
+                print(f'Epoche [{aktuelle_epoche + 1}
+                    /{totale_epochen}], Genauigkeit:
+                    [{richtig_klassifiziert}/
+                    {test_daten_groesse}:{
+                    (richtig_klassifiziert /
+                    test_daten_groesse) * 100.
+                    : .2f}%]')
+            else:
+                print(f'Epoche {aktuelle_epoche}
+                    fertig!')
+        ~~\cll{9}~~
+        plt.plot(range(1, totale_epochen+1),
+            genauigkeiten)
+        plt.savefig('trainingsgenauigkeit.pdf')
+        plt.show()
+    ~~...~~
+\end{lstlisting}
+
+\begin{enumerate}
+    \item Abspeichern der Anzahl der Trainingsdaten.
+    \item Liste zur Absammlung der Genauigkeiten pro Epoche.
+    Wird für die Darstellung verwendet.
+    \item Iteration über der Anzahl der Epochen.
+    \item Zufälligkeit der Trainingsdaten durch züfallige Mischung.
+    \item Teilung des Trainingsdatensatzes in Mini-Batches nach gegebener Größe.
+    \item Iteration über der Mini-Batches.
+    \item Akualisierung der Gewichten und Bias pro Batch.
+    \item Berechnung der Genauigkeit des Modells mit einer Validierung Datensatz, falls vorhanden.
+    \item Anzeige und Abspeicherung der graphische Darstellung der Genauigkeit des Modells.
+\end{enumerate}
+
+\begin{lstlisting}[escapechar=~~,label={lst:lstlisting12}]
+class Netzwerk:
+    ~~...~~
+    def __feedforward(self, wert, y):
+        for bias, gewicht in zip(self.biases,
+            self.gewichte)~~\cll{1}~~:
+            wert = self.activation_function(
+            np.dot(gewicht, wert)+bias)~~\cll{2}~~
+        return wert
+    ~~...~~
+\end{lstlisting}
+
+\begin{enumerate}
+    \item Iteration über der Vektoren der Bias und der Matrizen der Gewichten bzw. Iteration über dem Netzwerk.
+    \item Berechnung der aktuellen Ausgabe $\bm{y}$ der Neuronen der Schicht.
+\end{enumerate}
+
+
+\begin{lstlisting}[escapechar=~~,label={lst:lstlisting13}]
+class Netzwerk:
+    ~~...~~
+    def __mini_batch_updaten(self, mini_batch,
+        schritt_groesse):
+        nabla_b = [np.zeros(b.shape) for b in
+            self.biases]~~\cll{1}~~
+        nabla_w = [np.zeros(w.shape) for w in
+            self.gewichte]~~\cll{2}~~
+        for x, y in mini_batch:
+            delta_nabla_b, delta_nabla_w =
+                self.__backpropagation(x, y)~~\cll{3}~~
+            nabla_b = [nb + dnb for nb, dnb in
+                zip(nabla_b, delta_nabla_b)]~~\cll{4}~~
+            nabla_w = [nw + dnw for nw, dnw in
+                zip(nabla_w, delta_nabla_w)]~~\cll{5}~~
+        self.gewichte = [w - (schritt_groesse
+                / len(mini_batch)) * nw for w, nw in
+                zip(self.gewichte, nabla_w)]~~\cll{6}~~
+        self.biases = [b - (schritt_groesse
+                / len(mini_batch)) * nb for b, nb in
+                zip(self.biases, nabla_b)]~~\cll{7}~~
+    ~~...~~
+\end{lstlisting}
+
+\begin{enumerate}
+    \item Leere Vektoren für die Gradienten der Bias reservieren. (1. Schritt des Backpropagation-Algorithmus)
+    \item Leere Matrizen für die Gradienten der Gewichten reservieren. (1. Schritt des Backpropagation-Algorithmus)
+    \item Pro Mini-Batches, Fehler Terme durch Backpropagation erhalten. (2. und 3. Schritt des Backpropagationsalgorithmus)
+    \item Berechnung der Gradienten der Bias. (Teilweise 3. Schritt des Backpropgationsalgorithmus)
+    \item Berechnung der Gradienten der Gewichten. (Teilweise 3. Schritt des Backpropagation Algorithmus)
+    \item Aktualisierung der Bias Vektoren (4. Schritt des Backpropagation Algorithmus)
+    \item Aktualisierung der Gewichten Matrizen. (4. Schritt des Backpropagation Algorithmus)
+\end{enumerate}
+
+
+\begin{lstlisting}[escapechar=~~,label={lst:lstlisting14}]
+class Netzwerk:
+    ~~...~~
+    def __backpropagation(self, x, y):
+        ~~\cll{1}~~
+        nabla_b = [np.zeros(b.shape) for b in
+            self.biases]
+        nabla_w = [np.zeros(w.shape) for w in
+            self.gewichte]
+        activation = x~~\cll{2}~~
+        activations = [x]~~\cll{3}~~
+        zs = []~~\cll{4}~~
+        ~~\cll{5}~~
+        for b, w in zip(self.biases, self.gewichte)~~\cll{5}~~:
+            z = np.dot(w, activation) + b
+            zs.append(z)
+            activation = self.activation_function(z)
+            activations.append(activation)
+        ~~\cll{6}~~
+        delta = self.kosten_function_ableitung(
+            activations[-1], y) *
+            self.activation_ableitung(zs[-1])
+        nabla_b[-1] = delta
+        nabla_w[-1] = np.dot(delta,
+            activations[-2].transpose())
+        ~~\cll{7}~~
+        for l in range(2, self.anzahl_schichten):
+            z = zs[-l]
+            sp = self.activation_ableitung(z)
+            delta = np.dot(self.gewichte[-l+1]
+                .transpose(), delta) * sp
+            nabla_b[-l] = delta
+            nabla_w[-l] = np.dot(delta,
+            activations[-l-1].transpose())
+        return nabla_b, nabla_w
+    ~~...~~
+\end{lstlisting}
+
+\begin{enumerate}
+    \item Initialisierung der Gradienten der Bias und Gewichten. (1. Schritt des Backpropagation Algorithmus)
+    \item Da die Eingabeschicht keine Aktivierungsfunktion besitzt, wird $\bm{y}=\bm{y}_0 =\bm{x}$ angenommen.
+    \item Liste der Aktivierungen abspeichern.
+    \item Liste für der gewichteten summierte Ausgabe der Neuronen reservieren.
+    \item Feed Forward: Die Aktivierungen werden für die Backpropagation gespeichert, sowie die Ausgabe $y_i$ der Neuronen.
+    (2. Schritt des Backpropagation Algorithmus)
+    \item Rückwärts Berechnung des Gradients der $l$-ten Schicht, wie in (\eqref{eq:equation29} - \eqref{eq:equation31})
+    \item Berechnung der Gradienten durch eigentliche Backpropagation, wie in \eqref{eq:equation32} (3. Schritt des
+    Backpropagation Algorithmus)
+\end{enumerate}
+
+\begin{lstlisting}[escapechar=~~,label={lst:lstlisting16}]
+class Netzwerk:
+    ~~...~~
+    def __evaluation(self, test_daten):
+        test_ergebnis = [(np.argmax(
+            self.__feedforward(x, y)), y)
+            for (x, y) in test_daten]~~\cll{1}~~
+        return sum(int(x == y) for (x, y) in
+            test_ergebnis)~~\cll{2}~~
+    ~~...~~
+\end{lstlisting}
+
+\begin{enumerate}
+    \item Die Klasse, zu der eines Bildes gehört ist das Neuron in der Ausgabeschicht mit der höchsten Aktivierung.
+    Durch Feed Forward werden die Aktivierungen der Ausgabe Neuronen berechnet und mit \codify{np.argmax} das Neuron mit der höchsten
+    Aktivierung gewählt.
+    \codify{np.argmax} un-\enquote{vektorisiert} den Ausgabe Vektor, indem der Indize $i$ des Neurones der höchsten Aktivierung
+    zurückgegeben wird.
+    D.h. aus \codify{np.argmax([0.001, 0.2, 0.1, 0.1, 0.2, 0.01, 0.5, 0.9, 0.1, 0.2])} wird 7 zurückgegeben.
+    Das Verfahren wird für alle Bilder der Eingabe \codify{test\_daten} durchgeführt und eine Liste aus der Ausgabe
+    des Netzes und die richtige erwartete Ausgabe in dem Testdatensatz.
+    \item Rückgabe der Anzahl der richtig klassifizierte Elementen.
+    Dies wird durch Zählen der Bilder wobei Ausgabe des Netzes gleich erwartete Ausgabe der Testdaten.
+\end{enumerate}
+
+\begin{lstlisting}[escapechar=~~,label={lst:lstlisting17}]
+class Netzwerk:
+    ~~...~~
+    @staticmethod
+    def plot(x):
+        ~~\cll{1}~~
+        plt.imshow(np.reshape(x, (28, 28)),
+            cmap=mpl.cm.binary)
+        plt.show()
+    ~~...~~
+\end{lstlisting}
+
+\begin{enumerate}
+    \item Darstellung der Eingabe der Funktion als 28x28 Bild.
+\end{enumerate}
+
+\section{Training und Test}\label{sec:training-und-test}
+
+\begin{lstlisting}[escapechar=~~,label={lst:lstlisting18}]
+netzwerk = Netzwerk([784, 100, 10])~~\cll{1}~~
+netzwerk.trainieren(trainings_daten, 30, 10, 3.0,
+    validation_daten=test_daten)~~\cll{2}~~
+\end{lstlisting}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{trainingsgenauigkeit_30_10_3__0}
+    \label{fig:figure6}
+    \caption{Genauigkeitstest mit dem Validierungsdatensatz.
+    Das Netzwerk erreicht nach 30 Epochen etwa 87\%.}
+\end{figure}
+\begin{enumerate}
+    \item Erzeugung eines Netzwerks mit 3 Schichen: 784 Neuronen in der Eingabeschicht, 100 in der Zwischenschicht,
+    und 10 in der Ausgabeschicht.
+    \item Trainieren des Netzwerks mit 30 Epochen, 10 Trainingsdaten pro Mini-Batches, 3.0 Schrittweite und Validierungsdaten.
+\end{enumerate}
+
+\begin{lstlisting}[escapechar=~~,label={lst:lstlisting19}]
+netzwerk = Netzwerk([784, 100, 10])~~\cll{1}~~
+netzwerk.trainieren(trainings_daten, 30, 10, 0.001,
+    validation_daten=test_daten)~~\cll{2}~~
+\end{lstlisting}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{trainingsgenauigkeit_30_10_0__0__0__1}
+    \label{fig:figure13}
+    \caption{Die Lernrate 0.001 ist so klein, dass das Netz zu langsam lernt.
+    Nach 30 Epochen ist nur etwa 21\% erreicht.}
+\end{figure}
+\begin{enumerate}
+    \item Erzeugung eines Netzwerks mit 3 Schichen: 784 Neuronen in der Eingabeschicht, 100 in der Zwischenschicht,
+    und 10 in der Ausgabeschicht.
+    \item Trainieren des Netzwerks mit 30 Epochen, 10 Trainingsdaten pro Mini-Batches, 0.001 Schrittweite und Validierungsdaten.
+\end{enumerate}
+
+\begin{lstlisting}[escapechar=~~, label={lst:lstlisting20}]
+netzwerk = Netzwerk([784, 100, 10]) ~~\cll{1}~~
+netzwerk.trainieren(trainings_daten, 30, 10, 100.,
+    validation_daten=test_daten)
+\end{lstlisting}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{trainingsgenauigkeit_30_10_100}
+    \label{fig:figure14}
+    \caption{Die Lernrate 100 ist so groß, dass das globale Minimum nie erreicht wird.
+    Das Netz lernt also nicht und stagniert bei etwa 8.86.}
+\end{figure}
+\begin{enumerate}
+    \item Erzeugung eines Netzwerks mit 3 Schichen: 784 Neuronen in der Eingabeschicht, 100 in der Zwischenschicht,
+    und 10 in der Ausgabeschicht.
+    \item Trainieren des Netzwerks mit 30 Epochen, 10 Trainingsdaten pro Mini-Batches, 100 Schrittweite und Validierungsdaten.
+\end{enumerate}
+
+\begin{lstlisting}[escapechar=~~,label={lst:lstlisting21}]
+netzwerk = Netzwerk([784, 100, 10, 10]) ~~\cll{1}~~
+netzwerk.trainieren(trainings_daten, 30, 10, 3.0,
+    validation_daten=test_daten)
+\end{lstlisting}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{trainingsgenauigkeit_30_10_size_10}
+    \label{fig:figure15}
+    \caption{Genauigkeit für ein Netzwerk mit zwei verborgenen Schichten und 30 Epochen.
+    Etwa 95\% wird mit den Validierungsdaten erhalten.}
+\end{figure}
+\nbOUT{Epoche [1/30], Genauigkeit: [8681/10000: 86.81\%]}
+\nbOUT{Epoche [2/30], Genauigkeit: [8997/10000: 89.97\%]}
+\nbOUT{Epoche [3/30], Genauigkeit: [8979/10000: 89.79\%]}
+\vdots\mbox{}\\
+\nbOUT{Epoche [28/30], Genauigkeit: [9462/10000: 94.62\%]}
+\nbOUT{Epoche [29/30], Genauigkeit: [9467/10000: 94.67\%]}
+\nbOUT{Epoche [30/30], Genauigkeit: [9515/10000: 95.15\%]}
+\begin{enumerate}
+    \item Erzeugung eines Netzwerks mit 3 Schichen: 784 Neuronen in der Eingabeschicht, 100 und 10 in den Zwischenschichten,
+    und 10 in der Ausgabeschicht.
+    \item Trainieren des Netzwerks mit 30 Epochen, 10 Trainingsdaten pro Mini-Batches, 100 Schrittweite und Validierungsdaten.
+\end{enumerate}

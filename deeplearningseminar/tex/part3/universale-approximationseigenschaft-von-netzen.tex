@@ -1,0 +1,95 @@
+\chapter{Universale Approximationseigenschaft von neuronalen Netzwerken}\label{ch:universale-approximationseigenschaft-von-neuronalen-netzwerken}
+
+Mit polynomialen Klassifikatoren können beliebe stetige Funktionen approximiert werden.
+Folgender Satz folgt aus dem Satz von Stone-\\Weierstraß
+
+\begin{theorem}
+    Sei $g(\bm{x})$ eine stetige Funktion definiert auf einem kompakten (abgeschlossene) Untermenge $S \subset \mathbb{R}^l$
+    und $\varepsilon > 0$.
+    Dann existiert ein $r = r(\varepsilon) \in \mathbb{N}$ und ein Polynom $\phi(\bm{x})$ $r$-ten Grades, so dass
+    \begin{displaymath}
+        |g(\bm{x}) - \phi(\bm{x})| < \varepsilon \ \forall \bm{x} \in S
+    \end{displaymath}
+\end{theorem}
+\mbox{}\\
+Betrachten wir jetzt ein zwei-lagiges Perzeptron mit einer Zwischenschicht bestehend aus $K$ Neuronen.
+$f(.)$ sei die Aktivierungsfunktion.
+Nehmen wir außerdem an, dass die Ausgabeschicht aus einem Neuron besteht.
+Dieser liefert
+\begin{displaymath}
+    \phi(\bm{x}) = \sum_{j=1}^K{w^0_{j}f({\bm{w}_j^h}^\intercal \bm{x})} + w^0_0
+\end{displaymath}
+mit $\bm{w}^h_j$ Gewichte und Bias des Zwischenschicht und $\bm{w}^0_0$ die von der Ausgabeschicht.
+Zudem sei $f$ eine Aktivierungsfunktion, die seine Ausgabe in einem Intervall quetscht (die Sigmoid Funktion zum Beispiel).
+Dann liefert folgender Satz die Approximationseigenschaft von diesem Netzwerk.
+
+\begin{theorem}
+    Sie $g(\bm{x})$ eine stetige Funktion auf $S \Subset \mathbb{R}^l$ und $\varepsilon > 0$.
+    Dann existiert ein $K = K(\varepsilon)$ und ein zwei lagiges-Perzeptron, so dass
+    \begin{displaymath}
+        |g(\bm{x}) - \phi(\bm{x})| < \varepsilon, \ \forall \bm{x} \in S
+    \end{displaymath}
+\end{theorem}
+\paragraph{Visueller Beweis} \mbox{}\\
+Sei ohne Einschränkung
+\begin{displaymath}
+    \phi(z) = \sigma(z) = \frac{1}{1+\exp(-z)} = \frac{1}{1+\exp{\left( - \left( \bm{w}^\intercal \bm{x} + b \right) \right)}}
+\end{displaymath}
+Da $\phi(z) \rightarrow 1$ ($z \rightarrow \infty$) und $\phi(z) \rightarrow 0$ ($z \rightarrow -\infty$), können
+durch Approximationsargument annehmen, dass
+\begin{displaymath}
+    \phi(z) \approx \phi_{\frac{-b}{w}}(x) = \left\{ \begin{array}{ll}
+                          1 & \mbox{ falls } x \geq \frac{-b}{w}\\
+                          0 & \mbox{ falls } x < \frac{-b}{w}
+    \end{array}
+    \right.
+\end{displaymath}
+und für $N$ Neuronen in der Zwischenschicht kann man $g$ approximieren durch
+\begin{displaymath}
+    g \approx \sum_{i=1}^N{w_i\phi_{\frac{-b_i}{w_i}}(x)}
+\end{displaymath}
+was zum Tschebyscheff Approximationsproblem führt
+\begin{figure}[H]
+    \begin{subfigure}[h!]{.35\textwidth}
+        \centering
+        \def\svgwidth{\linewidth}
+        \input{../img/abb_4_12_b.pdf_tex}
+        \caption{Ein-lagiges Perzeptron mit einem Neuron im Zwischenschicht}\label{fig:figure4_12_b}
+    \end{subfigure}
+    \begin{subfigure}[h!]{.65\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{abb_4_12}
+        \caption{Step bei $s = -\frac{b}{w}$}
+        \label{fig:figure4_12}
+    \end{subfigure}
+    \caption{Approximation der Sigmoid Aktivierungsfunktion als Step-Funktion}
+\end{figure}
+
+
+\paragraph{Beispiel} \mbox{}\\
+Sei $g(x)=0.2+0.4x^2+0.3\sin{15x}+0.05\cos{50x}$ die zu approximierenden stetige Funktion.\\
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{abb_4_13}
+    \caption{Die Funktion $g$, die mit einem zwei-lagiges Perzeptron approximiert werden soll}
+    \label{fig:figure4_13}
+\end{figure}
+Aus $z \approx \sigma^{-1}(g(x))$ und $w_i=\frac{1}{2}\left\{ \min{g_i(x)}, \max{g_i(x)} \right\}$ und durch
+uniforme Diskretisierung des Definitionsbereichs erhält man:
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{abb_4_14}
+        \caption{Approximation von $\sigma^{-1}(g(x))$}
+        \label{fig:approx3}
+    \end{subfigure}
+    \begin{subfigure}[t]{\textwidth}
+        \centering
+        \def\svgwidth{0.5\linewidth}
+        \input{../img/abb_4_13_b.pdf_tex}
+        \caption{Zwei-lagiges Perzeptron zur Approximation von $g$}\label{fig:figure4_13_b}
+    \end{subfigure}
+    \caption{Approximation von $g$}
+\end{figure}
+Bei mehr dimensionaler Eingabe $\bm{x}$ funktioniert dieses Verfahren analog.

@@ -1,0 +1,145 @@
+\chapter{Vorbereitung}\label{ch:vorbereitung}
+
+\section{Wahl der Programmiersprache}\label{sec:programmiersprache}
+Für eine sichere Lösung von maschinelles Learning Problemen am Rechner ist eine gute Programmiersprache notwendig. \\
+Heutzutage herrscht eine Abundanz an Programmiersprachen.
+Python und C++ sind die meist verwendeten Programmiersprachen für Machine Learning bezogenene Anwendungen. \\\\
+Python ist eine universelle, üblicherweise interpretierte, höhere Programmiersprache.
+Sie wurde Anfang der 1990er Jahre von Guido van Rossum mit Fokus auf einfache Programmierung und Übersichtlichkeit
+entwickelt.
+Aus diesen Gründen erreichte Python eine große Beliebtheit zwischen professionelle Entwickler und Hobbyprogrammierer.
+Dies führt zu einer Entstehung einer Vielerlei von Bibliotheken.
+Die Sprache leitet jedoch unter Geschwindigkeitsproblemen.  \\\\
+C++ ist eine kompilierte Programmiersprache aus dem 1979.
+Sie wurde von Bjarne Stroustrup als Erweiterung der Programmiersprache C entwickelt.
+Sie ermöglicht sowohl die Effiziente und maschinennahe Programmierung als auch eine Programmierung auf höhem Abstraktionniveau.
+Sie ist jedoch viel komplizierter als Python, jedoch in der Regel viel schneller. \\\\
+Typischerweise werden große Bibliotheken in C++ oder C geschrieben mit Funktionalität in Python.
+Somit profitieren Entwickler von effizienten und übersichtlichen Bibliotheken. \\
+Wir werden für unser Anwendungsbeispiel Python als Programmiersprache verwenden.
+Die Programmiersprache ist auf der Website \href{https://www.python.org/}{python.org} zu verfügbar.  \\
+Die Programme, die wir schreiben werden, werden in Jupyter Notebooks, webbasierte interaktive Umgebungen.
+Diese sind besonders hilfsreich, weil Programmen sequentiell und in Abschnitten geschrieben werden können.
+Man kann Jupyter Notebook von ihrer Website herunterladen und installieren \href{https://jupyter.org/}{jupyter.org}.
+\\
+\begin{lstlisting}[label={lst:lstlisting}]
+print('Hallo Welt!')
+\end{lstlisting}
+\nbOUT{Hallo Welt!}
+
+
+\section{Bibliotheken}\label{sec:bibliotheken}
+Wir werden im Folgenden mit der geringsten Anzahl von Bibliotheken ein neuronales Netzwerk programmieren. \\
+Um sich die Zeit sparren zu können, werden in der Praxis vollständige Bibliotheken verwendet.
+Die Berühmte sind Pandas für die Verarbeitung von großen Datensätze, Pytorch/Tensorflow/Theano für Deep Learning bezogenen
+Anwendungen, Scikit-learn für maschinelles Learning, Matplotlib für die Darstellung der Datensätze, SciPy für mathematische
+Funktionen, Numpy für Matrizenverwaltung.
+
+
+\section{Datensatz}\label{sec:datensatz}
+Ein Modell ist genauso gut wie der Datensatz.
+Je besser der Datensatz ist, desto geringer ist der Bedarf an Preprocessing und Filterung, die üblicherweise mit
+unüberwachtes Learning Verfahren wie Clustering, Dimensionsreduktion, Autoencoders benötigt werden. \\
+Für den Aufbau bzw.\ Entwicklung unseres Lernmodells benötigen wir einen ausreichend großen Datensatz, wobei die Features
+die Problemstellung gut entsprechen. \\
+Aus Testing und kompetitiven Gründen sind einige Datensätze für Klassifikationsproblem standardisiert.
+Diese sind der MNIST Datensatz, die CIFAR-10 und CIFAR-100 Datensätze, der STL-10 Datensatz und der Street-View House Number
+(SVHN) Datensatz. \\
+Bestehend aus 10-Klassen handgeschriebenen Zahlen Klassifikation Aufgabe und erst im 1998 erschien, der MNIST Datensatz
+bleibt der meist verwendete Datensatz in Computer Vision und neuronal Netzwerke Anwendungen.
+Dies liegt einerseits an der guten Verfügbarkeit des Datensatzes: das gesamte Datensatz ist im Vergleich zu der anderen
+relativ klein, ist kostenlos, ist enkodiert und in einem simplen Format gespeichert.
+Die Dekodierung erfordert nicht die Anwendung komplexere Datenstrukturen oder Dekompressoren.
+Aus diesem Gründen steht der Datensatz für alle Plattformen und Programmiersprache für die Anwendung bereit. \\
+Der MNIST Datensatz ist ein Teil des NIST (National Institute of Science and Technology) Datensatz für die Klassifikation
+von handgeschriebenen Zahlen.
+Der Datensatz besteht aus zwei Blöcke: Die Trainingsdaten, die aus 60000 Bildern handgeschriebenen Zahlen und ihre
+entsprechende rechnerische Repräsentationen, sowie 10000 Testdaten derselben Struktur.
+Die handgeschrieben Zahlen wurden von einer zwei disjunkten Mengen von 200 Mitarbeiter der Bundesbehörde United Stated States
+Census Bureau (deutsch "Volkszählungsamt") und Studenten erstellt.
+Sie sind 28x28 Pixels groß und graustüfig.
+Insgesamt eignet sich der Datensatz gut zum Trainieren eines Lernmodells und somit auch für unser Anwendungsbeispiel, da:
+
+\begin{todolist}
+  \item[\done] \textit{Hinreichend großen Datensatz}: Der Datensatz enthält 70000 Trainingspaare.
+  \item[\done] \textit{Die Features erfüllen die Problemstellung}: Im Datensatz sind Bilder handgeschriebener Zahlen 0 bis 9 für
+    die Klassifikation von Bildern von 0 bis 9.
+  \item[\done] \textit{Mehr Features typischerweise auch mehr Datenpunkte verlangen}: Im Datensatz ist die Anzahl der
+      Features wie folgt: '0': 6903, '1': 7877, '2': 6990, '3': 7141, '4': 6824, '5': 6313, '6': 6876, '7': 7293, '8': 6825, '9': 6958.
+      Also etwa 7000 Trainingspaare pro Features.
+  \item[\done] \textit{Eine Höhe Anzahl von Features steigende Modellkomplixität mit sich bringen und oft Dimensionsreduktionstechniken verlangen}:
+    Die Anzahl der Features im Datensatz entspricht genau die Anzahl der erwarteten Features. 
+    Keine Dimensionsreduktionstechnik wird benötigt.
+\end{todolist}
+
+\paragraph{Bereitstellung des Datensatzes} \
+
+\begin{lstlisting}[label={lst:lstlisting2}, escapechar=~~, caption=Herunterladen des Datensatzes.]
+from sklearn.datasets import fetch_openml
+
+X~~\cl{193}~~, Y~~\cl{194}~~ = fetch_openml('mnist_784', version=1,
+    return_X_y=True, as_frame=False) ~~\cl{192}~~
+\end{lstlisting}
+\begin{enumerate}
+    \item Die Datei, die den Datensatz enthält aus \href{https://openml.org}{openml.org}, ein öffentliches Repository für Machine
+    Learning bezogene Datensätze herunterladen.
+    \item Handgeschriebene Bilder der Form $\mathbb{R}^{70000\text{x}784}$, wobei die Einträge der Matrix zwischen 0 und 255 liegen
+    und bezeichnen jeweils ein Pixel.
+    \item Entsprechender numerischer Wert der Bilder in der Form $\mathbb{R}^{70000}$, wobei die Einträge des Vektors zwischen
+    0 und 9 liegen.
+\end{enumerate}
+\mbox{}\\
+\begin{lstlisting}[label={lst:lstlisting3}, escapechar=~~, caption=Darstellung der ersten handgeschriebenen Ziffer im 28x28 Gitter.]
+import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib
+
+data = np.resize(X[0], (28, 28)) ~~\cl{192}~~
+plt.pcolormesh(data, cmap=matplotlib.cm.binary,
+    edgecolors='k', linewidth=1.)
+plt.axis('off')
+ax = plt.gca()
+ax.set_aspect('equal')
+ax.invert_yaxis()
+plt.show()
+\end{lstlisting}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{training_1}
+    \label{fig:erste-zahl}
+\end{figure}
+\begin{enumerate}
+    \item Umwandlung des ersten Bildes in der Matrizenform $\mathbb{R}^{28\text{x}28}$.
+\end{enumerate}
+\mbox{}\\
+\begin{lstlisting}[label={lst:lstlisting4}, escapechar=~~, caption=Darstellung der ersten 100 hangeschriebenen Ziffern.]
+import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib
+
+fig, axes = plt.subplots(10, 10, figsize=(28, 28)) ~~\cl{192}~~
+for i, ax in enumerate(axes.flat):
+    ax.imshow(np.reshape(X[i], (28, 28)),
+        cmap=matplotlib.cm.binary) ~~\cl{193}~~
+    ax.axis('off')
+plt.show()
+\end{lstlisting}
+\begin{enumerate}
+    \item Erzeugung eines Bildes aus 10x10 Bildern
+    \item Einfügen des i-ten Bildes nach Umwandlung in $\mathbb{R}^{28\text{x}28}$
+\end{enumerate}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{training_2}
+    \label{fig:erste-100-bildern}
+\end{figure}
+
+\begin{lstlisting}[label={lst:lstlisting5}, caption=Etwas Statistik]
+from collections import Counter
+
+print(f'Totale Daten im Datensatz: {len(X)}')
+print(f'Totale Anzahl der Features im Datensatz:
+    {Counter(Y)}')
+\end{lstlisting}
+\nbOUT{Totale Daten im Datensatz: 70000}
+\nbOUT{Totale Anzahl der Features im Datensatz: Counter({'1': 7877, '7': 7293, '3': 7141, '2': 6990, '9': 6958, '0': 6903, '6': 6876, '8': 6825, '4': 6824, '5': 6313})}

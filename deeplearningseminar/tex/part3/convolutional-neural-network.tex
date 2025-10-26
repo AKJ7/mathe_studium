@@ -1,0 +1,287 @@
+\chapter{Convolutional Neural Networks}\label{ch:convolutional-neural-networks}
+
+Wir haben im letzten Abschnitt gelernt, warum tiefe neuronale Netzwerke schwieriger als neuronale Netzwerke mit einer
+verborgenen Schicht zu trainieren sind.
+Es existiert ein Typ von DNNs, deren Struktur gegen solche Problem hilft: Convolutional Neural Networks.\\
+Ein Convolutional Neural Network (CNN oder ConvNet), zu Deutsch etwa \enquote{faltendes neuronales Netzwerk} ist eine Klasse von
+künstlichen neural Netzwerke, die meist zur Analyse von Bilddaten verwendet werden.
+Es ist eine regularisierte Version von mehr-lagiges Perzeptron, die wie schon gesehen, große Kandidat von Overfitting sind,
+da die Neuronen jeder Schicht vollständig mit allen Neuronen der nächsten Schicht verbunden sind.
+Wir haben auch gelernt, dass durch Prunings- oder Regularisierungsmethoden, die Gefahr davon verringert werden kann. \\
+Regularisierung bei CNN basiert sich stattdessen auf die hierarchische Struktur der Daten und bilden dadurch vollständige
+Strukturen basierend auf kleine, simplere Teile. \\
+CNN sind von biologische Prozesse inspiriert, dadurch, dass sie die Verbindung zwischen Neuronen die Organisation des visuellen
+Cortex eines Tieres ähnelt.
+Jedes Neuron des Cortex antwortet auf einem Stimulus nur in einer beschränkten Region des visuellen Feldes: das rezeptive
+Feld.
+Die rezeptiven Felder verschiedener Neuronen überlagern sich stückweise, um das ganze visuelle Feld zu überdecken. \\
+Der Name \enquote{Convolutional Neural Network} stammt aus der Tatsache, dass Faltungen (English \enquote{Convolutions}) anstatt die
+regulären Matrizenmultiplikation in mindestens einer Schicht gibt.
+Die Faltungen sind vektorwertig zu verstehen: Üblicherweise, die Faltung von $f$, $g$ zwei Funktionen lautet:
+$(f*g)(x) = \int_{\mathbb{R}^n}{f(y)g(x-y)dy}$.
+Die Faltung zweier Vektoren $a, b \in \mathbb{R}^n$ wäre dann: $a*b = \sum_{j<n}{a_{j}b_{i-j+1}} \forall \ i<n$
+
+\paragraph{Architektur von CNN}\mbox{}\\
+Ein Convolutional Network besteht wie gewöhnlich aus einer Eingabeschicht, einer Ausgabeschicht und verborgene Schichten,
+die aus einem oder mehreren Convolutional Layers, gefogt von Pooling Layers bestehen.
+Im Vergleich zur mehrlagige Perzeptronen bei denen Zwischenschichten verbogen heißen, weil die Ausgabe der Neuronen durch
+Aktivierungsfunktionen maskiert sind, erhalten CNNs Neuronen, die Faltungen ausführen.
+Bei mehrere Convolutional Schichten spricht man von Deep Convolutional Neural Network (DCNN). \\
+Ein CNN hat üblicherweise:
+
+\begin{description_italic}
+    \item[Convolutional Layers]\mbox{}\\
+    In der Regel liegt die Eingabe als Tensor, n-dimensionaler Vektor vor.
+    Dementsprechend sind die Neuronen im Convolutional Layer angeordnet.
+    Die Aktivitätszeit jedes Neurons wird über eine diskrete Faltung berechnet.
+    Dabei wird schrittweise eine vergleichsweise kleine Faltungsmatrix (Filterkernel) über die Eingabe bewegt.
+    Die Eingabe eines Neurons im Convolutional Layer berechnet sich als inneres Produkt des Filterkernels mit dem aktuell
+    unterliegenden Bildausschnitt.
+    Dementsprechend reagieren benachbarte Neuronen im Convolutional Layers auf sich überlappende Bereiche. \\
+    Hervorzuheben ist, dass ein Neuron in diesem Layer nur auf Reize in einer lokalen Umgebung des vorherigen Layers reagiert.
+    Dies folgt dem biologischen Vorbild des rezeptiven Feldes.
+    Zudem sind die Gewichte für alle Neuronen eines Convolutional Layers gleich (geteilte Gewichte bzw.\ Shared Weights).
+    Dies führt dazu, dass beispielsweise jedes Neuron im ersten Convolutional Layer kodiert zu welcher Intensität einer Kante
+    in einem bestimmten lokalem Bereich der Eingabe vorliegt.
+    Die Kanntenerkennung als erster Schritt der Bilderkennung besitzt höhe biologische Plausibilität.
+    Eine weitere Eigenschaft von CNN ist die Translationsinvarianz, die sofort aus Anwendung der geteilten Gewichten kommt.
+    Bei CNN wird üblicherweise die Rectified Linear Unit, kurz ReLU ($f(x) = \max(0, x)$) Aktivierungsfunktion, die die
+    relative Feuerfrequenz eines echten Neurons modellieren soll, verwendet.
+    Damit wird der mittels faltungsermittelte Input eines jeder Neurons einen Ausgabe generiert.
+    Das Backpropagationsalgorithmus wird in der Praxis üblicherweise für das Trainieren verwendet und dazu eine differenzierbare
+    Approximation von ReLU $f\prime(x)=\ln(1+\exp{x})$ verwendet.
+    \begin{figure}[t]
+        \centering
+        \def\svgwidth{\linewidth}
+        \input{../img/convolutional.pdf_tex}
+        \caption{Struktur eines Convolutional Neural Networks}
+        \label{fig:conv}
+    \end{figure}
+    \item[Pooling Layer]\mbox{}\\
+    Im folgenden Schicht, dem Pooling, werden überflüssige Information verworfen.
+    Hinreichend zum Beispiel zur Objekterkennung ist die ungefähren Lokalisierung eines Features hinreichend, die exakte
+    Position nicht.
+    Es gibt verschiedene Arten von Pooling: Am stärksten verbreitet ist das Max-Pooling, wobei aus jedem (üblicherweise) 2x2
+    Quadrat von Neuronen des Convolutional Layers nur die Aktivität des aktivsten Neurons für die weiteren Berechnungen
+    beigehalten wird.
+    Die Datenreduktion reduktiert nicht nur die allgemeine Performanz des Netzes, sondern auch bietet folgende Vorteile:
+    \begin{itemize}
+        \item Erhöhung der Berechnungsgeschwindigkeit und Reduktion des Platzbedarfes
+        \item Daraus resultierende Möglichkeit zur Erzeugung tiefere Netzwerke
+        \item Automatisches Wachstum der Größe der rezeptiven Felder in tieferen Convolutional Layers ohne, dass dafür
+        explizit die Größe der Faltungsmatrizen erholt werden müssten.
+        \item Präventionsmaßnahme gegen Overfitting
+    \end{itemize}
+    \item[Fully Connected Layer]\mbox{}\\
+    Nach einigen sich wiederholten Einheiten bestehend aus Convolutional und Pooling Layer kann das Netzwerk mit einem (oder
+    mehreren) Fully Connected Layer entsprechend der Architektur des mehrlagiges Perzeptron abschließen.
+    Dies wird vor allem bei der Klassifizierung angewendet und die Anzahl der Neuronen in der letzen Schicht entspricht
+    üblicherweise der Anzahl der Klassen, die das Netz unterscheiden soll.
+    Dieser sehr redundante Schritt hat den Vorteil, dass kurz implizite Annahmen über Ähnlichkeiten von Klassen gemacht werden. \\
+    Die Ausgabe der letzten Schicht des CNN wird in der Regel durch eine Softmax-Funktion $f(x)=\frac{\exp(x_i)}{\sum_j{\exp(x_j)}}$,
+    eine Translation- aber nicht Skaleninvarianten Normalisierung über alle Neuronen im letzten Layer in eine
+    Wahrscheinlichkeitsverteilung überführt.
+\end{description_italic}
+
+\paragraph{Anwendung auf dem MNIST-Datensatz}\mbox{}\\
+\begin{lstlisting}[label={lst:conv_1}, caption=Herunterladen der Datensätze mit Pytorch, escapechar=~~]
+~~\cll{1}~~
+import torch
+from torchvision import datasets
+from torchvision.transforms import ToTensor
+
+device = torch.device('cuda'
+    if torch.cuda.is_available() else 'cpu')~~\cll{2}~~
+
+training_datensatz = datasets.MNIST(
+    root='../data', train=True,
+    transform=ToTensor(), download=True)~~\cll{3}~~
+test_datensatz = datasets.MNIST(
+    root='../data', train=False,
+    transform=ToTensor())~~\cll{4}~~
+
+print(training_datensatz)
+print(f'Totale Anzahl der Daten im Training
+    Datensatz: {training_datensatz.targets.size()}')
+print(test_datensatz)
+print(f'Total Anzahl der Daten im Test
+    Datensatz: {test_datensatz.targets.size()}')
+\end{lstlisting}
+\nbOUT{
+Dataset MNIST \\
+    Number of datapoints: 60000 \\
+    Root location: ../data \\
+    Split: Train \\
+    StandardTransform \\
+    Transform: ToTensor()\\
+}
+\nbOUT{ Totale Anzahl der Daten im Training Datensatz: torch.Size([60000]) }
+\nbOUT{
+Dataset MNIST \\
+    Number of datapoints: 10000 \\
+    Root location: ../data \\
+    Split: Test \\
+    StandardTransform\\
+    Transform: ToTensor()\\
+}
+\nbOUT{ Totale Anzahl der Daten im Test Datensatz: torch.Size([10000]) }
+\begin{enumerate}
+    \item Importieren von Pytorch Bibliotheken
+    \item Berechnungen im GPU falls möglich, sonst mit dem CPU
+    \item Herunterladen des MNIST Training Datensatzes
+    \item Herunterladen des MNIST Test Datensatzes
+\end{enumerate}
+
+
+\begin{lstlisting}[label=lst:conv2, caption=Bereitstellung der Datensätze für das Netzwerk, escapechar=~~]
+from torch.utils.data import DataLoader
+
+loaders = {
+    'train': DataLoader(training_datensatz,
+        batch_size=100, shuffle=True, num_workers=1)~~\cll{1}~~,
+    'test': DataLoader(test_datensatz,
+        batch_size=100, shuffle=True, num_workers=1)~~\cll{2}~~
+}
+\end{lstlisting}
+\begin{enumerate}
+    \item Training Datensatz in zufällig gewählten Batches von 100 Trainingspaaren erzeugen
+    \item Test Datensaty in zufällig gewählten Batches von 100 Testspaaren erzeugen
+\end{enumerate}
+
+\begin{lstlisting}[label=lst:conv3, caption=Erzeugung des CNN Models, escapechar=~~]
+import torch.nn as nn
+
+~~\cll{1}~~
+class ConvolutionalNetz(nn.Module):
+    def __init__(self):
+        super(ConvolutionalNetz, self).__init__()
+        self.conv1 = nn.Sequential(
+            nn.Conv2d(in_channels=1, out_channels=20,
+                kernel_size=5, stride=1, padding=2),
+            nn.ReLU(),
+            nn.MaxPool2d(kernel_size=2)
+        )~~\cll{2}~~
+        self.conv2 = nn.Sequential(
+            nn.Conv2d(in_channels=20, out_channels=32,
+                kernel_size=5, stride=1, padding=2),
+            nn.ReLU(),
+            nn.MaxPool2d(kernel_size=2)
+        )~~\cll{3}~~
+        self.out = nn.Linear(32 * 7 * 7, 10)~~\cll{4}~~
+
+    def forward(self, x):
+        x = self.conv1(x)~~\cll{5}~~
+        x = self.conv2(x)~~\cll{6}~~
+        x = x.view(x.size(0), -1)~~\cll{7}~~
+        output = self.out(x)~~\cll{8}~~
+        return output, x~~\cll{9}~~
+\end{lstlisting}
+\begin{enumerate}
+    \item CNN Model als Pytorch Module
+    \item Erstes CNN, bestehend aus einem Convolutional Layer und einem Max-Pooling Layer.
+    Die Faltungsmatrix besteht aus 5x5 Einträgen und erzeugt 20 verschiedenen Features Maps.
+    Die Aktivität wird mit einem ReLU Aktivierungsfunktion erzeugt.
+    \item Zweites CNN. Dieses erwartet 20 Features Maps als Eingabe und geben 32 aus.
+    \item Fully Connected Layer, kombiniert die Neuronen der 32 Features Maps (32 * 7 * 7) und erzeugt 10 Neuronen am Ausgang
+    \item Übergabe der Bilder $x \in \mathbb{R}^{28\text{x}28}$ an das erste Convolutional Netzwerk
+    \item Übergabe der Ausgabe des ersten CNN $x \in \mathbb{R}^{}$ an das zweite Convolutional Netzwerk
+    \item Vektorisierung der Ausgabe $x \in \mathbb{R}^{}$ des zweiten CNN in $x \in \mathbb{R}^{}$
+    \item Übergabe der vektorisierte Ausgabe des zweiten CNN an das Fully Connected Layer
+    \item Rückgabe der Ausgabe des Fully Connected Layer $x \in \mathbb{R}^{10}$ und die vektorisierte Ausgabe des
+    zweiten CNN (zur Visualisierung)
+\end{enumerate}
+
+
+\begin{lstlisting}[label=lst:conv4, caption=Erzeugeung des Netzes und Einstellung der Parameter, escapechar=~~]
+from torch import optim
+
+netzwerk = ConvolutionalNetz()~~\cll{1}~~
+lernrate = 0.01 ~~\cll{2}~~
+loss_func = nn.CrossEntropyLoss()~~\cll{3}~~
+optimizer = optim.SGD(netzwerk.parameters(),
+    lr=lernrate)~~\cll{4}~~
+totale_epoche = 30~~\cll{5}~~
+\end{lstlisting}
+\begin{enumerate}
+    \item Instanziierung des Netzerks.
+    \item Lernrate auf 0.01 für das Gradientenverfahren
+    \item Instanziierung der Cross-Entropy Kostenfunktion
+    \item Instanziierung des Gradientenverfahren
+    \item Gesamte Anzahl von Epochen auf 30 gesetzt
+\end{enumerate}
+
+\begin{lstlisting}[label=lst:conv5, caption=Funktion zum Trainieren, escapechar=~~]
+from torch.autograd import Variable
+import torch.nn.functional as F
+
+def trainieren(anzahl_epoche, netz, loaders):
+    netz.train()~~\cll{1}~~
+    total_step = len(loaders['train'])~~\cll{2}~~
+    for epoche in range(anzahl_epoche):~~\cll{3}~~
+        for i, (images, labels) in enumerate(
+            loaders['train'])~~\cll{4}~~:
+            b_x = Variable(images)
+            b_y = Variable(labels)
+            output = netz(b_x)[0]~~\cll{5}~~
+            loss = loss_func(output, b_y)~~\cll{6}~~
+            optimizer.zero_grad()~~\cll{7}~~
+            loss.backward()~~\cll{8}~~
+            optimizer.step()~~\cll{9}~~
+            if (i+1) % 100 == 0:
+                print(f'Epoche [
+                    {epoche + 1}/{anzahl_epoche}],
+                    Step [{i+1}/{total_step}],
+                    Loss: {loss.item():.4f}')
+\end{lstlisting}
+\begin{enumerate}
+    \item Bereitstellung des Modells für das Lernen
+    \item Gesamte Anzahl der Batches
+    \item Iteration über der vorgegebenen Anzahl von Epochen
+    \item Iteration über den Trainingspaaren
+    \item Eingabe der Bilder im Netzwerk
+    \item Berechnung des Verlusts zwischen Ausgabe des Netzwerks und erwarte Ausgabe
+    \item Löschung der gespeicherten Gradienten (und Fehler) des Gradientenverfahrens
+    \item Backpropation
+    \item Updaten der Gewichten und Bias
+\end{enumerate}
+
+
+\begin{lstlisting}[label=lst:conv6, caption=Trainieren des Netzes, escapechar=~~]
+trainieren(totale_epoche, netzwerk, loaders)
+\end{lstlisting}
+\nbOUT{Epoche [1/30], Step [100/600], Loss: 2.1676}
+\nbOUT{Epoche [1/30], Step [200/600], Loss: 1.2147}
+\nbOUT{Epoche [1/30], Step [300/600], Loss: 0.5713}
+\vdots\\
+\nbOUT{Epoche [30/30], Step [400/600], Loss: 0.0305}
+\nbOUT{Epoche [30/30], Step [500/600], Loss: 0.0058}
+\nbOUT{Epoche [30/30], Step [600/600], Loss: 0.0738}
+
+
+\begin{lstlisting}[label=lst:conv7, caption=Funktion zum Testen, escapechar=~~]
+def test(netz, loaders):
+    netz.eval()~~\cll{1}~~
+    with torch.no_grad():~~\cll{2}~~
+        for images, labels in loaders['test']:~~\cll{3}~~
+            test_output, last_layer = netz(images)~~\cll{4}~~
+            pred_y = torch.max(test_output, 1)[1]
+                .data.squeeze()~~\cll{5}~~
+            accuracy = (pred_y == labels).sum()
+                .item() / float(labels.size(0))~~\cll{6}~~
+    print(f'Genauigkeitstest des Models auf
+        10000 Bildern: {accuracy * 100.: .2f}%')
+\end{lstlisting}
+\begin{enumerate}
+    \item Bereitstellung des Modells für das Testen
+    \item Abstellung der Berechnung der Gradienten
+    \item Iteration über der Datenpaare im Testdatensatz
+    \item Eingabe der Bilder im Netz
+    \item Erhaltung der genauen Klasse
+    \item Vorhersagegenauigkeitsberechnung durch Vergleich zwischen erwartete und erhaltene Klasse
+\end{enumerate}
+
+
+\begin{lstlisting}[label=lst:conv8, caption=Testen des Netzes, escapechar=~~]
+test(netzwerk, loaders)
+\end{lstlisting}
+\nbOUT{Genauigkeitstest des Models auf 10000 Bildern: 98.00\%}

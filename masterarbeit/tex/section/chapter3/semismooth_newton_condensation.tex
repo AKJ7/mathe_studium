@@ -1,0 +1,155 @@
+\section{Semismooth Newton method with static condensation}\label{sec:semismooth-newton-method-with-static-condensation}
+Static condensation refers to the process of eliminating unknowns that are internal to elements from the
+global linear system.
+They are useful for the standard high order discretization methods but crucial for skeletal methods like the \ac{HDG} or
+the \ac{HHO} methods.
+This procedure greatly reduces the degree of freedom of a mesh, increasing the overall performance of the numerical
+discretization method.
+
+Let $k\geq 1$ be a semismooth Newton step and let $\bm{X}^{(k-1)}_h \in \mathbb{R}^{3m_c + 3m_F}$ be the associated solution
+as computed in~\autoref{alg:semismooth_newton_vi}.
+For each element or cell of the mesh $\mathscr{T}_h$, $K \in \mathscr{T}_h$, if the solution attached to the surrounding
+edges is obtained, then the solution attached to $K$ can be computed.
+More precisely, let $\bm{X}^{(k-1)}_K = [\bm{X}^{(k-1)}_{1K}, \bm{X}^{(k-1)}_{2K}, \bm{X}^{(k-1)}_{3K}] \in \mathbb{R}^{3\dim{\mathbb{P}_\rho(K)}}$
+be the components of the solution attached to the representing respectively the components $u^{(k-1)}_{1K}$, $u^{(k-1)}_{2K}$ and $\lambda^{(k-1)}_{K}$
+in $\mathbb{P}_\rho(K)$ and let $\bm{X}^{(k)}_{2K} \in \mathbb{R}^{2\times 3 \dim{\mathbb{P}_{\rho - 1}(K)}}$ be the components
+of $\bm{u}^{(k)}_{2K} \coloneqq (\restr{u^{(k)}_{1K}}{\partial K}, \restr{u^{(k)}_{2K}}{\partial K})$ the solution attached
+to the surrounding edges at the semismooth Newton step $k$.
+Then, knowing $\bm{X}^{(k)}_{\partial K}$ and $\bm{X}^{(k-1)}_K$, the local cell unknows, $\bm{X}^{(k)}_K = [\bm{X}^{(k)}_{1K}, \bm{X}^{(k)}_{2K}, \bm{X}^{(k)}_{3K}]$
+can be computed solving the local problem:
+
+
+\begin{problem}[Local cell unknowns]\label{pro:local-solution}
+    Find $\bm{X}^{(k)}_K \in \mathbb{R}^{3\dim{\mathbb{P}_\rho(K)}}$ such that
+    \begin{equation}
+        \mathbb{J}_K^{(k-1)}\bm{X}^{(k)}_K = \mathbb{B}^{(k)}_K
+        \label{eq:local-solution}
+    \end{equation}
+    where $\mathbb{J}_K^{(k-1)}$ and $\mathbb{B}^{(k)}_K$ denote the contribution of the cell $K$ at the Newton step
+    $k-1$ and $k$ respectively.
+\end{problem}
+
+\begin{lemma}[Well-poseness of the local cell unknown problem]
+    \autoref{pro:local-solution} is well-defined and admits a unique solution $\bm{X}^{(k)}_K \in \mathbb{R}^{3\dim{\mathbb{P}_\rho(K)}}$ with
+    \begin{align}
+        \bm{X}^{(k)}_K = [\mathbb{J}_K^{(k-1)}]^{-1}\mathbb{B}^{(k)}_K \label{eq:well-posedness-unknown}
+    \end{align}
+    where
+    \begin{align}
+        [\mathbb{J}_K^{(k-1)}]^{-1} \eqqcolon \begin{bmatrix}
+                                          \mathbb{D}^{(k-1)}_{11} & \mathbb{D}^{(k-1)}_{12} & \mathbb{D}^{(k-1)}_{13} \\
+                                          \mathbb{D}^{(k-1)}_{21} & \mathbb{D}^{(k-1)}_{22} & \mathbb{D}^{(k-1)}_{23} \\
+                                          \mathbb{D}^{(k-1)}_{31} & \mathbb{D}^{(k-1)}_{32} & \mathbb{D}^{(k-1)}_{33}
+        \end{bmatrix}
+        \label{eq:component-stiffness}
+    \end{align}
+    Here the matrices $\mathbb{D}^{(k-1)}_{\alpha\gamma} \in \mathbb{R}^{\dim{\mathbb{P}_\rho(K)}, \dim{\mathbb{P}_\rho(K)}}$,
+    $\alpha, \gamma \in \{1,2,3\}$ are identified from the numerical computation of $[\mathbb{J}_K^{(k-1)}]^{-1}$.
+
+    \begin{proof}
+        This statement is a consequence of~\eqref{eq:equation8} as proven in~\autoref{th:convergence-semismooth}.
+    \end{proof}
+\end{lemma}
+\par
+The coordinates $\bm{X}^{(k)}_{hF} \in \mathbb{R}^{2m_F}$ of all the polynomial unknowns attached to the edges, at the
+semismooth Newton step $k \geq 1$ can be computed by solving the following problem:
+
+\begin{problem}[Coordinates of the edges unknowns]
+    Find $\bm{X}^{(k)}_{hF} \coloneqq \left[ \bm{X}^{(k)}_{a}, \bm{X}^{(k)}_{b} \right] \in \mathbb{R}^{2m_F}$ such
+    that
+    \begin{align}
+        \begin{bmatrix}
+            \tilde{\mathbb{A}}^{(k-1)}_{11} & \tilde{\mathbb{A}}^{(k-1)}_{12} \\
+            \tilde{\mathbb{A}}^{(k-1)}_{21} & \tilde{\mathbb{A}}^{(k-1)}_{22}
+        \end{bmatrix}
+        \begin{bmatrix}
+              \bm{X}^{(k)}_{a} \\
+              \bm{X}^{(k)}_{b} \\
+        \end{bmatrix}
+        = \begin{bmatrix}
+              \tilde{\bm{F}_1}^{(k-1)} \\
+              \tilde{\bm{F}_2}^{(k-1)}
+        \end{bmatrix}
+        \label{eq:global_problem}
+    \end{align}
+    where for $\alpha$, $\gamma$ $\in \{1, 2\}$, $\tilde{\mathbb{A}}^{(k-1)}_{\alpha\gamma} \in \mathbb{R}^{m_F,m_F}$ and
+    $\tilde{\bm{F}^{(k-1)}_{\alpha}} \in \mathbb{R}^{m_F}$ are defined by:
+    \begin{subequations}
+        \begin{gather}
+        \left[\tilde{\mathbb{A}}^{(k-1)}_{\alpha\gamma} \right]_{i,j}
+        \coloneqq \delta_{\alpha\gamma} \mu_{\alpha}[\mathbb{S}_{FF}]_{i,j} + \sum_{K \in \mathscr{T}_h}\left[ -\mu_{\alpha}\mu_{\gamma}\mathbb{S}_{FK}\mathbb{D}^{(k-1)}_{\alpha\gamma} \mathbb{S}_{KF} \right]_{\tilde{\mathscr{F}}_{i},\tilde{\mathscr{F}}_{j}}, \\
+        [\tilde{\bm{F}}_{\alpha}^{(k-1)}]_i \coloneqq \sum_{K\in\mathscr{T}_h}\left[ -\mu_{\alpha}\mathbb{S}_{FK}(\mathbb{D}^{(k-1)}_{\alpha 1}\bm{F}_{1K} + \mathbb{D}^{(k-1)}_{\alpha 2} \bm{F}_{2K}) \right]_{\tilde{F}_i}
+        \end{gather}
+        \label{eq:component-local-contribution}
+    \end{subequations}
+    where $\left[ \mathbb{S_{FF}} \right]_{i,j} \coloneqq \mathscr{A}_h(\beta_j, \beta_i)$ and $\left( \mathbb{S}_{FK} \right)_{i,j} \coloneqq \mathscr{A}_h(\Gamma_{K_j}, \beta_{F_i})$ denote the stiffness matrices and $\tilde{\bm{F}}_i$ the local edges index
+    associated to $\beta_i$.
+    If $i$ is not associated with a basis function in $\partial\bm{K}$, then set $\left[ \cdot \right]_{\tilde{\mathscr{F}}_i} = 0$.
+\end{problem}
+
+\autoref{alg:semismooth_newton_vi} can hence be extended for skeletal methods with static condensation, by first solving
+the global problem~\eqref{eq:global_problem} to find the degrees of freedom attached to the edges of the mesh.
+Secondly, finding the unknowns attached to the cells by solving for every $K \in \mathscr{T}_h$ the local problem~\eqref{eq:local-solution}.
+The resulting scheme is summed up in~\autoref{alg:semismooth_method_vi_condensed}.
+
+\begin{algorithm}
+    \caption{Semismooth Newton method for VI with static condensation}
+    \begin{algorithmic}[1]
+        \Require $\bm{X}_h^{(0)} \coloneqq \left[ \bm{X}^{(0)}_{hC}, \bm{X}^{(0)}_{hF} \right] \in \mathbb{R}^{3m_c + 2m_F}$ the initial vector
+        \Require $k = 0$ as the iteration counter
+        \Require $\varepsilon_{lin} > 0$ stop of condition term
+        \State $k \gets 1$
+        \While{$\norm{\begin{pmatrix}
+                          \bm{F} - \mathbb{E}\bm{X}_h^{(k-1)} \\
+                          C(\bm{X}_h^{(k-1)})
+        \end{pmatrix}}_2 \geq \varepsilon_{lin}\norm{\begin{pmatrix}
+                                                        \bm{F} - \mathbb{E}\bm{X}_h^{(0)} \\
+                                                        C(\bm{X}_h^{(0)})
+        \end{pmatrix}}_2$}
+            \State For every cell $K \in \mathscr{T}_h$, compute the local matrices $\mathbb{J}_K^{(k-1)}$ and $\mathbb{B}^{(k)}_K$
+            as defined in~\autoref{pro:local-solution}
+            \State Extract $\mathbb{D}^{(k-1)}_{\alpha\gamma}, 1 \leq \alpha, \gamma \leq 3$ from~\eqref{eq:component-stiffness}
+            \State Assemble local contribution to compute the matrices~\eqref{eq:component-local-contribution}
+            \State Solve the linear global problem~\eqref{eq:global_problem} and extract the coordinates $\bm{X}^{(k)}_{hF} \in \mathbb{R}^{2m_F}$ of the edge components
+            \State For every cell $K \in \mathscr{T}_h$, solve the local problem~\eqref{eq:local-solution} to recover the
+            unknowns attached to the cell
+            \State Assemble the new solution $\bm{X}^{(k)}_h \in \mathbb{R}^{3m_c + 2m_F}$
+            \State $k \gets k + 1$
+        \EndWhile
+    \end{algorithmic}\label{alg:semismooth_method_vi_condensed}
+\end{algorithm}
+
+
+\begin{lemma}[Coincidence of the Newton algorithms]\label{lem:coincidence}
+    Let $\bm{X}^{(k-1)}_h \in \mathbb{R}^{3m_c + 2m_F}$, the solution vector $\bm{X}^{(k)}_{h}$ obtained by one Newton-min
+    iteration of~\autoref{alg:semismooth_method_vi_condensed} coincides with the one obtained by one Newton-min iteration of
+    \autoref{alg:semismooth_newton_vi}.
+
+    \begin{proof}
+        Let $\overline{\bm{X}_h^{(k)}}$ be a solution obtained from~\autoref{alg:semismooth_newton_vi}, then
+        $\overline{\bm{X}_h^{(k)}}$ is also a solution to the linear system~\eqref{eq:equation8}, with $\mathbb{J}^{(k+1)}$
+        and $\bm{B}^{(k+1)}$ defined in~\autoref{eq:equation7}.
+        It then follows, due to the definition of $\mathbb{J}_k^{(K)}$ and $\bm{B}_K$ in~\autoref{pro:local-solution},
+        that $\bm{X}^{(k)}$ is also a solution to~\autoref{eq:well-posedness-unknown} for all $K \in \mathscr{T}$.
+        Hence, the components attached to $K$ are the solution to~\autoref{eq:equation7}.
+
+        Moreover, by injecting~\autoref{eq:component-stiffness} into~\autoref{eq:global_problem}, it follows, through
+        simple numerical computation that the components of $\overline{\bm{X}_h^{(k)}}$ attached to the edges are
+        solutions to~\autoref{eq:global_problem}.
+
+        As~\autoref{eq:component-stiffness} and~\autoref{eq:global_problem} are both quadratic matrices with full rank,
+        and have a solution as just proven, the solution generated by~\autoref{alg:semismooth_method_vi_condensed} is unique
+        and coincides with that of~\autoref{alg:semismooth_newton_vi}.
+    \end{proof}
+\end{lemma}
+
+
+\begin{remark}[Comparision of the Newton schemes]
+    \autoref{alg:semismooth_method_vi_condensed} improves upon~\autoref{alg:semismooth_newton_vi} by reducing the size
+    of the linear system to solve at each iteration $k$. 
+    This is because only the degrees of freedom attached to the edges are considered.
+    Since the matrices $\mathbb{D}^{k-1}_{\alpha\gamma}$ depend on the previous values of the vectors
+    $\bm{X}^{(k-1)}_{K}$, the matrices~\eqref{eq:component-local-contribution} need to also be computed at each iteration.
+    Hence, increasing the total number of operations and the assembly time of this method, in order to decrease the time
+    required to solve the linear system.
+\end{remark}

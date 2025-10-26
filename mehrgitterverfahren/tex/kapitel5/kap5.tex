@@ -1,0 +1,129 @@
+%! Author = hp
+%! Date = 1/27/22
+
+% Preamble
+\documentclass[11pt]{article}
+
+% Packages
+\usepackage{import}
+\usepackage{lipsum}
+\usepackage{amsthm}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage[utf8]{inputenc}
+\usepackage{csquotes}
+\usepackage{svg}
+\usepackage[a4paper, margin=2.5cm, includefoot, heightrounded]{geometry}
+\usepackage[german]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{bookmark}
+\usepackage{color}
+\usepackage{float}
+\usepackage[backend=biber, style=alphabetic, sorting=ynt]{biblatex}
+\usepackage{bm}
+\usepackage{hyperref}
+\usepackage{opensans}
+\usepackage{pxfonts}
+\usepackage{amsfonts}
+\usepackage{systeme}
+\usepackage{amssymb}
+\usepackage{tabularx}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{sectsty}
+\usepackage{listings}
+\usepackage{inconsolata}
+\usepackage{tgbonum}
+\usepackage{fancyhdr}
+\usepackage{accents}
+\usepackage{stackengine}
+\usepackage{tikz}
+\usepackage[some]{background}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+
+
+\definecolor{titlepagecolor}{HTML}{154c93}
+
+\backgroundsetup{
+scale=1,
+angle=0,
+opacity=1,
+contents={\begin{tikzpicture}[remember picture,overlay]
+              \path [fill=titlepagecolor] (current page.west)rectangle (current page.north east);
+              \draw [color=white, very thick] (5,0)--(5,0.5\paperheight);
+\end{tikzpicture}}
+}
+
+\makeatletter
+\def\printauthor{%
+    {\large \@author}}
+\makeatother
+
+\author{%
+    <Vorname> <Nachname> \\
+    <Matrikelnummer> \\
+    Universität Duisburg-Essen
+    \texttt{user@stud.uni-due.de}\vspace{40pt} \\
+    }
+
+\definecolor{myBlue}{HTML}{154c93}
+\sectionfont{\color{myBlue}}
+
+\usepackage[figurename=Abb., labelfont={bf, color=myBlue}, textfont={small, color=black}]{caption}
+\usepackage{mathtools}
+\usepackage{stmaryrd}
+
+\graphicspath{{../../img/}}
+\addbibresource{referenz.bib}
+
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{\leftmark}
+\rfoot{\thepage}
+
+\newtheoremstyle{mytheoremstyle}%
+{10pt}%
+{10pt}%
+{}%
+{}%
+{\upshape\bfseries}%
+{}%
+{.5em}%
+{\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}: \mbox{} \\}%
+
+\DeclareMathOperator*{\argmin}{arg\,min} % thin space, limits underneath in displays
+%\DeclareMathOperator*{\argmin}{argmin} % no space, limits underneath in displays
+%\DeclareMathOperator{\argmin}{arg\,min} % thin space, limits on side in displays
+%\DeclareMathOperator{\argmin}{argmin} % no space, limits on side in displays
+
+\theoremstyle{mytheoremstyle}
+\newtheorem{theorem}[section]{Theorem}
+\newtheorem{corollary}[section]{Korrolar}
+\newtheorem{lemma}[section]{Lemma}
+\newtheorem{definition}[section]{Definition}
+\newtheorem{notation}[section]{Notation}
+
+% Document
+\begin{document}
+    \import{./}{titel.tex}
+    \clearpage
+    \thispagestyle{empty}
+    \newpage\null\thispagestyle{empty}\newpage
+    \tableofcontents
+    \thispagestyle{empty}
+    \newpage
+    \import{./}{einleitung.tex}
+    \import{./}{modellproblem.tex}
+    \import{./}{zwei-gitter.tex}
+    \setcounter{section}{3}
+    \import{./}{optimal_zwei_amg.tex}
+    \setcounter{section}{4}
+    \import{./}{quasi_optimale_theorie.tex}
+    \setcounter{section}{5}
+    \import{./}{frequenz.tex}
+    \setcounter{section}{6}
+    \import{./}{konvergenz_frequenz.tex}
+    \import{./}{referenz.tex}
+    \printbibliography[heading=bibintoc, title={Literaturverzeichnis}]
+\end{document}

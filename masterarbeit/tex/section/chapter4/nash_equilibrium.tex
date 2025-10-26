@@ -1,0 +1,138 @@
+\section{The Nash equilibrium}\label{sec:nash-equilibrium}
+
+Named after the American mathematician John Forbes Nash Jr., the Nash equilibrium is a game theory
+concept in which each participant chooses the best possible strategy, given the strategies of all
+other participants, such that no single participant can improve their outcome by unilaterally changing
+their own strategy.
+In essence, it can be considered as a state of perfect balance in which all participants have reached
+a mutually dependent optimal strategy.
+
+In financial science, it can be used in competitive environments, for example, to explain outcomes in
+competitive markets, such as how two competitive companies might set advertising budgets.
+The equilibrium explains that if both advertise a stale point could be reached where neither can gain
+more customers by reducing advertisement spending under the assumption the other continues to advertise.
+
+It can also be used to predict market behavior, algorithmic trading, or risk sharing.
+
+As it turns out, the computation of Nash equilibrium can be accomplished by solving a variational inequality:
+
+Let there be $N$ participants, each of whom has a certain cost function and strategy set that may depend on
+the other players' actions.
+Assuming that player $i$'s strategy set is $K_i \subset \mathbb{R}^{n_i}$ and is independent of all others'
+strategies.
+
+Player $i$'s cost function $\Theta_i(\bm{x})$ depends on all players' strategies, which are described by $\bm{x}$
+that consists of the subvectors $\bm{x}_i \in \mathbb{R}^{n_i}$ for $i=1,\dots,N$.
+Player $i$'s problem is to determine, for each fixed but arbitrary $\tilde{\bm{x}}^i \coloneqq \left\{ \, x^j, j \neq i \, \right\}$
+of other players' strategies, an optimal strategy $\bm{x}^i$ that solves the cost minimization problem in the
+variable $y^i$.
+
+\begin{problem}[Nash equilibrium]
+    Minimize:
+    \begin{align*}
+        \Theta_i(y^i, \tilde{\bm{x}}^i)
+    \end{align*}
+    under $y^i \in K_i$.
+\end{problem}
+
+
+\begin{proposition}[Nash equilibrium as variational inequality]
+    Let each $K_i$ be a closed convex subset of $\mathbb{R}^{n_i}$.
+    Suppose that for each fixed vector $\tilde{\bm{x}}^i$, the function $\Theta_i(\bm{y}^i, \tilde{\bm{x}}^i)$
+    is convex and continuously differentiable in $\bm{y}^i$.
+    Then a vector $\bm{x} \coloneqq \left\{ \, x^i, i = 1,\dots,N \, \right\}$ is a Nash equilibrium if and only
+    if $\bm{x}$ is a solution to the variational inequality problem:
+
+    \begin{equation}
+        \inner{F(\bm{x})}{\bm{y} - \bm{x}} \geq 0, \quad \forall \bm{y} \in \bm{K}\label{eq:Nash-equilibrium}
+    \end{equation}
+    with $\bm{K} \coloneqq \prod_{i=1}^N {K_i}$ and $F(\bm{x}) \coloneqq \left(\nabla_{x^i}\Theta_i(\bm{x}) \right)_{i=1}^N$
+
+    \begin{proof}
+        Refer to~\cite[Proposition 1.4.2]{alma990014505880206446}.
+    \end{proof}
+\end{proposition}
+
+As an extension of the Nash equilibrium problem shown above, each participant $i$'s strategy set $K_i(\tilde{x}^i)$ can
+depend on other participants'.
+In this case, the resulting \ac{VI} takes a \ac{QVI} form and is called generalized Nash equilibrium.
+
+
+\subsection{Testcase 3: Market equilibrium}\label{subsec:testcase-3:-market-equilibrium}
+Consider the following simple problem:
+
+\begin{problem}[Market equilibrium]\label{pro:market-equilibrium}
+    Let there be two competing companies $x_1$ and $x_2$, for which the equilibrium is sought after.
+    The utility functions and mappings are given by:
+    \begin{align}
+        F_1(x_1, x_2) = -34x_1 - x_1^2 + \frac{8}{3}x_{1}x_2\\
+        F_2(x_2, x_2) = -24.25x_2 - x_2^2 + \frac{5}{4}x_{1}x_2
+        \label{eq:nash-example}
+    \end{align}
+    over the sets $K_i \coloneqq \left\{ \, x_i \in \mathbb{R} : 0 \leq x_i \leq 10 \, \right\}$ for all $i \in \{1,2\}$.
+\end{problem}
+
+$K_i$ are obviously compact and convex; $F_i$ are strongly monotone for $i \in \{1,2\}$.
+Therefore, according to \autoref{th:existence-finite}, there exists a unique solution, which is the point $(5, 9)$.
+
+Using Lagrange multipliers $\bm{\lambda} \coloneqq (\lambda_1, \lambda_2, \lambda_3, \lambda_4)$,~\autoref{pro:market-equilibrium} can be reformulated (see~\cite[Chapter 10.1]{FacchineiFrancisco2003FVIa}) as:
+\begin{equation}
+    \begin{cases}
+        \nabla_{x_1}F_1(x_1, x_2) - \lambda_1 - \lambda_3 = 0 \\
+        \nabla_{x_2}F_2(x_1, x_2) - \lambda_2 - \lambda_4 = 0 \\
+        -x_1 + 10 \geq 0, \quad \lambda_1 \geq 0, \quad  x_1 \cdot \lambda_1 = 0 \\
+        -x_2 + 10 \geq 0, \quad \lambda_2 \geq 0, \quad  x_2 \cdot \lambda_2 = 0 \\
+        x_1 \geq 0, \quad \lambda_3 \geq 0, \quad x_1 \cdot \lambda_3 = 0 \\
+        x_2 \geq 0, \quad \lambda_4 \geq 0, \quad x_2 \cdot \lambda_4 = 0
+    \end{cases}
+    \label{eq:nash-example-reformulated}
+\end{equation}
+
+\autoref{eq:nash-example-reformulated} can be discretized using the finite element method, just as in~\autoref{subsec:fem-discretization}.
+To show the flexibility of our proposed semismooth Newton method, the components of the~\autoref{sec:algebraic-formulation} will
+be defined without discretization:
+\begin{itemize}
+    \item $\tilde{\Lambda}_h \coloneqq \mathbb{R}$
+    \item $\tilde{V}_h \coloneqq (\tilde{\Lambda}_h)^2$
+    \item $V_h \coloneqq \tilde{V}_h \cap [0, 10]^2$
+    \item $V^g_h \coloneqq V_h$
+
+    \item $K^g_h \coloneqq \left\{ \, \bm{v}_h = (v_{1h}, v_{2h}) \in V^g_h: (-v_{1h} + 10) \geq 0, \, (-v_{2h} + 10) \geq 0, \, v_{1h}  \geq 0, \, v_{2h} \geq 0 \, \right\}$
+    \item $\Lambda_h \coloneqq \left\{ \, v_h \in \tilde{\Lambda}_h: v_h \geq 0 \, \right\}$
+    \item $\hat{\Lambda}_h \coloneqq \mathbb{R}$
+\end{itemize}
+The linear problem with complementarity constraints to solve is given by:
+\begin{equation*}
+    \mathbb{E} \coloneqq \begin{bmatrix}
+                             -2 & -\frac{8}{3} & -1 & 0 & 1 & 0 \\
+                             -\frac{5}{4} & -2 & 0 & -1 & 0 & 1
+    \end{bmatrix}, \quad
+    \bm{F} \coloneqq \begin{bmatrix}
+                         -34 \\
+                         -24.25
+    \end{bmatrix}, \quad
+    \bm{X}_h \coloneqq \begin{bmatrix}
+                           X^a_{1h} \\
+                           X^b_{2h} \\
+                           X_{3h} \\
+                           X_{4h} \\
+                           X_{5h} \\
+                           X_{6h}
+    \end{bmatrix}, \quad
+    \bm{\psi}_h \coloneqq \begin{bmatrix}
+                              -10 \\
+                              -10 \\
+                              0 \\
+                              0
+    \end{bmatrix}
+\end{equation*}
+$X^a_{1h}, X^b_{2h}$ and $X_{3h}, X_{4h}, X_{5h}, X_{6h}$ denote the solution
+$\bar{x}_1, \bar{x}_2$ and $\bm{\lambda} = (\lambda_1, \lambda_2, \lambda_3, \lambda_4)$ of~\autoref{pro:market-equilibrium}.
+The complementarity constraints read:
+\begin{gather*}
+        -X^a_{1h} + 10 \geq 0, \quad X_{3h} \geq 0, \quad (-X^a_{1h} + 10) \cdot X_{3h} = 0 \\
+        -X^b_{2h} + 10 \geq 0, \quad X_{4h} \geq 0, \quad (-X^b_{2h} + 10) \cdot X_{4h} = 0 \\
+        X^a_{1h} \geq 0, \quad X_{5h} \geq 0, \quad X^a_{1h} \cdot X_{5h} = 0 \\
+        X^b_{2h} \geq 0, \quad X_{6h} \geq 0, \quad X^b_{2h} \cdot X_{6h} = 0
+\end{gather*}
+Refer to ~\autoref{lst:m-test-nash} for the computation implementation and solution of~\autoref{pro:market-equilibrium}.

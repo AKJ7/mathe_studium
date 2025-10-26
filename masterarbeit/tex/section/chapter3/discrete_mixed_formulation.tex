@@ -1,0 +1,271 @@
+\section{Discrete mixed formulation}\label{sec:discrete-mixed-formulation}
+
+Let $b_h: \tilde{V}_h \times \tilde{V}_h \longrightarrow \mathbb{R}$ be a bilinear form defined by
+\begin{equation}
+    b_h(v_h, \rchi_h) = \inner{\phi_h(v_h)}{\rchi_h}_{\tilde{\Lambda}_h}, \quad \forall v_h \in \tilde{V}_h, \quad \forall \psi_h \in \tilde{\Lambda}_h\label{eq:equation14}
+\end{equation}
+and the adjoint cone of $\Lambda_h$ with
+\begin{equation}
+    \hat{\Lambda}_h \coloneqq \left\{ \, \rchi_h \in \tilde{\Lambda}_h: \inner{\rchi_h}{\mu_h}_{\tilde{\Lambda}_h} \geq 0, \forall \mu_h \in \Lambda_h \, \right\}\label{eq:equation15}
+\end{equation}
+The following properties follow from the settings set above:
+
+\begin{lemma}[Characterization of Lagrange spaces]\label{lem:lagrange_spaces}
+    The space denoting the Lagrange multipliers can be defined as follows:
+    \begin{subequations}
+        \begin{gather}
+            \Lambda_h = \left\{ \, v_h \in \tilde{\Lambda}_h: \inner{v_h}{\mu_h}_{\tilde{\Lambda}_h} \geq 0, \forall \mu_h \in \hat{\Lambda}_h \, \right\} \label{eq:equation16} \\
+            \hat{\Lambda}_h = \left\{ \, \rchi_h \in  (\phi_h (\hat{V}_h))^\perp : \inner{\mu_h}{\rchi_h}_{\tilde{\Lambda}_h} \geq 0, \forall \mu_h \in \Lambda_{h} \cap \phi_h(V_h) \, \right\} \label{eq:equation17}
+        \end{gather}
+    \end{subequations}
+
+    \begin{proof}
+        The proof of these statements are trivial and follow directly from~\autoref{prop:pos-coef} and~\autoref{prop:alt-lagrange-multipliers}
+    \end{proof}
+%    \begin{proof}
+%        As~\eqref{eq:equation16} is a cone, due to~\autoref{eq:def-lambda_h}, it suffices to prove~\autoref{eq:equation17}.
+%
+%        The proof of~\autoref{eq:equation17} follows from~\autoref{prop:alt-lagrange-multipliers}:
+%
+%        Let $\rchi_h \in \hat{\Lambda}_h$, then there exists a basis $(\Gamma_l)_{1\leq l \leq m^b}$ and its dual
+%        $(\xi_l)_{1 \leq l \leq m^b}$ such that $\rchi_h \coloneqq \sum_{1 \leq i \leq m^*} {a_i \xi_i} $.
+%        Hence:
+%        \begin{align*}
+%            \inner{\mu_h}{\rchi_h}_{\tilde{\Lambda}_h}  &= \inner{ \sum_{1 \leq i \leq m^*} {a_i \xi_i} } {\sum_{1 \leq j \leq m^*} {a_j \Gamma_i} + \sum_{m^* + 1 \leq j \leq m^b} {b_j \Gamma_i} }_{\tilde{\Lambda}_h} \\
+%                                                        &= \inner{ \sum_{1 \leq i \leq m^*} {a_i \xi_i}} {\sum_{1 \leq j \leq m^*} {a_j \Gamma_i}  } + \inner{ \sum_{1 \leq i \leq m^*} {a_i \xi_i}}{ \sum_{m^* + 1 \leq j \leq m^b} {b_j \Gamma_i} }_{\tilde{\Lambda}_h} \\
+%                                                        &= \sum_{1 \leq i \leq m^*}{a_i} \sum_{1 \leq j \leq m^*}{a_j} \inner{ \xi_i}{\Gamma_j} + \sum_{1 \leq i \leq m^*}{a_i} \sum_{m^* + 1 \leq j \leq m^b} {b_j} \inner{\xi_i}{\Gamma_j}_{\tilde{\Lambda}_h} \\
+%                                                        &= \sum_{1 \leq i \leq m^*}{a_i}{a_j} \\
+%                                                        &\geq 0
+%        \end{align*}
+%        Here, the fact that $\inner{\xi_i}{\Gamma_j}_{\tilde{\Lambda}_h} \eqqcolon \delta_{ij}$ was used.
+%    \end{proof}
+\end{lemma}
+
+
+The mixed~\autoref{pr:mixed_formulation} can be discretized as follows:
+
+\begin{problem}[Mixed formulation of the discrete VI]\label{pr:discrete_mixed_formulation}
+    Find $(u_h, \lambda_h) \in V^g \times \Lambda^g$ such that
+    \begin{subequations}
+        \begin{gather}
+            a_h(u_h, v_h) - b_h(v_h, \lambda_h) = \inner{l_h}{v_h}, \quad \forall v_h \in V_h \label{eq:discrete_mixed1}\\
+            b(u_h, \rchi_h - \lambda_h) \geq \inner{\rchi_h - \lambda_h}{\psi_h}_{(\tilde{\Lambda}_h)', \tilde{\Lambda}_h}, \quad \forall \rchi_h \in \tilde{\Lambda}_h \label{eq:discrete_mixed2}
+        \end{gather}
+    \end{subequations}
+\end{problem}
+
+
+\begin{corollary}[Well-posedness of the mixed formulation of the discrete VI]
+    \autoref{pr:discrete_mixed_formulation} is well posed.
+
+    \begin{proof}
+        The assumption follows as the result of the existence theorem~\autoref{eq:mixed-formalation-for-vi}.
+    \end{proof}
+\end{corollary}
+
+
+\begin{theorem}[Equivalence between formulations of variational inequalities]
+    If $u_h \in K^g_h$ is a solution to \autoref{pro:discrete_setting1}, then there exists a unique $\lambda_h \in \hat{\Lambda}_h$
+    such that $(u_h, \lambda_h)$ is a solution to \autoref{pr:discrete_mixed_formulation} and conversely if $(u_h, \lambda_h)$ is
+    a unique solution to \autoref{pr:discrete_mixed_formulation}, then $u_h \in K^g_h$ and $u_h$ is the unique
+    solution to~\autoref{pro:discrete_setting1}.
+
+    \begin{proof}
+        Let $(u_h, \lambda_h) \in V^g_h \times \hat{\Lambda}_h$ be a solution of \autoref{pro:discrete_setting1}, then $\lambda_h \in \hat{\Lambda}_h$
+        and due to the fact that $\hat{\Lambda}_h$ is a vector space, we have
+        \begin{align*}
+            \rchi_h \in \hat{\Lambda}_h \implies \lambda_h + \rchi_h \in \hat{\Lambda}_h
+        \end{align*}
+        Testing \autoref{eq:discrete_mixed2} with $\lambda_h + \rchi_h$ results:
+        \begin{align*}
+            b_h(u_h, \lambda_h + \rchi_h - \lambda_h) \geq \inner{\psi_h}{\lambda_h + \rchi_h - \lambda_h}
+            & \iff b_h(u_h, \rchi_h) \geq \inner{\psi_h}{\rchi_h} \\
+            & \iff \inner{\phi_h(u_h)}{\rchi_h} \geq \inner{\psi_h}{\rchi_h} \\
+            & \iff \inner{\phi_h(u_h) - \psi_h}{\rchi_h} \geq 0
+        \end{align*}
+        This implies $u_h \in K^g_h$ due to~\autoref{eq:def_kgh} and~\autoref{eq:discrete_mixed1}. \par
+        Furthermore, testing \autoref{eq:discrete_mixed2} with $\rchi_h = 0 \in \hat{\Lambda}_h$ gives:
+        \begin{equation}
+            b_h(u_h, -\lambda_{h}) \geq \inner{\psi_h}{-\lambda_h}_{\tilde{\Lambda}_h}
+            \iff -b_h(u_h, \lambda_{h}) \geq -\inner{\psi_h}{\lambda_h}_{\tilde{\Lambda}_h} \label{eq:proof1}
+        \end{equation}
+        and since $\lambda_h \in \hat{\Lambda}_h$ for all $v_h \in K^g_h$, we have as a result of~\autoref{eq:discrete_mixed1}:
+        \begin{equation*}
+            \begin{split}
+            v_h \in K^g_h \implies \inner{\phi_h(v_h) - \psi_h}{\lambda_h} \geq 0
+                &\iff \inner{\phi_h(v_h)}{\lambda_h} - \inner{\psi_h}{\lambda_h} \geq 0 \\
+                &\iff b_h(v_h, \lambda_h) \geq \inner{\psi_h}{\lambda_h}
+                \label{eq:proof2}
+            \end{split}
+        \end{equation*}
+        Summing up~\eqref{eq:proof1} and~\eqref{eq:proof2}, we obtain:
+        \begin{align*}
+            b_h(v_h - u_h, \lambda_h) \geq \inner{\psi_h - \psi_h}{\lambda_h} = 0, \quad \forall v_h \in K^g_h
+        \end{align*}
+        due to the bilinearity property of $b_h$. \par
+        Testing \autoref{eq:discrete_mixed2} with $v_h - u_h \in V_h$, we get:
+        \begin{align*}
+            a_h(u_h, v_h - u_h) - b_h(v_h - u_h, \rchi_h) = \inner{l_h}{v_h - u_h} \\
+            \iff a_h(u_h, v_h - u_h) - \inner{l_h}{v_h - u_h} = b_h(v_h - u_h, \lambda_h) \geq 0
+        \end{align*}
+        Hence, $u_h \in K^g_h$ is a solution to \autoref{pro:discrete_setting1}. \par
+        Conversely, let $u_h$ is a solution to \autoref{pro:discrete_setting1}.
+        Define $A_h \in V_h$ such that:
+        \begin{equation}
+            \inner{A_h}{z_h}_{\tilde{V}_h} \coloneqq \inner{l_h}{z_h} + a_h(u_h, v_h), \quad \forall z_h \in V_h\label{eq:proof3}
+        \end{equation}
+        Then, $\forall v_h \in K^g_h$, $u_h - v_h \in V_h$ and we have
+        \begin{equation}
+            \inner{A_h}{u_h - v_h}_{\tilde{V}_h} = -\inner{l_h}{u_h - v_h} + a_h(u_h, u_h - v_h) \leq 0\label{eq:proof20}
+        \end{equation}
+        since $u_h$ is a solution and $u_h - v_h$ is not. \par
+        Let's define the mapping
+        \begin{align*}
+            \phi_h: V_h \longrightarrow \phi_h(V_h) \subset \tilde{\Lambda}_h
+        \end{align*}
+        such that for every $v_h \in V_h$, $\tilde{\phi}_h(u_l) \coloneqq \phi_h(v_h)$. \par
+        We also define $\tilde{\phi^*}_h: (\phi_h(\hat{V}_h))^\perp \longrightarrow \hat{V}_h^\perp$ such that for
+        every $v_h \in V_h$ and every $w_h \in (\phi_h(\hat{V}_h))^\perp$
+        \begin{align*}
+            \inner{v_h}{\tilde{\phi}^*(w_h)}_{{\tilde{\Lambda}}_h} \coloneqq \inner{\tilde{\phi}_h(v_h)}{w_h}_{\tilde{\Lambda}_h}
+        \end{align*}
+        It can now be proven that: $\ker{(\tilde{\phi}_h)}^\perp = V_h^\perp + \Ima(\tilde{\phi}^*_h)$. \par
+        Now, for every $\rchi_h \in \ker(\tilde{\phi}_h) \subset V_h$, we can test~\eqref{eq:proof20} with $v_h = u_h \pm \rchi_h \in K^g_h$
+        and get for every $\rchi_h \in \ker(\tilde{\phi}_h)$
+        \begin{align*}
+            \inner{A_h}{\pm\rchi_h}_{\tilde{V}_h} = -\inner{l_h}{\pm\rchi_h} + a_h(v_h, \pm\rchi_h) \leq 0, \quad \forall \rchi_h \in K^g_h
+        \end{align*}
+        This implies $\inner{A_h}{\rchi_h}_{\tilde{V}_{h}} = 0$.
+        Hence, $A_h \in \ker(\tilde{\phi}_h)^\perp = \Ima{(\tilde{\phi}_h^*)} + V^\perp_h$.\par
+        Then, there exists $\lambda_h \in \phi_h(\hat{V}_h)^{\perp} \subset \tilde{\Lambda}_h$ and $\hat{v}_h \in V^\perp_h$ such that
+        \begin{align*}
+            A_h = \tilde{\phi}_h^*(\lambda_h) + \hat{v_h}
+        \end{align*}
+        Now consider~\eqref{eq:proof3}, we have
+        \begin{align*}
+            \inner{A_h}{z_h}_{\tilde{V}_h} = a_h(u_h, z_h) - \inner{l_h}{z_h} = \inner{\tilde{\phi}^*_h(\lambda_h)}{z_h}_{\tilde{V}_h} = b_h(z_h, \rchi_h), \quad \forall z_h \in V_h
+        \end{align*}
+        due to \autoref{eq:equation14}. \par
+        This leads to:
+        \begin{align*}
+            a_h(u_h, z_h) - b_h(z_h, \rchi_h) = \inner{l_h}{z_h}, \quad \forall z_h \in V_h
+        \end{align*}
+        \eqref{eq:discrete_mixed1} is then proven for $(u_h, \lambda_h)$ and according to~\eqref{eq:equation13}, we have
+        \begin{align*}
+            a_h(u_h, z_h) - \inner{l_h}{z_h} = b_h(z_h, \lambda_h), \quad \forall z_h \in V_h
+        \end{align*}
+        Testing above equation with $z_h = v_h - u_h$ results:
+        \begin{equation}
+            a_h(u_h, v_h -u_h) - \inner{l_h}{v_h - u_h} = b_h(v_h - u_h, \lambda_h) \geq 0\label{eq:equation21}
+        \end{equation}
+        It remains to prove that $\lambda_h \in \hat{\Lambda}_h$ and show the validity of~\eqref{eq:discrete_mixed2}. \par
+        For every $\mu_h \in \Lambda_h \cap \phi_h(V_h)$, there exists a $v_\mu \in V_h$ such that $\phi_h(v_\mu) = \mu_h$.
+        This is a consequence of the surjective property of the map $\phi_h$ and leads to
+        \begin{align*}
+            \phi_h(u_h + v_\mu) - \psi_h &= \phi_h(u_h) + \mu_h - \psi_h \\
+                &= (\phi_h(u_h) - \psi_h) + \mu_h \in \Lambda_h
+        \end{align*}
+        with $u_h + v_h \in K^g_h$.\par
+        Moreover, testing \eqref{eq:equation21} with $v_h = u_h + v_\mu$, we obtain:
+        \begin{align*}
+            b_h(\mu_h + v_\mu - \mu_h, \lambda_h) \geq 0 &\iff b_h(v_\mu, \lambda_h) \geq 0, \quad \forall v_{\mu} \in V_h \\
+            &\iff \inner{\phi_h(v_\mu)}{\rchi_h}_{\tilde{\Lambda}_h} \geq 0 \\
+            &\iff \inner{\mu_h}{\lambda_h}_{\tilde{\lambda}_h} \geq 0 \\
+            &\implies \forall \mu_h \in \Lambda_h \cap \phi_h(V_h), \; \inner{\mu_h}{\lambda_h}_{\tilde{\lambda}_h} \geq 0 \\
+            &\implies \lambda_h \in \hat{\Lambda}_h
+        \end{align*}
+        The last line is a result of~\eqref{eq:equation17}.\par
+        Similarly, there exists $v_\psi \in V_h$ and $\hat{\psi}_h \in \phi_h(\hat{V}_h)$ such that
+        \begin{align*}
+            \phi_h(v_\psi) + \hat{\psi}_h = \psi_h
+        \end{align*}
+        And since $\phi_h(v_\psi + g_h) - \psi_h = -\hat{\psi}_h + \phi_h(g_h) \in \phi_h(\hat{V}_h) \subset \Lambda_h$
+        due to~\eqref{eq:discrete1}, we have $v_\psi + g_h \in K^g_h$.\par
+        Testing~\eqref{eq:equation21} with $v_h = v_\psi + g_h$, we have
+        \begin{align*}
+            b_h(v_\psi + g_h - u_h, \lambda_h) \geq 0 &\iff b_h(g_h -u_h, \lambda_h) + b_h(v_\psi, \lambda_h) \geq 0 \\
+            &\iff b_h(g_h - u_h, \lambda_h) + \inner{\phi_h(v_\psi)}{\lambda_h}_{\tilde{\Lambda}_g} \geq 0 \\
+            &\iff b_{h}(g_h - u_h, \lambda_h) \geq -\inner{\psi_h - \hat{\psi}_h}{\lambda_h}_{\tilde{\Lambda}_h}
+        \end{align*}
+        and also for $\lambda_h \in (\phi_h(\hat{V}_h))^\perp$:
+        \begin{align}
+            b_h(g_h - u_h, \lambda_h) \geq -\inner{\psi_h - \hat{\psi}_h}{\lambda_h}_{\tilde{\Lambda}_h} &\iff b_h(g_h, \lambda_h) + b_h(-u_h, \lambda_h) \geq -\inner{\psi_h}{\lambda_h}_{\tilde{\Lambda}_h} + \inner{\hat{\psi}_h}{\lambda_h}_{\tilde{\Lambda}_h} \nonumber \\
+            & \iff b_h(-u_h, \lambda_h) \geq -\inner{\psi_h}{\lambda_h}_{\tilde{\Lambda}_h}
+        \end{align} \label{eq:proof22}
+        Then, since $u_h \in K^g_h$,~\eqref{eq:equation15} yields
+        \begin{align}
+            u_h \in K^g_h &\iff \phi_h(u_h) - \psi_h \in \Lambda_h \nonumber \\
+            &\iff \inner{\phi_h(u_h) - \psi_h}{\rchi_h}_{\tilde{\Lambda}_h} \geq 0, \quad \forall \rchi_h \in \hat{\Lambda}_h \nonumber \\
+            &\iff \inner{\phi_h(u_h)}{\rchi_h}_{\tilde{\Lambda}_h} \geq \inner{\psi_h}{\rchi_h}_{\tilde{\Lambda}_h} \nonumber \\
+            &\iff b_h(u_h, \rchi_h) \geq \inner{\psi_h}{\rchi_h}_{\tilde{\Lambda}_h}
+        \end{align} \label{eq:proof23}
+        Combining~\eqref{eq:proof22} and~\eqref{eq:proof23} leads to~\eqref{eq:discrete_mixed2}, proving the assumption
+        that $(u_h, \lambda_h)$ is a solution to \autoref{pr:discrete_mixed_formulation}.\par
+        To prove uniqueness of $\lambda_h$, assume that $(u_h, \lambda_h)$ and $(u_h, \mu_h)$ are two solutions of to
+        \autoref{pr:discrete_mixed_formulation}, then~\eqref{eq:discrete_mixed1} gives
+        \begin{align*}
+            0 = b_h(v_h, \lambda_h - \mu_h) = \inner{v_h}{\phi_{h}^*(\lambda_h - \mu_h)}_{\tilde{V}_h}
+        \end{align*}
+        for all $v_h \in V_h$ where $\phi_h^*$ is the adjoint of $\phi_h$.\par
+        Moreover according to \eqref{eq:equation17} $b_h(v_h, \lambda_h - \mu_h) = 0$ for all $v_h \in \hat{V}_h$.
+        Then,
+        \begin{align*}
+            \phi^*_h(\lambda_h - \mu_h) = 0
+        \end{align*}
+        Since $\Ima{\phi_h} = \tilde{\Lambda}_h$,
+        \begin{align*}
+            \ker(\phi^*_h) = \Ima(\phi_h)^{\perp} = \{0\}
+        \end{align*}
+        $\phi^*_h$ is inversible and $\lambda_h = \mu_h$.
+    \end{proof}
+\end{theorem}
+
+
+\begin{corollary}[Unilateral constraint condition as bilateral condition] \label{cor:constraint1}
+    \autoref{eq:discrete_mixed2} is equivalent to $\phi_h(u_h) - \psi_h \in \Lambda_h$ and $\inner{\phi_h(u_h) - \psi_h}{\lambda_h}_{\tilde{\Lambda}_h} = 0$.
+
+    \begin{proof}
+        Remember $b_h(u_h, \chi_h - \lambda_h) \coloneqq \inner{\phi(u_h)}{\chi_h}_{\tilde{\Lambda}_h}$ for all $\chi_h \in (\tilde{\Lambda}_h)'$.
+
+        Testing~\autoref{eq:discrete_mixed2} with $\chi_h \coloneqq \lambda_h + \mu_h, \forall \mu \in \hat{\Lambda}_h$
+        results in
+        \begin{align*}
+            b_h(u_h, \chi_h - \lambda_h) \coloneqq b_h(u_h, \lambda_h + \mu_h - \lambda_h) = b_h(u_h, \mu_h) &\geq \inner{\lambda_h + \mu_h - \lambda_h}{\psi_h}_{\tilde{\Lambda}_h} \\
+            \Leftrightarrow b_h(u_h, \mu_h) &\geq  \inner{\mu_h}{\psi_h}_{\tilde{\Lambda}_h} \\
+            \Leftrightarrow \inner{\phi(u_h)}{\mu_h}_{\tilde{\Lambda}_h} &\geq  \inner{\mu_h}{\psi_h}_{\tilde{\Lambda}_h} \\
+            \Leftrightarrow \inner{\phi(u_h) - \psi_h}{\mu_h}_{\tilde{\Lambda}_h} &\geq 0
+        \end{align*}
+        Hence $\phi(u_h) - \psi_h \in \Lambda_h$ due to~\autoref{lem:lagrange_spaces}.
+
+        Testing~\autoref{eq:discrete_mixed2} with $\chi_h \coloneqq 2\lambda_h$ yields:
+        \begin{align*}
+            b_h(u_h, 2\lambda_h - \lambda_h) = b(u_h, \lambda_h) &\geq \inner{2\lambda_h - \lambda_h}{\psi_h}_{\tilde{\Lambda}_h} \\
+            \Leftrightarrow b_h(u_h, \lambda_h) &\geq \inner{\lambda_h}{\psi_h}_{\tilde{\Lambda}_h} \\
+            \Leftrightarrow \inner{\phi_h(u_h)}{\lambda_h}_{\tilde{\Lambda}_h} &\geq \inner{\lambda_h}{\psi_h}_{\tilde{\Lambda}_h} \\
+            \Leftrightarrow \inner{\phi_h(u_h) - \psi_h}{\lambda_h}_{\tilde{\Lambda}_h} &\geq 0
+        \end{align*}
+        and testing~\autoref{eq:discrete_mixed2} with $\chi_h \coloneqq 0$ results in
+        \begin{align*}
+            b_h(u_h, 0 - \lambda_h) = b(u_h, -\lambda_h) &\geq \inner{-\lambda_h }{\psi_h}_{\tilde{\Lambda}_h} \\
+            \Leftrightarrow \inner{\phi_h(u_h)}{-\lambda_h}_{\tilde{\Lambda}_h} &\geq \inner{-\lambda_h }{\psi_h}_{\tilde{\Lambda}_h} \\
+            \Leftrightarrow \inner{\phi_h(u_h) - \psi_h}{-\lambda_h}_{\tilde{\Lambda}_h} &\geq 0 \\
+            \Leftrightarrow \inner{\phi_h(u_h) - \psi_h}{\lambda_h}_{\tilde{\Lambda}_h} &\leq 0
+        \end{align*}
+        Therefore, $\inner{\phi_h(u_h) - \psi_h}{\lambda_h}_{\tilde{\Lambda}_h} = 0$
+    \end{proof}
+\end{corollary}
+
+
+As a result of \autoref{cor:constraint1}, \autoref{pr:discrete_mixed_formulation} can be written as the following
+system of discrete equations with complementarity constraints:
+
+\begin{problem}[Discrete mixed formulation with complementarity constraints] \label{pro:discrete_mixed_final}
+    Find $(u_h, \lambda_h) \in V^g_h\times \tilde{\Lambda}_h$ such that
+    \begin{subequations}
+        \begin{gather}
+            a_h(u_h, v_h) - b_h(v_h, \lambda_h) = \inner{l_h}{v_h}, \quad \forall v_h \in V_h \\
+            \phi_h(u_h) - \psi_h \in \Lambda_h, \quad \lambda_h \in \hat{\Lambda}_h, \quad \inner{\phi_h(u_h) - \psi_h}{\lambda_h}_{\tilde{\lambda}_h} = 0
+        \end{gather}
+    \end{subequations}
+\end{problem}
+

@@ -1,0 +1,228 @@
+% Preamble
+%\documentclass[12pt, a4paper, oneside]{book}
+\documentclass[12pt, a4paper, twoside]{book}
+
+% packages
+%%\usepackage{showframe}
+\usepackage{import}
+\usepackage[utf8]{inputenc}
+\usepackage{libertine}
+\usepackage[T1]{fontenc}
+%\usepackage{charter}
+%\usepackage{tgbonum}
+%\usepackage{sectsty}
+
+% Change fonts
+%\usepackage[sfdefault]{universalis}
+%\usepackage{universalis}
+%\usepackage{times}
+%\usepackage{lmodern}
+%\usepackage[sc]{mathpazo}
+%\usepackage{pxfonts}
+
+\usepackage{csquotes}
+\usepackage{titlesec}
+\usepackage[a4paper, margin=2.5cm, bindingoffset=0.6cm, includefoot, heightrounded, twoside]{geometry}
+\usepackage{amsmath}
+\usepackage{amsthm}
+%\usepackage{ntheorem}
+%\usepackage{newtxtext,newtxmath}
+\usepackage[german, english]{babel}
+\usepackage{pxfonts}
+\usepackage{mathtools}
+\usepackage{amssymb}
+\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
+\usepackage{fancyhdr}
+\usepackage[charter]{mathdesign}
+\usepackage{mathrsfs}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{graphicx}
+\usepackage{framed}
+\usepackage{float}
+% biber ../out/*.bcf
+\usepackage{microtype}
+\usepackage{subcaption}
+\usepackage[colorlinks=true,
+    linkcolor=blue,
+%    linkcolor=black,
+    filecolor=magneta,
+%    filecolor=black,
+    urlcolor=blue,
+%    urlcolor=black,
+    pdftitle={Thesis: A unified framework for the discretization of variational inequalities},
+    pdfpagemode=FullScreen,
+    pdfauthor={<Vorname> <Nachname>},
+    citecolor=blue,
+%    citecolor=black,
+    pdfsubject={variational inequalities},
+    pdfkeywords={Variational inequalities, discretization, numerical analysis, optimization, analysis, mathematics, FEM, dg, HHO}
+    ]{hyperref}
+\usepackage[withpage, footnote]{acronym}
+\usepackage{ellipsis}
+\usepackage{centernot}
+\usepackage{epigraph}
+\usepackage{bm}
+\usepackage[parfill]{parskip}
+\usepackage{algpseudocode}
+\usepackage[off]{svg-extract}
+\usepackage{svg}
+\usepackage{relsize}
+\usepackage{caption}
+\usepackage{enumerate}
+\usepackage{aliascnt}
+\usepackage{matlab-prettifier}
+\usepackage{dirtree}
+\usepackage{array}
+\usepackage{epstopdf}
+\usepackage{xargs}
+\usepackage{imakeidx}
+%\usepackage{upgreek}
+
+\svgsetup{clean=true}
+\pdfsuppresswarningpagegroup=1
+
+%\renewcommand{\familydefault}{\sfdefault}
+
+\urlstyle{same}
+
+\addbibresource{./bib/reference.bib}
+
+\graphicspath{ {../img/} }
+\svgpath{{svg/}{../img/}}
+\epstopdfsetup{outdir={./eps_images/}}
+\setlength{\epigraphrule}{0pt}
+%\makeindex
+
+\setlength{\headheight}{15pt}
+
+\newtheoremstyle{mytheoremstyle}%
+{10pt}%
+{10pt}%
+{}%
+{}%
+{\upshape\bfseries}%
+{}%
+{.5em}%
+{\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}: \mbox{} \\}%
+
+\theoremstyle{mytheoremstyle}
+\newtheorem{theorem}{Theorem}[section]
+\newaliascnt{corollaryCounter}{theorem}
+\newtheorem{corollary}[corollaryCounter]{Corollary}
+\newaliascnt{lemmaCounter}{theorem}
+\newtheorem{lemma}[lemmaCounter]{Lemma}
+\newaliascnt{definitionCounter}{theorem}
+\newtheorem{definition}[definitionCounter]{Definition}
+\newaliascnt{notationCounter}{theorem}
+\newtheorem{notation}[notationCounter]{Notation}
+\newaliascnt{remarkCounter}{theorem}
+\newtheorem{remark}[remarkCounter]{Remark}
+\newaliascnt{propositionCounter}{theorem}
+\newtheorem{proposition}[propositionCounter]{Proposition}
+\newaliascnt{problemCounter}{theorem}
+\newtheorem{problem}[problemCounter]{Problem}
+\newaliascnt{exampleCounter}{theorem}
+\newtheorem{example}[exampleCounter]{Example}
+
+
+\newcommand{\whatIsIt}{Master thesis}
+\renewcommand{\title}{Unified Framework for the High-Order Discretization of Variational Inequalities}
+\newcommand{\fakultaet}{Mathematics}
+\renewcommand{\author}{<Nachname> <Vorname>}
+\newcommand{\addrLineEins}{<Strasse>, <Strassenummer>}
+\newcommand{\addrLineZwei}{<PLZ>, <Stadt>}
+\newcommand{\matrikelNr}{<Matrikelnummer>}
+\newcommand{\location}{<Stadt>}
+\renewcommand{\date}{<Datum>}
+\newcommand{\betreuer}{Prof. Dr. <Vorname> <Nachname>}
+\newcommand{\ersterGutachter}{Prof. Dr. <Vorname> <Nachname>}
+\newcommand{\zweiterGutachter}{Prof. Dr. <Vorname> <Nachname>}
+\newcommand{\fach}{Mathematik}
+\newcommand{\semester}{Wintersemester <Jahr>}
+\newcommand{\chapquote}[3]{\epigraph{\textit{--- #1}} {#2, #3} }
+\renewcommand{\ellipsisgap}{0.01em}
+\newcommand{\norm}[1]{\left \lVert #1 \right \rVert}
+\newcommand{\inner}[2]{\left< #1,#2 \right>}
+\newcommand\restr[2]{{% we make the whole thing an ordinary symbol
+  \left.\kern-\nulldelimiterspace % automatically resize the bar with \right
+  #1 % the function
+  \vphantom{\big|} % pretend it's a little taller at normal size
+  \right|_{#2} % this is the delimiter
+  }}
+
+\captionsetup[figure]{labelsep=space}
+\newcommand{\mycaption}[2]{\caption[#1]{\text{:} \textbf{#1.} #2}}
+
+\DeclareMathOperator*{\esssup}{ess\,sup}
+\DeclareMathOperator{\Ima}{Im}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator*{\diver}{div}
+\DeclareMathOperator*{\grad}{grad}
+\DeclareMathOperator*{\trace}{tr}
+\DeclareMathOperator*{\conv}{conv}
+
+\newcommand{\exampleCounterautorefname}{Example}
+\newcommand{\algorithmautorefname}{Algorithm}
+\newcommand{\corollaryCounterautorefname}{Corollary}
+\newcommand{\lemmaCounterautorefname}{Lemma}
+\newcommand{\definitionCounterautorefname}{Definition}
+\newcommand{\notationCounterautorefname}{Notation}
+\newcommand{\remarkCounterautorefname}{Remark}
+\newcommand{\propositionCounterautorefname}{Proposition}
+\newcommand{\problemCounterautorefname}{Problem}
+
+\renewenvironment{proof}{{\bfseries \itshape Proof:}}{{\qed}}
+
+\DeclareRobustCommand{\rchi}{{\mathpalette\irchi\relax}}
+\newcommand{\irchi}[2]{\raisebox{\depth}{$#1\chi$}}
+
+\lstset{
+    style=Matlab-editor,
+%    style=Matlab-bw,
+    basicstyle=\ttfamily\scriptsize,
+    numbers=left,
+    frame=single,
+}
+
+%\makeindex
+
+\begin{document}
+    \import{section/}{cover.tex}
+	\frontmatter
+
+    \subimport{section/}{abstract.tex}
+
+    \tableofcontents
+    \listoffigures
+    \listoftables
+    \listofalgorithms
+
+    \subimport{section/}{acronym.tex}
+    \subimport{section/}{notation.tex}
+
+    \mainmatter
+    \lhead{}
+    \chead{}
+    \pagestyle{fancy}
+
+    \import{section/chapter1/}{index.tex}
+    \import{section/chapter2/}{index.tex}
+    \import{section/chapter3/}{index.tex}
+    \import{section/chapter4/}{index.tex}
+    \import{section/chapter5/}{index.tex}
+
+    \import{section/appendix/}{index.tex}
+    \import{section/}{bibliography.tex}
+
+    \printbibliography[heading=bibintoc,title={Bibliography}]
+
+    \newpage
+    \newpage
+
+    \import{section/}{acknowledgments.tex}
+    \import{section/}{blank_page.tex}
+    \import{section/}{erklaerung.tex}
+
+\end{document}

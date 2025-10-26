@@ -1,0 +1,35 @@
+\section{Introduction}
+\label{sec:unified_framework_introduction}
+
+The treatment of variational inequalities problems using numerical means has gone hand-in-hand
+with those of partial differential equations.
+Indeed, using the mixed formulation defined in~\autoref{pro:mixed-formulation-vi}, a variational inequality
+can be turned into a system of partial differential equalities.
+
+The solution of complex systems of partial differential equations using discretization methods has been
+essential in fields of applied science and finance alike.
+By means of discretization, continuous partial differential equations can be approximated by their discrete
+counterpart and solved numerically.
+This process generates discretization errors that, depending on the techniques and parameters used, influence the
+quality of the discrete solution.
+By far, the most popular and well-studied discretization method for \ac{PDE} is the Continuous Galerkin Finite Element Method (\ac{FEM}).
+First introduced by the russian-canadian structural engineer A. Hrennikoff in his paper as a way to discretize the solution
+domain into a mesh of lattice structure, it was later refined by the mathematician R.C. Courant.
+The refinement involved the usage of the Rayleigh-Ritz method with a trial function defined on finite triangle subdomains,
+which is a primitive form of the \ac{FEM}\@.
+
+Discretization methods can also be considered in the context of model reduction: a conceptually infinite-dimensional
+model is approximated by a finite one.
+Here, the quality of the approximation depends on numerical factors like the mesh width, polynomial degree of the trial
+functions, or the size of certain stabilization parameters.
+
+Since the development of the \ac{FEM}, newer discretization methods like the discontinuous Galerkin methods (\ac{dG})
+have since been developed to leverage its shortcomings.
+To facilitate the treatment of the high-order discretization of variational inequalities, a unified framework will be introduced
+in this chapter that encompasses the modeling of several contact problems in mechanics and finances.
+For this purpose, first the mixed formulation of the model variational inequality will be introduced, followed by its
+discrete analog.
+The discrete problem will then be transformed into a system of Nonlinear Complementarity Problem (\ac{NCP})
+with constraint conditions.
+Using assumptions on the problem, it will be proven how the \ac{NCP} can obtain an algebraic formulation and be solved using
+the semismooth Newton method.

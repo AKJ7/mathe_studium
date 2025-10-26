@@ -1,0 +1,143 @@
+\section{Optimales Zweigitter AMG}\label{sec:optimales-zweigitter-amg}
+
+Bei dem Entwurf eines AMG Verfahren geht es darum das Zusammenspiel zwischen Glätter $R$ und den Grobraum $V_c$ zu optimieren.
+Die meisten AMG wählen zuerst den Glätter (üblicherweise das Jacobi oder Gauss-Seidel Verfahren) und optimieren dann den
+Grobraum.
+Es existieren jedoch auch Algorithmen, die den Grobraum zuerst wählen und passen den Glätter dazu.
+Andere versuchen die Wahl beider Komponenten gleichzeitig zu treffen.
+Wir beschränken uns auf der ersten Variante.
+
+Sei $Q_c: V \rightarrow V_c$ orthogonale Projektion bzgl.\ $(.,.)_{\bar{R}^{-1}}$ und
+\begin{displaymath}
+    (Q_c u, v_c)_{\bar{R}^{-1}} = (u, v_c) \; \forall v_c \in V_c
+\end{displaymath}
+Wegen der Definition von $W$ und $W_c$ ist $(.,.)_A$ wohldefiniert auf $W$ und für $\Pi_c: V \rightarrow W_c$ haben wir
+\begin{displaymath}
+    (\Pi_c u, v_c)_A = (u, v_c)_{A} \; \forall u \in V, \; v_c \in W_c
+\end{displaymath}
+Folgendes Theorem liefert die Konvergenzrate des exakten Zweigitter AMG Verfahren und ist das wichtigste Resultat dieser
+Ausarbeitung.
+
+
+\begin{theorem} \label{th:theorem5_2}
+    Sei $N \subset V_c$.
+    Die Konvergenzrate eines exaktes Zweigitter AMG Verfahrens ist gegeben durch
+    \begin{equation}
+        ||E||^2_A = 1 - \frac{1}{K(V_c)}\label{eq:equation6}
+    \end{equation}
+    wobei
+    \begin{displaymath}
+        K(V_c) = \max_{v \in W}\frac{||(I-Q_c)v||^2_{\bar{R}^{-1}}}{||v||^2_A} = \max_{v \in W}\min_{v_c \in W_c}\frac{||v-v_c||^2_{\bar{R}^{-1}}}{||v||^2_A}
+    \end{displaymath}
+\end{theorem}
+\begin{proof}
+    Der Beweis basiert sich auf Theorem 4.5 (Abschätzung des Fehlers bei einem SSC-Verfahren).
+
+    Sei $J=2$ ($J$ stellt die Anzahl der sukzessiven Unterräume dar) und $V_1 \subset V_2 = V$.
+
+    Setzen wir $V_c = V_1$, $P_c = P_1 = T_1$, $T = T_2$ und $(.,.)_* = (.,.)_{\bar{R}^{-1}}$.
+    Um Theorem 4.5 anwenden zu können, berechnen wir $w_1 = v_2 = v - v_c$ und $w_2 = (I-T^{-1})(v-v_c)$.\\
+    Wir merken dass,
+    \begin{displaymath}
+        c_0 = \sup_v \frac{1}{||v||^2_A}\inf_{v_c \in V_c}c(v, v_c)
+    \end{displaymath}
+    wobei
+    \begin{displaymath}
+        \begin{split}
+            c(v, v_c) &= (P_c w_1, w_1)_A + (T\bar{T}^{-1}T^*w_2, w_2)_A \\
+                = (P_c v_2, v_2)_A + (T\bar{T}^{-1}T^*w_2, w_2)_A
+        \end{split}
+    \end{displaymath}
+    mit folgender Identität:
+    \begin{displaymath}
+        ({T^*}^{-1}-I)T\bar{T}^{-1}T^*(T^{-1}-I) = \bar{T}^{-1}-I
+    \end{displaymath}
+    haben wir
+    \begin{displaymath}
+        \begin{split}
+            c(v, v_c) &= (T\bar{T}^{-1}T^*(I-T^{-1})v_2, (I-T^{-1})v_2) + ||P_c v_2||^2_A \\
+                    &= ((\bar{T}^{-1}-I)v_2, v_2)_A + ||P_c v_2||^2_A \\
+                    &= ((\bar{T}^{-1}-I + P_c)v_2, v_2)_A \\
+                    &= ((\bar{T}^{-1} - (I-P_c))(v-v_c), v-v_c)_A \\
+                    &= (\bar{T}^{-1}(v-v_c), v-v_c)_A - ||(I-P_c)v||^2_A
+        \end{split}
+    \end{displaymath}
+    Wegen $||v_i||_{\bar{R}^{-1}} = (\bar{T}v, v)_A$ haben wir
+    \begin{equation}
+        c(v, v_c) = ||v-v_c||^2_A - ||(I-P_c)v||^2_A\label{eq:equation7}
+    \end{equation}
+    In \eqref{eq:equation7} hängt nur der erste Term an $v_c$, somit ist das Minimum in der Definition von $c_0$ für
+    $v_c = Q_c v$ erhalten.\\
+    Wegen $I - Q_c = (I - Q_c)(I-P_c)$ haben wir
+    \begin{displaymath}
+        c_0 = \max_{v \in V_c^{\perp_A}} \frac{||(I-Q_c)v||^2_*}{||v||^2_A} - 1 = \max_{v \in W}\frac{||(I-Q_c)v||^2_{\bar{R}^{-1}}}{||v||^2_A} - 1
+    \end{displaymath}
+\end{proof}
+
+
+\begin{theorem}
+    Sei $P \in \mathbb{R}^{n\times n} \subset Bild(P)$.
+    Die Konvergenz eines exakten Zweigitter AMG Verfahren für die Matrixform ist gegeben durch
+    \begin{equation}
+        ||E||^2_A = 1 - \frac{1}{\tilde{K}(P)}\label{eq:equation8}
+    \end{equation}
+    wobei
+    \begin{displaymath}
+        \tilde{K}(P) = \max_{v \in \mathbb{R}^n} \min_{v_c \in \mathbb{R}^{n_c}}\frac{||v-Pv_c||^2_{\bar{R}^{-1}}}{||v||^2_A}
+    \end{displaymath}
+    Der Beweis ist offensichtlich und folgt aus \eqref{eq:equation9} und \eqref{eq:equation6}.
+\end{theorem}
+
+\begin{theorem}
+    Sei $\{\lambda_j, \zeta_j\}_{j=1}^n$ Eigenpaare der relaxierten Matrix $\bar{T} = \bar{R}A$.
+    Nehmen wir an, dass die $\{\zeta_j\}_{j=1}^n$ orthogonal bzgl. $(.,.)_{\bar{R}^{-1}}$ sind.
+    Dann ist $||E(V_c)||_A$ ist minimal für den Grobraum
+    \begin{displaymath}
+        V_c^{opt} = span\{\zeta_j\}^{n_c}_{j=1} \in \argmin_{dimV_c = n_{c}, N\subset V_c} K(V_c)
+    \end{displaymath}
+    In diesem Fall ist
+    \begin{displaymath}
+        ||E||^2_A = 1 - \mu_{n_c + 1}
+    \end{displaymath}
+\end{theorem}
+\begin{proof}
+    Wegen Theorem \ref{th:theorem5_2} muss $\frac{1}{K(V_c)}$ minimiert werden, damit $||E||^2_A$ minimal ist. \\
+    Für jede $v \in V_c^{\perp_{\bar{R}^{-1}}}$ haben wir
+    \begin{displaymath}
+        \min_{v_c \in V_c} ||v-v_c||^2_{\bar{R}^{-1}} = ||v||^2_{\bar{R}^{-1}}
+    \end{displaymath}
+    Es folgt somit, dass
+    \begin{displaymath}
+        \begin{split}
+            \frac{1}{K(V_c)} = \min_{v \in V}\max_{v_c \in V_C} \frac{||v||^2_A}{||v-v_c||^2_{\bar{R}^{-1}}}
+            \leq \min_{v \in V_c^\perp} \max_{v_c \in V_c} \frac{||v||^2_A}{||v-v_c||^2_{\bar{R}^{-1}}} = \min_{v \in V_c^{\perp}}\frac{||v||^2_A}{||v||^2_{\bar{R}^{-1}}}
+        \end{split}
+    \end{displaymath}
+    Wegen dem Min-Max Theorem (siehe Theorem 2.1 aus \cite{algebraich-multigrid}) haben wir
+    \begin{displaymath}
+        \max_{dimV_c=n_c}\frac{1}{K(V_c)} \leq \max_{dimV_c=n_c}\min_{v\in V_c^\perp}\frac{||v||^2_A}{||v||^2_{\bar{R}^{-1}}} = \mu_{n_c+1}
+    \end{displaymath}
+    Wählen wir $V_c^{opt} = span\{\zeta_j\}_{j=1}^{n_c}$, so können wir $K(V_c^{opt}) = \frac{1}{\mu_{n_c} + 1}$ leicht
+    berechnen.
+    Also
+    \begin{displaymath}
+        \max_{dimV_c = n_c}\frac{1}{K(V_c)} = \mu_{n_c+1}
+    \end{displaymath}
+    mit dem optimalen Grobraum $V_c^{opt} = span\{\zeta_j\}_{j=1}^{nc}$
+\end{proof}
+
+\begin{theorem}
+    Seien $\{\mu_j, \zeta_j\}_{j=1}^n$ Eigenpaare von $\bar{T} = \bar{R}A$ sowie $\{\zeta_j\}_{j=1}^n$ orthogonal bzgl. $(.,.)_{\bar{R}^{-1}}$.
+    $||E(P)||$ ist minimal für die Matrixdarstellung für $P$ mit
+    \begin{displaymath}
+        Bild(P) = Bild(P^{opt})
+    \end{displaymath}
+    wobei $P^{opt} = (\zeta_1, \dots, \zeta_{n_c})$.
+    In diesem Fall gilt
+    \begin{displaymath}
+        ||E||^2_A = 1 - \mu_{n_c+1}
+    \end{displaymath}
+    Der Beweis ist offensichtlich und folgt aus den zwei vorigen.
+\end{theorem}
+
+\newpage

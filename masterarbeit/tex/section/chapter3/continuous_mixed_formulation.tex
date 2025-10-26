@@ -1,0 +1,42 @@
+\section{Continuous mixed formulation}
+\label{sec:continuous-mixed-formulation}
+
+Let $b: \tilde{V} \times (\tilde{\Lambda})' \longrightarrow \mathbb{R}$ be
+a continuous bilinear form defined by
+\begin{equation}
+    b(v, \rchi) = \inner{\rchi}{\phi(v)}_{(\tilde{\Lambda})', \tilde{\Lambda}}, \quad \forall v \in \tilde{V},\; \forall \rchi \in (\tilde{\Lambda})'
+    \label{eq:unified_mixed1}
+\end{equation}
+and the adjoint cone to $\Lambda$ by:
+\begin{equation}
+    \hat{\Lambda} \coloneqq \left\{ \, \rchi \in (\tilde{\Lambda})': \inner{\rchi}{\mu}_{(\tilde{\Lambda})', \tilde{\Lambda}} \geq 0, \forall \mu \in \Lambda \, \right\} \label{eq:equation9}
+\end{equation}
+The task of this thesis is to study the mixed problem:
+
+\begin{problem}[Mixed formulation of continuous VI] \label{pr:mixed_formulation}
+    Find $(u, \lambda) \in V^g \times \hat{\Lambda}$ such that
+    \begin{subequations}
+        \begin{gather}
+            a(u, v) - b(v, \lambda) = \inner{l}{v}, \quad \forall v \in V \\
+            b(u, \rchi - \lambda) \geq \inner{\rchi - \lambda}{\psi}_{(\tilde{\Lambda})', \tilde{\Lambda}}, \quad \forall \rchi \in \tilde{\Lambda}
+        \end{gather}
+        \label{eq:unified_mixed2}
+    \end{subequations}
+    $\lambda \in \tilde{\Lambda}$ can be viewed as Lagrange multipliers for the constraint $\phi(u) - \psi \in \Lambda$.
+\end{problem}
+
+\autoref{eq:unified_mixed2} can be written as the following system of variational equalities with complementarity
+constraints:
+
+\begin{problem}[Mixed formulation with complementarity constraints]
+    Find $(u, \lambda) \in V^g \times \tilde{\Lambda}$ such that:
+    \begin{subequations}
+        \begin{align}
+            a(u, v) - b(v, \lambda) &= \inner{l}{v}, \quad \forall v \in V \\
+            \phi(u) - \psi  \in \Lambda, \quad \lambda \in \hat{\Lambda}, \quad & \inner{\lambda}{\phi(u) - \psi}_{(\tilde{\Lambda})',\tilde{\Lambda}} = 0
+        \end{align}
+        \label{eq:unified_mixed3}
+    \end{subequations}
+    Is $(u^*, \lambda^*)$ a solution to~\eqref{eq:unified_mixed3}, so is it also a solution to~\eqref{eq:unified_mixed1}.
+    The converse is not always true, but can be proven if more regular data is taken.
+\end{problem}

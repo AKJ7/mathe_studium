@@ -1,0 +1,51 @@
+\section{Konvergenztheorie nach algebraischen Hoch und Niederfrequenzen}\label{sec:konvergenztheorie-in-sinne-der-algebraischen-hoch--und-niederfrequenzen}
+Folgende Resultate sind für die Herleitung der AMG Algorithmen in folgenden Kapiteln wichtig.
+
+
+
+\begin{lemma}
+    Falls $V_c \subset V$, so dass $V = V_c + V_{hf}$, wobei $V_{hf} \subset V$ aus den $\delta$-algebraischen Hochfrequenz
+    Vektoren besteht.
+    Also $v_c \in V_c$ und $v_{hf} \in V_{hf}$, so dass
+    \begin{displaymath}
+        v = v_c + v_{hf} \text{ und } ||v_{hf}||^2_A \leq c_1||v||^2_A
+    \end{displaymath}
+    Dann gilt:
+    \begin{displaymath}
+        ||E||_A \leq 1 - \frac{\delta}{c_1}
+    \end{displaymath}
+\end{lemma}
+\begin{proof}
+    Wir haben
+    \begin{displaymath}
+        \begin{split}
+            \inf_{w_c \in V_c}||v-w_c||^2_{\bar{R}^{-1}} &\leq \inf_{w_c \in V_c}||v_c + v_{hf} - w_c||^2_{\bar{R}^{-1}} \\
+                    & \leq \inf_{w_c \in V_c}||v_c - w_c||^2_{\bar{R}^{-1}} + ||v_{hf}||^2_{\bar{R}^{-1}} \\
+                    & \leq ||v_h||^2_{\bar{R}^{-1}} \\
+                    & \leq \delta^{-1}||v_h||^2_A \\
+                    = \frac{c_1}{\delta} ||v_h||^2_A
+        \end{split}
+    \end{displaymath}
+    Also $||E||_A = 1 - \frac{1}{K(V_c)} = 1 - \frac{\delta}{c_1}$.
+\end{proof}
+
+
+\begin{corollary}
+    Falls $V_{hf}$ aus $\delta$-algebraische Hochfrequenz Vektoren besteht, und ist der Grobraum gegeben durch
+    \begin{displaymath}
+        V_c = Bild(I-P_{hf})
+    \end{displaymath}
+    wobei $P_{hf}: V \rightarrow V_{hf}$ bezeichnet eine $A$-orthogonale Projektion, dann ist:
+    \begin{displaymath}
+        ||E||_A \leq 1 - \delta
+    \end{displaymath}
+\end{corollary}
+\begin{proof}
+    Der Beweis folgt aus dem vorigen Lemma.
+    Genauer, gilt $V_c = Bild(I - P_{hf})$, so musste auch $V = V_c + V_{hf}$ gelten. \\
+    Nach dem vorigen Lemma, muss also $||E||_A = 1 - \frac{1}{K(V_c)} = 1 - \frac{\delta}{c_1}$, wobei $||v_{hf}||^2_A \leq c_1||v||^2_A$.\\
+    Da $P_{hf}$ orthogonale Projektion von $V$ nach $V_{hf}$ ist, gilt $||v_{hf}||^2_A = ||v||^2_A$, also $c_1 = 1$. \\
+    Somit ist $||E||_A = 1 - \frac{\delta}{c_1} = 1 - \delta$.
+\end{proof}
+
+\newpage

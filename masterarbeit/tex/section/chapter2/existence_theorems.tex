@@ -1,0 +1,134 @@
+\section{Existence theorems}\label{sec:existence-theorems}
+
+\begin{theorem}[Existence theorem for the abstract variational inequality]\label{th:abstract_vi}
+    Let $F: V \longrightarrow V$ or $F: V \longrightarrow V'$ be a strongly monotone and Lipschitz-continuous operator.
+    Then, the variational inequality~\eqref{eq:equation2} has a unique solution.
+
+    \begin{proof}
+        Due to~\autoref{prop:proposition}, the solvability of~\eqref{eq:equation2} is
+        reduced to proving the existence of a fixed point of the operator $T_{\gamma} \coloneqq \Pi_{C}(I -\gamma{F})$
+        for some $\gamma > 0$.
+
+        Let $F: V \longrightarrow V$.
+        We have
+        \begin{equation}
+            \begin{split}
+            \norm{T_\gamma(x_1) - T_\gamma(x_2)} & = \norm{\Pi_C(x_1 - \gamma F(x_1)) - \Pi_C(x_2 - \gamma F(x_2))} \\
+                & \leq \norm{(x_1 - x_2) - \gamma(F(x_1) - F(x_2))} \label{eq:equation4}
+            \end{split}
+        \end{equation}
+        because of the non-expansiveness of $\Pi_C$.
+        We have:
+        \begin{equation}
+        \begin{aligned}
+            \norm{(x_1 - x_2) - \gamma(F(x_1) - F(x_2))}^2
+                &= \inner{(x_1 - x_2) - \gamma(F(x_1) - F(x_2))}{(x_1 - x_2) - \gamma(F(x_1) - F(x_2))} \\
+                &= \norm{x_1 - x_2}^2 - 2\gamma \inner{x_1 - x_2}{F(x_1) - F(x_2)} + \\
+                &+ \gamma^2\norm{F(x_1) - F(x_2)}^2 \\
+                &\leq \norm{x_1 - x_2}^2 - 2\gamma\rho\norm{x_1 - x_2}^2 + \gamma^2\norm{F(x_1) - F(x_2)}^2 \\
+                &\leq \norm{x_1 - x_2}^2 - 2\gamma\rho\norm{x_1 - x_2}^2 + \gamma^2 c_1^2\norm{x_1 - x_2}^2 \\
+                &= (1 - 2\gamma\rho + \gamma^2c_1^2)\norm{x_1 - x_2}^2
+        \end{aligned}
+        \label{eq:equation3}
+        \end{equation}
+        using the strong monotony and the Lipschitz-continuity of $F$.
+        Choosing $\gamma > 0$ so that:
+        \begin{equation*}
+            1 - 2\gamma\rho + \gamma^{2}c_1^2 < 1 \implies \gamma < \frac{2\rho}{c_1^2}
+        \end{equation*}
+        and combining \eqref{eq:equation3} and \eqref{eq:equation4}, we see that $T_\gamma$ is a contraction map, 
+        hence by Banach contraction theorem~(\autoref{th:banach}), a fixed point exists, which is a solution of the variational inequality
+        \eqref{eq:equation2}.
+
+        If $F: V \longrightarrow V'$ we have
+        \begin{equation*}
+            \begin{split}
+                \norm{T_\gamma(x_1) - T_\gamma(x_2)}^2 & \leq \norm{(x_1 - x_2) - \gamma(F(x_1) - F(x_2))}^2 \\
+                    & = \norm{x_1 - x_2}^2 - 2\gamma<x_1 - x_2, F(x_1) - F(x_2)> + \gamma^2\norm{F(x_1) - F(x_2)}^2 \\
+                    & = \norm{x_1 - x_2}^2 - 2\gamma<F(x_1) - F(x_2). x_1 - x_2> + \gamma^2\norm{F(x_1) - F(x_2)}^2 \\
+                    & \leq (1 - 2\gamma\rho + \gamma^{2}c_1^2)\norm{x_1 - x_2}^2
+            \end{split}
+        \end{equation*}
+        instead.
+    \end{proof}
+\end{theorem}
+
+
+\begin{problem}[Finite dimensional variational inequalities]\label{pro:finite-dim-vi}
+    Given a finite dimensional Hilbert space $V$ with inner product $\inner{\cdot}{\cdot}$, a mapping $F: V \longrightarrow V$ and
+    a closed convex set $C \subset V$, find:
+    \begin{equation}
+        x^* \in C: \quad \inner{F(x^*)}{x - x^*} \geq 0, \quad \forall x \in C\label{eq:equation5}
+    \end{equation}
+    with $\dim(V) < \infty$ and $V = \mathbb{R}^d$.
+\end{problem}
+
+
+\begin{theorem}[Existence for finite dimensional variational inequalities]\label{th:existence-finite}
+    Let $C$ be a convex and closed set.
+    If one of the following holds:
+    \begin{enumerate}[(i)]
+        \item $F$ is continuous and $C$ is compact\label{th:existence_finite-1}
+        \item $F$ is continuous and coercive over $C$\label{th:existence_finite-2}
+        \item $F$ is continuous and strongly monotone over $C$\label{th:existence_finite-3}
+    \end{enumerate}
+    Then, the finite-dimensional variational inequality~(\autoref{pro:finite-dim-vi}) admits a solution.
+    Moreover, in the case~\eqref{th:existence_finite-3} the solution is unique.
+
+    \begin{proof} The above enumerated statement can be respectively proven as follow:
+        \begin{enumerate}[(i)]
+            \item It is a result of the Brouwer's fixed point theorem (\autoref{th:brouwer}).
+            \item Due to the coercivity of $F$, there exists a $x_0 \in C$ such that
+            \begin{align*}
+                \lim_{x\in C, \norm{x} \rightarrow \infty} \frac{\inner{F(x)}{x - x_0}}{\norm{x}} = +\infty
+            \end{align*}
+            \begin{align*}
+                \implies \forall M > 0, \exists R > 0 : \quad \inner{F(x)}{x - x_0} \geq M\norm{x}, \quad \forall x,\;\norm{x} > R
+            \end{align*}
+            Hence:
+            \begin{align*}
+                \exists x_0 \in C: \inner{F(x)}{x_0 - x} \leq 0, \quad \forall x \in C\setminus B_R(x_0)
+            \end{align*}
+            i.e there is no solution of~\autoref{pro:finite-dim-vi} outside the ball $B_R(x_0)$.
+            That means that the variational inequality can be restricted on the set $C\cap B_R(x_0)$ which is compact
+            as for~\eqref{th:existence_finite-1}.
+            \item If $F$ is strongly monotone, then by definition, there exists $x_0 \in C$ such that
+            \begin{align*}
+                \inner{F(x) - F(x_0)}{x - x_0} \geq \rho \norm{x - x_0}^2
+            \end{align*}
+            Rearranging by bringing $\inner{F(x_0)}{x - x_0}$ to the other side, dividing by $\norm{x - x_0}$ and pass to the
+            limit as $\norm{x} \rightarrow \infty$ leads to the coercivity condition.
+            Hence, $F$ is coercive over $C$ and the existence reduces to~\eqref{th:existence_finite-2}.
+
+            In case of two solutions $x_1^*$ and $x_2^*$ of~\autoref{pro:finite-dim-vi}.
+            Then by strong monotocity, it holds that
+            \begin{align*}
+                \rho\norm{x_1^* - x_2^*}^2 \leq \inner{F(x_1^*) - F(x_2^*)}{x_1^* - x_2^*}
+            \end{align*}
+            and because
+            \begin{align*}
+                \inner{F(x_1^*)}{x_2^* - x_1^*} \geq 0
+            \end{align*}
+            and
+            \begin{align*}
+                \inner{F(x_2^*)}{x_1^* - x_2^*} \geq 0
+            \end{align*}
+            Combining both results leads to:
+            \begin{align*}
+                \norm{x_1^* - x_2^*}^2 \leq 0 \iff x_1^* = x_2^*
+            \end{align*}
+        \end{enumerate}
+    \end{proof}
+\end{theorem}
+
+
+\begin{problem}[Infinite dimensional variational inequalities]
+    Let $C \subset V$ and $F: V \longrightarrow W$, with $V$, $W$ being two infinite dimensional spaces.\par
+    Find $x^* \in C$ such that
+    \begin{equation}
+        \inner{F(x^*)}{x - x^*} \geq 0, \quad \forall x \in C \label{eq:equation6}
+    \end{equation}
+    where $\inner{\cdot}{\cdot}$ is the linear mapping between $V$ and $W$. \\
+    For the treatment of the proof, a new space generalizing the concept of derivability needs to be
+    defined.
+\end{problem}

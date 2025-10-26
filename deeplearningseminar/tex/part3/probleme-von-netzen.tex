@@ -1,0 +1,51 @@
+\chapter{Tiefe neuronale Netzwerke und ihre Probleme beim Trainieren}\label{ch:tiefe-neuronale-netzwerke-und-ihre-probleme-beim-trainieren}
+
+Tiefe neuronale Netzwerke (DNN) sind neuronale Netzwerke, in denen mehr als eine Zwischenschicht vorhanden sind.
+Man nennt Deep feed forward neural networks (DFNN) bzw.\ fully connected neural networks (FCNN) 3 und mehr-lagige Perzeptronen. \\
+Diese sind in der Regel viel mächtiger als zwei-lagige Perzeptronen, da sie die Bewertung weiterer Features ermöglichen:
+Ein drei-lagiges Perzeptron kann zum Beispiel zur Verteilung von Fahrzeugtypen verwendet werden, indem die erste Zwischenschicht die
+Anzahl der Reifen und die zweite die Gewichte vergleichen. \\
+Mit der Anzahl der Zwischenschicht steigt auch die Wahrscheinlichkeit von Overfitting und Underfitting.
+Es kommt bei DNN oft vor, dass die ersten Schichten langsamer als spätere Schichten lernen und im schlechten Fall, hören
+sie einfach das Lernen auf.
+Dieses Verhalten hat mehrere Ursachen:
+\begin{description_italic}
+    \item[Das verschwindene Gradientenproblem] \mbox{}\\ Dies kommtbeim Trainieren von neuronalen Netzen mit Gradientenverfahren
+    und Backpropagation vor.
+    Da die Gewichte proportional zur partiellen Ableitung der Kostenfunktion updatiert werden, kommt es vor, dass die
+    Gradiente zu klein werden sodass, die Gewichten kaum oder gar nicht ändern.
+    Im schlechten Fall kann es zum Abbruch des Lernens führen. \\
+    Beispielsweise bei Aktivierungsfunktionen wie die Sigmoid Aktivierungsfunktion, hat das Gradient Wertebereich (0,1] und
+    da das Backpropagation die Gradienten mit der Kettenregel berechnet, multiplizieren sich kleine Werte des Gradienten der
+    Anfangsschichten bis zu den letzten.
+    Ergebnis: Die ersten Schichten lernen langsamer bzw.\ nicht mehr.
+    \item[Das explodierende Gradientenproblem] \mbox{} \\
+    Das Gegenteil kann auch passieren.
+    Durch Backpropagation können sich die Korrekturtermen zu groß-werdenden Werten akkumulieren.
+    Dies führt zu sehr großen Gradienten und somit zu großen Updaten an den Gewichten des Netzwerkes.
+    Das Netzwerk wird dementsprechend unstabil und kann schlechte Ergebnisse liefern.
+    Im Extremfall werden die Gradienten überflüssig und können zur NaN (Not a Number) Werten führen.
+\end{description_italic}
+
+\paragraph{Lösungen}
+\begin{description_italic}
+    \item[Reduktion der Anzahl der Schichten]
+    \item[Stückweise Trainieren] \mbox{}\\
+    Zunächst werden die ersten Schichten mit einem anderen Datensatz trainiert.
+    Dann werden sie optimiert und das gesamte System wird mit dem echten Datensatz trainiert.
+    \item[Batch Normalisierung] \mbox{}\\
+    Für alle Mini-Batches wird eine Normalisierung der Eingabe der verschiedenen Schichten geführt,
+    um Erwartungswert 0 und Varianz 1 zu erhalten.
+    \item[Anwendung des Clipping Gradienten-Verfahrens] \mbox{}\\
+    Das Gradienten wird, falls sein Betrag größer als eine fest gewählte
+    Zahl ist, abgeschnitten.
+    Der resultierende Algorithmus sieht folgendermaßen aus ($c$ sei die fest gewählte obere Schranke):
+    \begin{itemize}
+        \item $\hat{g} = \frac{\partial\varepsilon}{\partial\theta}$
+        \item If $\|\hat{g}\| \geq c$
+        \begin{itemize}
+            \item $\hat{g} = \frac{c}{\|\hat{g}\|}\hat{g}$
+        \end{itemize}
+        \item Endif
+    \end{itemize}
+\end{description_italic}

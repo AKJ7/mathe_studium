@@ -1,0 +1,1141 @@
+\PassOptionsToPackage{unicode}{hyperref}
+
+\documentclass{report}
+
+\raggedright
+
+\title{ANWENDUNGEN DER RADON TRANSFORMATION}
+\date{<Datum>}
+\author{<Vorname>, <Nachname>}
+
+\usepackage{helvet}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{svg}
+\usepackage{amsfonts}
+\usepackage{calc}
+\usepackage{mathtools}
+\usepackage{amssymb, amsmath}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{hyperref}
+\usepackage{float}
+\hypersetup{
+	colorlinks,
+	citecolor=black,
+	filecolor=black,
+	linkcolor=black,
+	urlcolor=black
+}
+\usepackage{mathrsfs}
+\usepackage{color}
+\usepackage{transparent}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usepackage{newtxtext, newtxmath}
+
+\newcommand*{\chapnumfont}{\normalfont\sffamily\huge\bfseries}
+\titleformat{\chapter}[display]
+{\filleft\bfseries\sffamily}
+{\filleft%
+	\begin{tikzpicture}
+		\draw[fill,color=black](0,0)rectangle(2cm, 2cm);
+		\draw[color=white](1cm,1cm)node{\chapnumfont\thechapter};
+	\end{tikzpicture}
+}
+{20px}
+{\Huge}
+
+\newcommand{\executeiffilenewer}[3]{%
+	\ifnum\pdfstrcmp{\pdffilemoddate{#1}}%
+	{\pdffilemoddate{#2}}>0%
+	{\immediate\write18{#3}}\fi%
+}
+\newcommand{\includemysvg}[1]{%
+\executeiffilenewer{#1.svg}{#1.pdf}%
+{inkscape -z -D --file=#1.svg %
+--export-pdf=#1.pdf --export-latex}%
+\input{#1.pdf_tex}%
+}
+
+\graphicspath{{svg/}}
+\renewcommand*\contentsname{Inhaltsverzeichnis}
+\renewcommand{\theequation}{\thechapter.\arabic{equation}}
+\renewcommand{\bibname}{Referenzen}
+\renewcommand{\figurename}{Bild}
+
+\begin{document}
+
+\begin{titlepage}
+Universität Duisburg-Essen\\
+Prof. Dr. <Vorname> <Nachname>\\
+Abgabe <Datum>
+\begin{center}
+\vspace*{8cm}
+\LARGE{\textbf{ANWENDUNGEN DER RADON TRANSFORMATION}}
+\vspace{1.5cm}
+\vfill
+\vspace{0.8cm}
+\end{center}
+<Vorname>, <Nachname> \\
+Matrikelnr.: <Matrikelnummer>\\
+Lehrstuhl der Mathematik \\
+\end{titlepage}
+
+\pagenumbering{gobble}
+\newpage
+\pagenumbering{arabic}
+
+\tableofcontents
+\thispagestyle{empty}
+\pagebreak
+\setcounter{chapter}{-1}
+
+\chapter{Einleitung}
+Es kommen Situationen vor, wobei man die Struktur eines gegebenen Objektes rekonstruieren bzw. darstellen möchte ohne es abzuschneiden oder zu zerbrechen: das Rekonstruktionsproblem. Eine Methode zur Lösung dieses Problems besteht in der Prokjektion der Dichteverteilung des Objekts mit Hilfe von Wellen oder Strahlen. Die Dichteverteilung gewinn man durch Inversion dieses Verfahrens. \\
+Johann Radons Arbeit \cite{bib:johannradon1917} "Über die Bestimmung von Funktionen durch ihre Integralwerte längst gewisser Mannigfaltigkeiten" setzte im Jahr 1917 die mathematischen Grundlagen zur Lösung dieses Problems. Seine Idee war die Folgende: Bezeichnet $f$ die zu rekonstruierende Fläche, so können wir $f$ finden, indem wir alle mögliche Linienintergrale bzw. Projektionen über $f$ invertieren.\\
+Das größte Anwendungsgebiet der Radon Transformation ist die Computertomographie. Sie wurde jedoch unabhängig von Radons Arbeit von Cormack und Hounsfield kreiert. \\
+\vspace{1em}
+Das Ziel dieser Arbeit ist eine Antwort auf der Frage nach der Anwendung der Radon Transformation in Gebieten der Wissenschaft zu geben. Dazu werden wir mit den Grundlagen der Radon Transformation im ersten Abschnitt, u.a seine Definition im Euklidischen Raum, Existenz, Eigenschaften und Inverse anfangen. Da werden wir sehen, wie sich die Radon Transformation mit der Fourier Transformation bezieht, was uns erlaubt, Kenntnisse aus der Fourier Analysis auf der Radon Transformation anwenden zu können. Danach werden wir zu den Anwendungen kommen, wobei wir drei ausführlich betrachten werden. Schließlich werden wir in dem Anhang den Wissenschafter, deren Namen wir tausend mal verwendet haben werden vorstellen, sowie die Diskrete Version der Radon Transformation und einige Sinogramme sehen.  
+\pagebreak
+
+\chapter{Grundlage der Radon Transformation}
+Johann Radon in seiner Arbeit \cite{bib:johannradon1917} gab die explizite Formel der Radon Transformation für ebene und räumliche Funktionen. Er lieferte auch eine explizite Inversionsformel für den räumlichen Fall. Wir werden die verallgemeinerte Version der Transformation im euklidischen Raum nach Ludwig \cite{radontransformoneuclideanspace} und Gel'fand, Graev, und Vilenkin \cite{gelfand} betrachten. Für eine allgemeinere Version der Radon Transformation empfehlt sich die Arbeit von Helgason \cite{radontransformoneuclideanspacescompacttwopointhomogeneousspacesandgrassmannmaninfolfs} nachzulesen.
+\pagebreak
+
+\section{Definition}
+Nun kommen wir zur formalen Definition der Radon Transformation und beschränken uns zunäscht zur Einfacheit auf Funktionen $f\in \mathscr{S}$ von schnell fallenden Funktionen oder $f\in \mathscr{D}$ von schnell fallenden Funktionen mit kompakten Träger. Somit können wir leicht beliebig oft integrieren und differenzieren.
+
+\subsection{In der Ebene}
+Sei $(x, y) \in \mathbb{R}^2$ und $f \in D \subseteq \mathbb{R}^2$. Falls L eine beliebige Gerade in $\mathbb{R}^2$ ist, dann ist die Projektion von $f$ bzw. das Kurvenintegral von $f$ auf $L$, die 2-dimensionale Radon Transformation gegeben das Integral existiert durch:
+\begin{equation}
+	\mathscr{R}f = \check{f} = \int_L{f(x, y)ds}
+\end{equation}
+wobei $ds$ die Verstreckung der Länge auf $L$ bezeichet.
+\begin{figure}[h]
+	\centering
+	\def\svgscale{0.8}
+	\includemysvg{svg/radon_fig2}
+	\label{first}
+	\caption{Strahlung durch einen Körper K}
+\end{figure}
+Sei $\phi$ der Winkel zwischen der Projektion $L$ zur Nullpunkt und $p$ die Länge der Projektion. Es gilt aus:
+\begin{align*}
+	\sin{\phi} &= y/p & \cos{\phi} &= x/p \\
+	p\sin^2{\phi} &= y\sin{\phi} &  p\cos^2{\phi} &= x\cos{\phi}
+\end{align*}
+\begin{displaymath}
+p\sin^2{\phi} + p\cos^2{\phi} = y\sin{\phi} + x\cos{\phi}
+\end{displaymath}
+\begin{equation}
+p = y\sin{\phi} + x\cos{\phi}
+\end{equation}
+Führen wir einen Koordinatenwechsel indem wir um $\phi$ drehen. Wir erhalten:
+\begin{equation}
+x = p\cos{\phi} - s\sin{\phi} ,
+y = p\sin{\phi} + s\cos{\phi}
+\end{equation}
+Nach einer Umparametrisierung von $L$ mit Hilfe von $\phi$ und $p$ ergibt sich die expliizite Formel der Radon Transformation:
+\begin{equation}
+	\mathscr{R}f = \check{f}(p, \phi) = \int_{-\infty}^{\infty}{f(p\cos{\phi} - s\sin{\phi}, p\sin{\phi} + s\cos{\phi})ds}
+\end{equation}
+oder die Vektorschreibweise 
+\begin{equation}
+	\mathscr{R}f = \check{f}(p, \phi) = \int_{-\infty}^{\infty}{f(p\xi+ t\xi^\perp)dt}
+\end{equation}
+wobei $\textbf{x} = (x, y)$, $\xi = (\cos{\phi}, \sin{\phi})$, $\xi^\perp = (-\sin{\phi}, \cos{\phi})$.
+Eine einfache Schreibweise lässt sich mit der Dirac Delta Funktion $\delta$ darstellen:
+Merken wir, dass: $p = \xi\cdot\textbf{x} = x\cos{\phi} + y\sin{\phi}$
+\begin{equation}
+	\mathscr{R}f = \check{f}(p, \phi) = \int_{\mathbb{R}^2}{f(\textbf{x})\delta(p-\xi\cdot\textbf{x})dxdy} = \int{f(\textbf{x})\delta(p-\xi\cdot\textbf{x})d\textbf{x}}
+\end{equation}
+Diese Form ist besonders wichtig, da damit die Formel der Radon Transformation sich sehr leicht in höheren Dimensionen wie wir sehen werden darstellen lässt.
+\begin{figure}[h]
+	\centering
+	\def\svgscale{0.8}
+	\includemysvg{svg/radon_fig3}
+	\caption{Neues Koordinatenssystem erzeugt durch Drehung um $\phi$}
+\end{figure}	
+
+\subsection{Im Raum}
+Analog zur Vorgehensweise in $\mathbb{R}^2$ erhalten wir die Radon Transformation in ${\mathbb{R}^2}$ durch:
+\begin{equation}
+\mathscr{R}f = \check{f}(p, \phi) = \int{f(\textbf{x})\delta(p-\xi.\textbf{x})d\textbf{x}}
+\end{equation}
+Diesmal jedoch wird über eine Hyperbene statt eine Linie für $\textbf{x} = (x, y, z)$, $d\textbf{x} = dxdydz$, $\xi$ Einheitsvektor in $\mathbb{R}^3$ und $p = \xi\cdot\textbf{x} = \xi_1x + \xi_2y + \xi_3z$.
+
+\subsection{In höheren Dimensionen}
+Sei $\mathbf{x} = (x_1, x_2, \cdots, x_n) \in \mathbb{R}^n$, $d\mathbf{x} = dx_1dx_2\cdots{dx_n}$ das Volumelement und $\xi$ ein Einheitsvektor, der die Orientierung einer Hyperebene:
+\begin{displaymath}
+p = \xi\cdot\mathbf{x} = \xi_1x_1 + \xi_2x_2 + \cdots + \xi_nx_n
+\end{displaymath} 
+Mit der Dirac-Delta Funktion haben wir wieder
+\begin{equation}
+\mathscr{R}f = \check{f}(p, \phi) = \int{f(\textbf{x})\delta(p-\xi.\textbf{x})d\textbf{x}}
+\end{equation}
+wenn man über alle Hyperebene im Raum integriert. Falls $S^{n-1}$ eine Einheitssphäre ist, dann können wir sagen, dass $\check{f}(p, \xi)$ durch $\mathbb{R}^1 \times S^{n-1}$ definiert ist. Genauer, falls $\mathcal{P}^n$ der Raum aller Hyperebenen in $\mathbb{R}^n$ bezeichnet, dann ist die Radon transformierte von $f \in \mathscr{S}$ eine Funktion $\check{f} \in \mathscr{S}(\mathscr{P}^n)$ ist. Außerdem, da $(p,xi) = (-p, -\xi)$ die selbe Hyperebene in $\mathbb{R}^n$ definiert, ist die Abbildung:
+\begin{displaymath}
+(p,\xi) \rightarrow \text{ Hyperebene } \in \mathscr{P}^n
+\end{displaymath}
+bijektiv von $\mathbb{R}^1 \times S^{n-1}$ auf $\mathscr{P}^n$.
+
+\subsection{Beispiel}
+Betrachten wir $f(x, y) = \exp(-x^2 - y^2)$. \\
+\begin{displaymath}
+\check{f} = \mathscr{R}f = \int_{-\infty}^{\infty}{\int_{-\infty}^{\infty}{e^{-x^2 -y^2}}\delta(p - \xi_1x -\xi_2y)dxdy}
+\end{displaymath}
+Jetzt mit der orthogonale Transformation: 
+\begin{displaymath}
+\begin{pmatrix}
+u \\ 
+v
+\end{pmatrix} = 
+\begin{pmatrix}
+\xi_1&\xi_2\\ -\xi_2&\xi_1
+\end{pmatrix}
+\begin{pmatrix}
+x \\ 
+y
+\end{pmatrix}
+\end{displaymath}
+erhalten wir:
+\begin{displaymath}
+\begin{split}
+\check{f}(p, \xi)& =\int_{-\infty}^{\infty}{\int_{-\infty}^{\infty}{e^{-u^2 -v^2}}\delta(p - u)dudv}\\ 
+				 & =\int_{-\infty}^{\infty}{e^{-v^2}dv}\int_{-\infty}^{\infty}{e^{-u^2}\delta(p - u)du}\\	
+				 & =e^{-p^2}\int_{-\infty}^{\infty}{e^{-v^2}dv}\\ 
+				 &= \sqrt{\pi}e^{-p^2}
+\end{split}
+\end{displaymath} 
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{.5\textwidth}
+\centering
+\fbox{\includegraphics[width=0.9\linewidth]{bilder/beispiel1_3.png}}
+\caption{Graph von $e^{-x^2-y^2}$}
+\label{fig:sub1}
+\end{subfigure}%
+\begin{subfigure}{.5\textwidth}
+\centering
+\fbox{\includegraphics[width=0.9\linewidth]{bilder/beispiel1_4.png}}
+\caption{Radon Transformierte: $\sqrt{\pi}e^{-p^2}$}
+\label{fig:sub2}
+\end{subfigure}
+\caption{Radon Transformation von $e^{-x^2-y^2}$}
+\end{figure}
+\vspace{1em}
+\section{Eigenschaften}
+In $\mathbb{R}^n$ bietet die Radon Transformation einer Funktion $f$ die, die obigen Vorraussetzungen erfüllt, einige Eigenschaften, die für die Anwendungen wichtig sind:
+
+\subsubsection{Homogenität}
+Sei $s \in \mathbb{R}^*$:
+\begin{displaymath}
+\begin{split}
+\check{f}(sp, s\xi) &= \int{f(x)\delta(sp - s\xi\cdot\textbf{x})d\textbf{x}} = |s|^{-1}\int{f(x)\delta(p-\xi\cdot\textbf{x})d\textbf{x}}
+\end{split}
+\end{displaymath}
+\begin{equation}
+\check{f}(sp, s\xi) = |s|^{-1}\check{f}(p, \xi)
+\end{equation}
+Die Symmetrie Eigenschaft folgt, für $s=-1$:
+\begin{equation}
+\check{f}(-p, -\xi) = |-1|^{-1}\check{f}(p, \xi) = \check{f}(p, \xi)
+\end{equation}
+
+
+\subsubsection{Linearität}
+Seien $c_1$, $c_2 \in \mathbb{R}$ und $f$, $g \in C^{\infty}(\mathbb{R})$ oder  $\mathscr{S}(\mathbb{R})$:
+\begin{displaymath}
+\begin{split}
+\mathscr{R}(c_1f_1 + c_2f_2)
+&= \int{[c_1f_1(\mathbf{x}) + c_2f_2(\mathbf{x})]\delta(p-\xi\cdot\textbf{x})d\textbf{x}} \\ 
+&= c_1\int{f_1(\mathbf{x})\delta(p-\xi\cdot\textbf{x})d\textbf{x} + c_2\int{f_2(\mathbf{x})\delta(p-\xi\cdot\textbf{x})d\textbf{x}}}
+\end{split}
+\end{displaymath}
+\begin{equation}
+\mathscr{R}(c_1f_1 + c_2f_2) = c_1\mathscr{R}f_1 + c_2\mathscr{R}f_2
+\end{equation}
+
+
+\subsubsection{Translation}
+Seien $\textbf{x}$, $\textbf{a} \in \mathbb{R}^n$, dann ist:
+\begin{displaymath}
+\mathscr{R}f(\textbf{x}- \textbf{a}) = \int{f(\textbf{x}-\textbf{a})\delta(p-\xi\cdot\textbf{x})d\textbf{x}} = \int{f(\mathbf{y})\delta(p-\xi\cdot\textbf{a} - \xi\cdot\textbf{y})d\textbf{y}}
+\end{displaymath}
+mit $\mathbf{y} = \mathbf{x} - \mathbf{a}$. Also:
+\begin{equation} \label{equation_translation}
+\mathscr{R}f(\textbf{x}-\textbf{a}) = \check{f}(p-\xi\cdot\textbf{a}, \xi) \text{ bzw. } \mathscr{R}f(\textbf{x}+\textbf{a}) = \check{f}(p+\xi\cdot\textbf{a}, \xi)
+\end{equation}
+
+
+\subsubsection{Transformation von partiellen Ableitungen}
+\begin{displaymath}
+\mathscr{R}\left(\frac{\partial{f}}{\partial{x_k}}\right) = \mathscr{R}\left(\lim_{\varepsilon\rightarrow0}\frac{f(\textbf{x} + \frac{\xi}{\xi_k}) - f(\textbf{x})}{\frac{\xi}{\xi_k}}\right)
+\end{displaymath}
+wobei 
+\begin{displaymath}
+f\left(\textbf{x} + \frac{\varepsilon}{\xi_k}\right) = f\left(x_1,\dotsc, x_k+\frac{\xi}{\xi_k},\dotsc, x_n\right)
+\end{displaymath}
+Wenden wir $a=(0,\dotsc,0,\frac{\xi}{\xi_k},0,\dotsc,0)$ auf Gleichung \eqref{equation_translation}, so erhalten wir:
+\begin{displaymath}
+\mathscr{R}(\frac{\partial{f}}{\partial{x_k}}) = \xi_k\lim_{\varepsilon\rightarrow0}\frac{\check{f}(p+\varepsilon, \xi) - \check{f}(p, \xi)}{\varepsilon}
+\end{displaymath}
+Also
+\begin{equation} \label{einzelpartiellableitung}
+\mathscr{R}(\frac{\partial{f}}{\partial{x_k}}) = \xi_k\frac{\partial{\check{f}}(p, \xi)}{\partial{p}}
+\end{equation}
+Es folgt mit der Linearität Eigenschaft, dass die Radon Transformtierte von
+\begin{displaymath}
+\sum_{k=1}^{n}{a_k\frac{\partial{f}}{\partial{x_k}}}
+\end{displaymath} 
+für beliebige Skalarwerte $a_k$ durch
+\begin{displaymath}
+\mathscr{R}(\sum_{k=1}^{n}{a_k\frac{\partial{f}}{\partial{x_k}}}) = \mathbf{a}\cdot\xi\frac{\partial{\check{f}(p, \xi)}}{\partial{p}}
+\end{displaymath}
+gegeben ist. Erweitern wir dieses Resultat für beliebige konstante Vektoren $\mathbf{a}\text{, }\mathbf{b}\in\mathbb{R}^n$
+\begin{displaymath}
+\mathscr{R}(\sum_{l=1}^{n}\sum_{k=1}^{n}{a_{l}b_{k}\frac{\partial^2{f}}{\partial{x_l}\partial{x_k}}}) = (\mathbf{a}\cdot\xi)(\mathbf{b}\cdot\xi)\frac{\partial^2\check{f}(p, \xi)}{\partial{p^2}}
+\end{displaymath}
+dass wir zu einem sehr wichtigen Resultat für die Anwendung in der partiellen Differentialgleichungen verallgemeinern können
+\begin{equation} \label{equationpartiellableitung}
+\mathscr{R}(\mathtt{L}f) = \mathtt{L}(\xi_1\frac{\partial}{\partial{p}},\dotsc, \xi_n\frac{\partial}{\partial{p}})\check{f}(p, xi)
+\end{equation}
+wobei $\mathtt{L}(\partial/\partial{x_1},\dotsc, \partial/\partial{x_n})$ einen Linearoperator bezeichnet.
+
+
+\subsubsection{Ableitung von Radon Transformationen}
+\begin{displaymath}
+\frac{\partial{\check{f}}}{\partial{\xi_k}} = \int{f(\textbf{x})\frac{\partial}{\partial{\xi_k}}\delta(p-\xi\cdot\textbf{x}){d\mathbf{x}}} = -\frac{\partial}{\partial{p}}\int{x_kf(\textbf{x})\delta(p-\xi\cdot\textbf{x})d\textbf{x}} 
+\end{displaymath}
+wobei 
+\begin{displaymath}
+\frac{\partial}{\partial{\xi_k}}\xi(p-\xi\cdot\textbf{x}) = -x_k\frac{\partial}{\partial{p}}\delta(p-\xi\cdot\mathbf{x})
+\end{displaymath}
+Schließlich:
+\begin{equation}
+\frac{\partial}{\partial{\xi_k}}\mathscr{R}f(\mathbf{x}) = -\frac{\partial}{\partial{p}}\mathscr{R}(x_kf(\mathbf{x}))
+\end{equation}
+
+
+\subsubsection{Transformation von Kernen}
+Wir definieren den Kernen von $f$ als $f=g*h=\int{g(\mathbf{y})h(\mathbf{x}-\mathbf{y})d\mathbf{y}}$ wobei $\textbf{x}, \textbf{y} \in \mathbb{R}^n$. Dann:
+\begin{displaymath}
+\begin{split}
+\check{f}(p, \xi) &= \mathscr{R}f = \mathscr{R}(g*h)
+= \int{d\textbf{x}}\int{g(\textbf{y})h(\textbf{x} - \textbf{y})\delta(p-\xi\cdot\textbf{x}))d\textbf{y}} \\ 
+&= \int{g(\mathbf{y})d\mathbf{y}}\int{h(\mathbf{x}-\mathbf{y})\delta(p-\xi\cdot\mathbf{x})d\mathbf{x}}
+\end{split}
+\end{displaymath}
+Setzen wir $\textbf{z}=\textbf{x}-\textbf{y}$:
+\begin{displaymath}
+\begin{split}
+\check{f}(p, \xi) &= \int{g(\mathbf{y})}\int{h(\mathbf{z})\delta(p-\xi\cdot\textbf{y}-\xi\cdot\textbf{z})d\textbf{y}d\mathbf{z}} 
+= \int{g(\textbf{y})\check{h}(p-\xi\cdot\textbf{y}, \xi)}d\textbf{y} \\
+&= \int{g(\textbf{y})d\textbf{y}}\int_{-\infty}^{\infty}{\check{h}(p-\xi, \xi)\delta(s-\xi\cdot\mathbf{y})ds} \\
+&= \int_{-\infty}^{\infty}{\check{h}(p-\xi, \xi)ds\int{g(\mathbf{y})\delta(s-\xi\cdot\mathbf{y})d\mathbf{y}}} \\
+&= \int_{-\infty}^{\infty}{\check{g}(s, \xi)\check{h}(p-\xi, \xi)d\xi}
+\end{split}
+\end{displaymath}
+
+Also
+\begin{equation}
+\check{f} = \check{(g+h)} = \check{(h+g)}
+\end{equation}
+\vspace{1em}
+\section{Inverse}
+Wie schon erwähnt ist das Herausfinden eine Funktion $f$ aus seiner Projektion, in anderen Wörten aus seiner Radon Transformation der Hauptpunkt der Transformation.\\
+Es existieren diverse Methoden zur Inversion einer Radon Transformation. Wir werden demnäscht eine explizite, analytische Version betrachten und in den späteren Kapiteln rechnerisch effiziente.\\
+Die Formel die wir sehen werden basiert sich auf der von Donald Ludwig \cite{radontransformoneuclideanspace} und machen eine Fallunterscheidung für gerade und n ungerade Dimensionen.
+
+\subsubsection{Ungerade Dimension}
+
+Seien $\mathbf{x}, \mathbf{y}, \mathbf{z}\in\mathbb{R}^{n}$, $\xi$ Einheitsvektor, $p\in\mathbb{R}$ und $\Delta$ der Laplace Operator.\\
+Merken wir, dass für beliebige $\mathbf{x}\in\mathbb{R}^{n}$:
+\begin{equation}\label{nungerade}
+\begin{split}
+\int{f(\mathbf{y})|\xi\cdot(\mathbf{y} - \mathbf{x})|d\mathbf{y}}
+&= \int{f(\mathbf{y})d\mathbf{y}}\int_{-\infty}^{\infty}{|p|\delta(p-\xi\cdot(\mathbf{x}-\mathbf{y}))dp} \\
+&= \int_{-\infty}^{\infty}{|p|dp}\int{f(x+y)\delta(p-\xi\cdot\mathbf{z})d\mathbf{z}} \\
+&= \int_{-\infty}^{\infty}{|p|\check{f}(p+\xi\cdot\mathbf{x}, \xi)dp}
+\end{split}
+\end{equation}
+wobei wir $\int_{-\infty}^{\infty}{f(t)(t-T)dt} = f(T)$ und $\mathbf{y} = \mathbf{x} + \mathbf{z}$ verwendet haben. \\
+Integrieren wir jetzt \eqref{nungerade} über die Einheitsphäre $S^{n-1}$, dann erhalten wir
+\begin{displaymath}
+\int_{|\xi|=1}{d\xi}\int{f(\mathbf{y})|\xi\cdot(\mathbf{y} - \mathbf{x})|d\mathbf{y}} = \int_{|\xi|=1}{d\xi}\int_{-\infty}^{\infty}{|p|\check{f}(p+\xi\cdot\mathbf{x}, \xi)dp}
+\end{displaymath}
+mit $d\xi$ das Flächenelement auf der Einheitssphäre $|\xi|$. \\
+Mithilfe des Satzes über die Zerlegung einer Funktion in ebenen Wellen \cite{methodsofmathematicalphysics} erhalten wir
+\begin{displaymath}
+4(2\pi)^{n-1}(-1)^{(n-1)/2}f(x)=\Delta_{\mathbf{x}}\int_{|\xi|=1}{d\xi}\int{f(\mathbf{y})|\xi\cdot(\mathbf{y} - \mathbf{x})|d\mathbf{y}}
+\end{displaymath}
+für $n$ ungerade. \\
+Es folgt mit $\Delta_{\mathbf{n+1}/2}f(\mathbf{x}) = \Delta_{\mathbf{x}}^{(n+1)/2}\Delta_{\mathbf{x}}$
+\begin{displaymath}
+4(2\pi)^{(n-1)}(-1)^{(n-1)/2}f(x) = \Delta_{\mathbf{x}}^{(n-1)/2}\Delta_{\mathbf{x}}\int_{|\xi|=1}{d\xi}\int{f(\mathbf{y})|\xi.(\mathbf{y} - \mathbf{x})|d\mathbf{y}}
+\end{displaymath}
+Setzen wir $p=t-\xi\cdot\mathbf{x}$
+\begin{displaymath}
+\begin{split}
+\int_{-\infty}^{\infty}{|p|\check{f}(p+\xi\cdot\mathbf{x}, \xi)dp} 
+&= \int_{-\infty}^{\infty}{|t-\xi\cdot\mathbf{x}|\check{f}(t, \xi)dt} \\ 
+&= \int_{-\infty}^{\xi\cdot\mathbf{x}}{|t-\xi\cdot\mathbf{x}|\check{f}(t,\xi)dt} + \int_{\xi\cdot\mathbf{x}}^{\infty}{(t-\xi\cdot\mathbf{x})\check{f}(t,\xi)dt} \\
+&= \int_{\xi\cdot{x}}^{\infty}{(t-\xi\cdot\mathbf{x})\check{f}(t,\xi)dt} - \int_{-\infty}^{\xi\cdot\mathbf{x}}{(t-\xi\cdot\mathbf{x})\check{f}(t,\xi)dt}
+\end{split}
+\end{displaymath}
+
+Mit der Leibniz Integralregel folgt:
+\begin{displaymath}
+\begin{split}
+\Delta_{\textbf{x}}\int_{-\infty}^{\infty}{|p|\check{f}(p+\xi\cdot\mathbf{x}, \xi)dp} 
+&= \Delta_{\mathbf{x}}\int_{\xi\cdot\mathbf{x}}^{\infty}{(t-\xi\cdot\mathbf{x})\check{f}(t,\xi)dt} - \Delta_{\mathbf{x}}\int_{-\infty}^{\infty}{(t-\xi\cdot\mathbf{x})\check{f}(t, \xi)dt} \\ 
+&= 2\xi\cdot\xi\check{f}(\xi\cdot\mathbf{x}, \xi) \\ 
+&= 2\check{f}(\xi\cdot\mathbf{x}, \xi) \text{ da } \xi\cdot\xi = 1 = |\xi|^{2}
+\end{split}
+\end{displaymath}
+
+Letzlich
+\begin{equation} \label{geradeteil}
+\begin{split}
+f(x) = \mathscr{C}_{n}\Delta_{\mathbf{x}}^{(n-1)/2}\int_{|\xi|=1}{\check{f}(\xi\cdot\mathbf{x}, \xi)d\xi} \\
+\text{wobei } \mathscr{C}_n = \frac{(-1)^{(n-1)/2}}{2(2\pi)^{n-1}} = \frac{1}{2} \frac{1}{(2{\pi}i)^{n-1}}  \text{ , } i^2 = -1
+\end{split}
+\end{equation}
+
+\subsubsection{Gerade Dimension}
+Merken wir diesmal, dass 
+\begin{displaymath}
+\begin{split}
+\int{f(\mathbf{y})\log|\xi\cdot(\mathbf{y} - \mathbf{x})|d\mathbf{y}} 
+&= \int{f(\mathbf{y})d\mathbf{y}}\int_{-\infty}^{\infty}{\log|p|\delta(p-\xi\cdot(\mathbf{y}-\mathbf{x}))dp} \\
+&= \int_{-\infty}^{\infty}{\log|p|\check{f}(p+\xi.x, \xi)dp} \\
+\end{split}
+\end{displaymath}
+Eine Integration über $S^{n-1}$ liefert
+\begin{displaymath}
+(2\pi)^n(-1)^{(n-1)/2}f(x) = \Delta_{\mathbf{x}}\int_{|\xi|=1}{d\xi}\int{f(\mathbf{y})\log|\xi\cdot(\mathbf{y} - \mathbf{x})|d\mathbf{y}} 
+\end{displaymath}
+Wir haben also
+\begin{equation}
+(2\pi)^n(-1)^{(n-2)/2}f(x) = \Delta_\mathbf{x}^{(n-2)/2}\Delta_\mathbf{x}\int_{|\xi|=1}\int_{-\infty}^{\infty}{\log|p|\check{f}(p+\xi\cdot\mathbf{x}, \xi)dp}
+\end{equation}
+Wir können die obige Gleichung weiterverarbeiten. Setzen wir
+\begin{displaymath}
+\begin{split}
+\Delta_\mathbf{x}I(x) &= \Delta_\mathbf{x}\int_{-\infty}^{\infty}{\log|p|\check{f}(p+\xi\cdot{x}, \xi)dp} \\
+&= \int_{-\infty}^{\infty}{\log|p|\check{f}_{tt}(p+\xi\cdot\mathbf{x}, \xi)dp}
+\end{split}
+\end{displaymath}
+wobei
+\begin{displaymath}
+\begin{split}
+\Delta_\mathbf{x}\check{f}(p+\xi\cdot\mathbf{x}, \xi) 
+&= \sum_{j=1}^n{\frac{\partial{x}}{\partial{x_j}}\frac{\partial}{\partial{x_j}}\check{f}(p+\xi\cdot\mathbf{x}, \xi)} = |\xi|^2\frac{\partial^2}{\partial{t^2}}{\check{f}(t, \xi)}\Bigr\rvert_{t=p+\xi\cdot\mathbf{x}} \\ 
+&= \check{f}_{tt}(p+\xi\cdot\mathbf{x}, \xi)
+\end{split}
+\end{displaymath}
+Setzen wir dann $p=t-\xi\cdot\mathbf{x}$ und mit einer partiellen Integration liefert
+\begin{displaymath}
+\Delta_{\mathbf{x}}I(\mathbf{x}) 
+= \int_{-\infty}^{\infty}\log(t-\xi\cdot\mathbf{x})\check{f}_{tt}(t, \xi)dt 
+= -\int_{-\infty}^{\infty}{\frac{\check{f}_p(p, \xi)}{p-\xi\cdot\mathbf{x}}dp}
+\end{displaymath}
+Aus:
+\begin{displaymath}
+(2\pi)^n(-1)^{(n-2)/2}f(\mathbf{x}) = \Delta_x^{(n-2)/2}\Delta_x\int_{|\xi|=1}{d\xi}\int_{-\infty}^{\infty}{\log|p|\check{f}(p+\xi\cdot\mathbf{x})dp}
+\end{displaymath}
+haben wir letztendlich:
+\begin{displaymath}
+(2\pi^n)(-1)^{(n-1)/2}f(x) = \frac{\mathscr{C}_n}{i\pi}\Delta_x^{(n-2)/2}\int_{|\xi|=1}{d\xi}\int_{-\infty}^{\infty}{\frac{\check{f_p}(p, \xi)}{p-\xi\cdot\mathbf{x}}dp}
+\end{displaymath}
+wobei $\mathscr{C}_n$ wie in $\eqref{geradeteil}$ definiert ist oder 
+\begin{equation} \label{geraderucktransformation}
+f(x) = \frac{\mathscr{C}_n}{i\pi}\int_{|\xi|=1}{d\xi}\int_{-\infty}^{\infty}{\frac{(\frac{\partial}{\partial{p}})^{n-1}\check{f}(p, \xi)}{p-\xi\cdot\mathbf{x}}dp}
+\end{equation}
+wenn man nach zwei partiellen Ableitungen die folgende Beziehung verwendet
+\begin{displaymath}
+\Delta_x\int_{-\infty}^{\infty}{\frac{\check{f_p}(p, \xi)}{p-\xi\cdot\mathbf{x}}dp} = \int_{-\infty}^{\infty}{\frac{\check{f}_{ppp}(p, \xi)}{p-\xi\cdot\mathbf{x}}dp}
+\end{displaymath}
+
+
+\subsubsection{Vereinigung}
+Wir haben die Inverse der Radon Transformation für gerade sowie ungerade Dimension. Um die Anwendung vereinfachen zu können führen wir eine vereinigte Version nach \cite{radontransformoneuclideanspace} ein. \\
+Definieren wir für eine beliebige Funktion $\Psi$ mit $\Psi(p,\xi)=\Psi(-p,-\xi)$, den Operator $\mathscr{R}^{\dagger}$ 
+\begin{displaymath}
+\mathscr{R}^\dagger\Psi = \int_{|\xi|=1}{\Psi(\xi\cdot\mathbf{x}, \xi)d\xi} = \check{\Psi}(\mathbf{x})
+\end{displaymath}
+Definieren wir außerdem den Operator $\Upsilon_{\mathbf{o}}$ ($\mathbf{o}$ steht für ungerade, genauer engl. 'odd'), so dass für alle beliebige Funktionen $g$ mit $p\in\mathbb{R} \text{, } \pi\in\mathbb{R}$
+\begin{displaymath}
+\bar{g}(t) = \Upsilon_{\mathbf{o}}g(p) = \mathscr{C}_n\left(\frac{\partial}{\partial{p}}\right)^{n-1}g(p)\Bigr\rvert_{p=t} = \mathscr{C}_n\square^{(n-1)/2}g(p)\Bigr\rvert_{p=t}
+\end{displaymath}
+Wir können jetzt \eqref{nungerade} wie folgt umschreiben:
+\begin{displaymath}
+f(\mathbf{x}) = \int_{|\xi|=1}{\bar{\check{f}}}(\xi.\mathbf{x}, \xi)d\xi = \mathscr{R}^{\dagger}{\bar{\check{f}}}(t,\xi) = \mathscr{R}^{\dagger}\Upsilon_\mathbf{o}\check{f}(p, \xi)
+\end{displaymath} 
+Hier haben wir die Notation $\Upsilon_{\mathbf{o}}\check{f} = \bar{\check{f}}$ verwendet.\\
+Für den Fall n gerade starten wir mit der Definition der Hilbert Transformierte:
+\begin{displaymath}
+g_H(t) = \mathscr{H}_g = \frac{1}{\pi}\int_{-\infty}^{\infty}{\frac{g(p)}{p-t}dp}
+\end{displaymath}
+wobei das Integral als cauchyscher Hauptwert zu verstehen ist. \\
+Wir können jetzt \eqref{geraderucktransformation} schreiben als
+\begin{displaymath}
+f(x) = \frac{\mathscr{C}_n}{i}\int_{|\xi|=1}{\mathscr{H}\left(\left(\frac{\partial}{\partial{p}}\right)^{n-1}\check{f}(p,\xi)(\xi\cdot\mathbf{x}, \xi)\right)d\xi}
+\end{displaymath}
+Definieren wie im Falle $n$ ungerade
+\begin{displaymath}
+\bar{g}(t) = \Upsilon_eg(p) = \frac{\mathscr{C}_n}{i}\left(\mathscr{H}\left(\left(\frac{\partial}{\partial{p}}\right)^{n-1}g(p)\right)\right)
+\end{displaymath}
+dann ist es gewiss, dass für $n$ gerade
+\begin{displaymath}
+f(x) = \int_{|\xi|=1}{\bar{\check{f}}}(\xi.\mathbf{x}, \xi)d\xi = \mathscr{R}^{\dagger}\bar{\check{f}}(t,\xi) = \mathscr{R}^{\dagger}{\Upsilon_e}\check{f}(p, \xi)
+\end{displaymath}
+Definieren wir jetzt $\Upsilon$ wie folgt:
+\begin{displaymath}
+\bar{g}(t) = \Upsilon{g} = \begin{cases}
+	\Upsilon_{\mathbf{o}}g = \mathscr{C}_n\left(\frac{\partial}{\partial{p}}\right)^{n-1}g(p)\Bigr\rvert_{p=t}& \text{n ungerade} \\
+	\Upsilon_{\mathbf{e}}g = \frac{\mathscr{C}_n}{i}\left(\mathscr{H}\left(\frac{\partial}{\partial{p}}\right)^{n-1}g(p)\right)(t)& \text{ n gerade}
+\end{cases}
+\end{displaymath}
+
+mit $\mathscr{C}_n=\frac{1}{2}(2\pi{i})^{1-n}$.\\
+Dann
+\begin{equation}
+f=\mathscr{R}^\dagger\Upsilon\mathscr{R}f = \mathscr{R}^\dagger\Upsilon\check{f} = \mathscr{R}^\dagger\bar{\check{f}} = \hat{\bar{\check{f}}}
+\end{equation}
+für gerade und ungerade $n$.
+\vspace{1em}
+\section{Beziehung zur Fourier Transformation}
+Sei $f \in \mathcal{S}(\mathbb{R}^n) := \lbrace{f \in C^\infty(\mathbb{R}^n) | \forall{\alpha}, \beta \in \mathbb{N}, sup_{x\in\mathbb{R}^n}{|x^\alpha(D^{\beta}f)| < \infty}}\rbrace$, $\mathbf{k} \in \mathbb{R}^n$. Das n-dimensioanle Fourier Transformierte von $f$ ist definiert als
+\begin{displaymath}
+\tilde{f} = \mathcal{F}_nf = \int_{\mathbb{R}^n}{f(x)e^{-i2\pi{\mathbf{k}}\cdot{\mathbf{x}}}d\mathbf{x}} =\int{f(\mathbf{x})e^{-i2\pi{\mathbf{k}}\cdot\mathbf{x}}d\mathbf{x}}
+\end{displaymath}
+und das Inverse lautet
+\begin{displaymath}
+f(\mathbf{x}) = \mathcal{F}_n^{-1}\check{f} = \int{\tilde{f}(\mathbf{k})e^{i2\pi{k}\cdot\mathbf{x}}}dk
+\end{displaymath}
+Aus $\tilde{f}(k) = \int{f(\mathbf{x})e^{-i2\pi{k}\mathbf{x}}d\mathbf{x}}$ erhalten wir
+\begin{displaymath}
+\tilde{f}(\mathbf{k}) = \int_{-\infty}^{\infty}{dt}\int{f(\mathbf{x})e^{-i2\pi{t}}\delta(t-\mathbf{k}\cdot\mathbf{x})d\mathbf{x}} \text{ mit } t\in \mathbb{R}
+\end{displaymath}
+Sei $\mathbf{k}=s\xi$ und $t=sp$, $s\in\mathbb{R}$ und $\xi$ Einheitsvektor in $\mathbb{R}^n$. Dann:
+\begin{displaymath}
+\begin{split}
+\tilde{f}(s\xi) 
+&= |s|\int_{-\infty}^{\infty}{dp}\int{f(\mathbf{x})e^{-i2\pi{s}p}\delta(sp-s\xi\cdot\mathbf{x})d\mathbf{x}} \\
+&= \int_{-\infty}^{\infty}{e^{-i2\pi{s}p}dp}\int{f(x)\delta(p-\xi\cdot\mathbf{x})d\mathbf{x}} \\
+&= \int_{-\infty}^{\infty}{\check{f}(p, \xi)e^{-i2\pi{s}p}dp}
+\end{split}
+\end{displaymath}
+d.h.
+\begin{equation}\label{equation:fourierradon}
+\tilde{f} = \mathcal{F}_1\check{f} = \mathcal{F}_1\mathscr{R}f
+\end{equation}.
+Es folgt:
+\begin{displaymath}
+\tilde{f}(p, \xi) = \int_{-\infty}^{\infty}{\tilde{f}(s\xi)e^{i2\pi{s}p}ds}
+\end{displaymath}
+Die obige Gleichung zeigt, dass die Radon Transformierte aus einer inverse Fourier Transformierte erzeugt werden kann. 
+\subsubsection*{Beispiel}
+Betrachten wir unser früheres Beispiel aus $f(x,y) = e^{-x^2-y^2}$ und überprüfen wir ob wir das zuvor erhaltene Ergebnis mit der Fourier Transformation bekommen können.
+\begin{displaymath}
+\tilde{f}(u, v) = \mathcal{F}_2f = \int_{-\infty}^{\infty}{\int_{-\infty}^{\infty}{e^{-u^2-v^2}e^{-i2\pi(k_1u+k_2v)}}dudv}
+\end{displaymath}
+\begin{displaymath}
+\tilde{f}(su, sv) = \pi{e}^{-\pi^2s^2(u^2+v^2)}
+\end{displaymath}
+Somit 
+\begin{displaymath}
+\mathcal{F}_1^{-1}\tilde{f} = \pi\int_{-\infty}^{\infty}{e^{-\pi^2s^2(u^2+v^2)}e^{i2\pi{s}p}ds}
+\end{displaymath}
+Die Lösung der Integral liefert:
+\begin{displaymath}
+\tilde{f}(p; u, v) = \frac{\sqrt{\pi}}{(u^2 + v^2)^{1/2}}exp(\frac{-p^2}{u^2+v^2})
+\end{displaymath}
+Setzen wir $\xi=(u,v)$ mit $u^2+v^2 = 1$, dann erhalten wir $\tilde{f}(p, \xi) = \sqrt{\pi}e^{-p^2}$
+Ferner gegeben $\check{f}$, es ist möglich mit der Fourier Transformation den Inverse der Radon Transformation herzuleiten
+\begin{displaymath}
+f = \mathcal{F}_1^{-1}\check{f} \text{ also, } f(\mathbf{x}) = \int{\tilde{f}e^{i2\pi{\mathbf{k}}\cdot \mathbf{x}}d\mathbf{x}}
+\end{displaymath}
+\vspace{1em}
+Eine Folgerung dieser Beziehung ist die Eindeutigkeit der Radon Transform, die aus der Eindeutigkeit der Fourier Transformation folgt.
+\pagebreak
+
+\chapter{Anwendungen der Radon Transformation}
+Die erste Lösung zur einem praktischen Bild Rekonstruktionsproblem wurde in Bracewells 1956 Arbeit "Strip integration in radio astronomy" ohne Radons Arbeit gegeben. Es ging darum, in der Radioastronomie die Regionen der Mikrowellen Sonnenstrahlungen abzubilden. Weitere Anwendungsgebiete sind u.a in der Geophysik für die Analyse von seismische Daten, in der Streutheorie, Kernspinresonanz, elektronmikroskopie, Optik, Computertomography und zur Lösung mancher partiellen Differentialgleichungen. In Folgenden werden wir drei davon betrachten.
+ 
+\pagebreak
+
+\section{Partielle Differentialgleichungen}
+Wir haben mit $\eqref{equationpartiellableitung}$ gezeigt, dass wenn $\mathtt{L}$ ein Linearoperator ist mit $\mathtt{L} = \mathtt{L}(\partial/\partial{\mathbf{x}}, \partial/\partial{t})$, $\mathbf{x}$,  $\xi \in \mathbb{R}^n$ und $u\in\mathscr{S}$, dann ist der Radon Transformierte von $\mathtt{L}u$ gegeben durch
+\begin{displaymath}
+\mathscr{R}(\mathtt{L}u) = \mathtt{L}\left(\xi_1\frac{\partial}{\partial{p}}, ..., \xi_n\frac{\partial}{\partial{p}}, \frac{\partial}{\partial{t}}\right)\check{u}(p, \xi; t)
+\end{displaymath}
+Diese Eigenschaft der Radon Transformierte ermöglicht eine Reduktion von Problemen mit n+1 unabhängigen Variablen zu Problemen mit zwei unabhängigen Variablen.
+Betrachten wir im Folgenden das Cauchy Problem für hyperbolische homogene Gleichungen mit konstanten Koeffizienten
+\begin{displaymath}
+\mathtt{L}\left(\frac{\partial}{\partial{\mathbf{x}}}, \frac{\partial}{\partial{t}}\right)u(\mathbf{x}, t) = 0
+\end{displaymath} 
+mit Anfangswerten
+\begin{displaymath}
+\left(\frac{\partial}{\partial{t}}\right)^{l}u(\mathbf{x};t)\Bigr\rvert_{t=0} = 0 \text{ für } 0\leq{l}\leq{m-2}
+\end{displaymath}
+\begin{displaymath}
+\left(\frac{\partial}{\partial{t}}\right)^{m-1}u(\mathbf{x};t)\Bigr\rvert_{t=0} = f(\mathbf{x})
+\end{displaymath}
+wobei $grad(\mathtt{L}) = m$, $\mathtt{L}$ Differentialoperator.
+Wenden wir $\eqref{equationpartiellableitung}$ an, um folgende Gleichung zu erhalten
+\begin{displaymath}
+\mathtt{L}\left(\xi_1\frac{\partial}{\partial{p}},\cdots,\xi_n\frac{\partial}{\partial{p}}, \frac{\partial}{\partial{t}}\right) = 0
+\end{displaymath}
+Wir merken auch, dass wegen $\eqref{einzelpartiellableitung}$ kommutieren $\mathscr{R}$ und $\partial/\partial{t}$. Also können die Anfangsbedingungen wie folgt umgeschrieben werden:
+\begin{displaymath}
+\left(\frac{\partial}{\partial{t}}\right)^l\check{u}(p,\xi;t)\Bigr\rvert_{t=0} = 0, 0 \leq{l}\leq{m-2} 
+\end{displaymath}
+\begin{displaymath}
+\left(\frac{\partial}{\partial{t}}\right)^{m-1}\check{u}(p,\xi;t)\Bigr\rvert_{t=0} = \check{f}(p,\xi)
+\end{displaymath}
+Dies führt zu einer homogenenen hyperbolische partielle Differentialgleichung einer 1-dimensionalen räumlichen Variable $p$ und zwei Zeitvartiablen $\xi$ und $t$. \\
+Nachdem $\check{u}$ mit dem üblichen Lösungsmethoden gelöst würde, kann $u(\mathbf{x};t)$ aus der Formel der Inverse der Radon Transformation berechnet werden.
+\begin{displaymath}
+\begin{split}
+u(x;t) = \mathscr{R}^\dagger\bar{\check{u}}(s,\xi;t) = \int_{|\xi| = 1}{\bar{\check{u}}}(\xi\cdot\mathbf{x},\xi;t)d\xi
+\end{split}
+\end{displaymath}
+wobei 
+\begin{displaymath}
+\bar{\check{u}}(s,\xi;t) = -\frac{1}{8\pi}\frac{\partial^2}{\partial{p^2}}\check{u}(p,\xi;t)\Bigr\rvert_{p=s}
+\end{displaymath}
+
+\subsubsection*{Beispiel}
+Betrachten wir die Wellengleichung mit Geschwindigkeit $c$
+\begin{displaymath}
+\left(\frac{\partial^2}{\partial{x^2}} + \frac{\partial^2}{\partial{y^2}} + \frac{\partial^2}{\partial{z^2}} - \frac{1}{c^2}\frac{\partial^2}{\partial{t^2}}\right)u(\mathbf{x};t) = 0
+\end{displaymath}
+mit Anfangsbedingungen
+\begin{displaymath}
+u(x;0) = 0
+\end{displaymath}
+und 
+\begin{displaymath}
+u_t(x;0) = e^{-x^2-y^2-z^2}
+\end{displaymath}
+Hier $\mathtt{L}=\left(\frac{\partial^2}{\partial{x^2}} + \frac{\partial^2}{\partial{y^2}} + \frac{\partial^2}{\partial{z^2}} - \frac{1}{c^2}\frac{\partial^2}{\partial{t^2}}\right)$ und die Anwendung der Radon Transformation liefert:
+\begin{displaymath}
+\mathscr{R}\left(\left(\frac{\partial^2}{\partial{x^2}} + \frac{\partial^2}{\partial{y^2}} + \frac{\partial^2}{\partial{z^2}} - \frac{1}{c^2}\frac{\partial^2}{\partial{t^2}}\right)u(\mathbf{x};t)\right) = \left(\frac{\partial^2}{\partial{p^2}} - \frac{1}{c^2}\frac{\partial^2}{\partial{t^2}}\right)\check{u}(p,\xi;t)
+\end{displaymath}
+Die Formel von D'Alembert (siehe Vorlesungskript: Theorie der partiellen Differentialgleichungen WS 2017/2018 von Herr George Weiss)
+\begin{displaymath}
+\check{u}(p,\xi;t) = \frac{1}{2}\frac{\pi}{c}\int_{x-ct}^{x+ct}{e^{-x^2-y^2-z^2}dxdydz} = \frac{\pi}{2c}\int_{x-ct}^{x+ct}{e^{-s^2}ds}
+\end{displaymath}
+Aus obigen Formel haben wir
+\begin{displaymath}
+\bar{\check{u}}(s,\xi;t) = -\frac{1}{8\pi}\frac{\partial^2}{\partial{p}^2}\check{u}(p,\xi;t)\Bigr\rvert_{t=s} 
+\end{displaymath}
+und da
+\begin{displaymath}
+\frac{\partial^2}{\partial{p^2}}\check{u} = \frac{1}{c^2}\frac{\partial^2\check{u}}{\partial{t^2}} = \frac{\pi}{c}\left((p-ct)e^{(p-ct)^2} - (s-ct)e^{-(s+ct)^2}\right) 
+\end{displaymath}
+erhalten wir 
+\begin{displaymath}
+u(\mathbf{x},\xi;t) = -\frac{1}{8c}\int_{|\xi|=1}{(\xi\cdot\mathbf{x}-ct)e^{-(\xi\cdot\mathbf{x})^2} - (\xi\cdot\mathbf{x}-ct)e^{-(s+ct)^2}d\xi}
+\end{displaymath}
+\vspace{1em}
+\section{Computertomographie}
+\subsection*{Röntgentomographie}
+Die zufällige Entdeckung der Röntgenstralung am 8. November 1895 revolutionierte die Medizin. Es ist ab sofort möglich die interne Struktur eines körperlichen Teils zu rekonstruiert ohne ihn zu schneiden oder zu zerstören. Jedoch bestanden die Rekonstruktionen aus Überlagerungen der verschiedenen durch Röntgenstrahlung durchgeläuften Abschnitten, also waren Rekonstruktionen von Abschnitten mit wenigen Elementen und unterscheidbaren Dichten brauchbar. Diagnostiken von Kopf- oder Abdomensprobleme hängten damals meist von dem Vermögen und Interpretation der Radiologen ab. Die neuronale Chirurgie war meist nur mit klinischen Symptomen der Patienten ein Rätselspiel.
+\begin{figure}[H]
+\centering
+\fbox{\includegraphics[width=0.9\linewidth]{bilder/tomography3.png}}
+\caption{Vegleich Röntgen-Scan und CT-Scan}
+\end{figure}
+Der aus Südafrika theoretische Physiker Allan MacLead Cormack interessierte sich über der Abmessung von Absorbtionen von verschiedenen Gewebe und Problem der Rekonstruktion von Röntgenprojektionen. Er löste das Problem theoretisch, dann experimentel und veröffentlichte ohne Einfluss von Radons Arbeit "Represetnation of a function by its line integrals". Es war aber der englische elektrotechnicker Godfrey Newbold Hounsfield, der den erste CT-Scanner weder mit Einfluss von Radon noch von Cormack erfand. Seine Idee war eine Reihe von 160 sukzessive Projektionen von den ersten 180 positive Winkel abzumessen, d.h insgesamt 160x180 Abmessungen. Die Daten werden zu einem Rechner gesendet, der mit der ART Methode die Rekonstruktion nach 2.5 Stunden zurücklieferte. \\
+Das Gebiet der Computertomographie wurde von Cormacks Arbeit gegründet und bezeichnet das rechnerische Verarbeiten von tomographisch erhaltenen Daten. Die Tomographie ist eine Methode aus der Radiologie zur Darstellung der internen Strukture von körperlichen Teilen mit Wellen. \\
+\vspace{1em}
+Lassen wir einen monoenergischen Röntgenstrahl durch einen homogenen Objekt. Die Abwächung des Strahles kann wie folgt modelliert werden: 
+\begin{equation}\label{eq:xraytomographie}
+\dot{I} = -\mu{I}
+\end{equation}
+mit Anfangsbedingung $\dot{I}(x_0) = I_0$ und $I(x_0) = 0$.
+\begin{displaymath}
+\begin{split}
+\frac{dI}{dx} &= -\mu{I} \\
+\frac{dI}{I} &= -\mu{dx} \\
+\frac{d}{dx}\log(I) &= -\mu{dx}\\
+\int_{x_0}^{x}{\frac{d}{dx}\log(I)} &= -\int_{x_0}^{x}{\mu{dx}} \\
+\log{\frac{I}{I_0}} &= -\mu{x} \\
+I &= I_0e^{-\mu{x}}
+\end{split}
+\end{displaymath}
+wobei $\mu$ der Linearabsorptionskoeffizient bezeichnet. \\
+Strahlt man $I$ durch mehrere Schichten $x_1,\dots$, so erhalten wir 
+\begin{displaymath}
+I = I_0e^{-\mu_1 -\mu_2-\dots} = I_0\exp\left(-\sum{\mu_ix_i}\right)
+\end{displaymath}
+Ist $\mu_i$ (stückweise) stetig, so können wir die folgende Darstellung verwenden:
+\begin{equation}
+\frac{I}{I_0} = \exp\left(-\int_{L}{\mu(x)dx}\right)
+\end{equation}
+Der Wert einer einzigen Projektion erhalten wir durch
+\begin{equation}
+P = -\log\left(\frac{I}{I_0}\right) = \int_{L}{\mu(x,y)ds}
+\end{equation}
+und wird können durch den ganzen Objekt projektieren, indem den Winkel $\phi$ und den Abstand $p$ der Projektion ändern. Die resultierte Gleichung entspricht die Radon Transformation von $\mu$
+\begin{equation}
+P(p,\phi) = \int_{L}{\mu(x,y)ds}
+\end{equation}
+
+\begin{figure}[H]
+	\centering
+	\def\svgscale{0.7}
+	\includemysvg{svg/tomography1}
+	\caption{Röntgenstral durch ein Gebiet entlang $L$}
+\end{figure}	
+
+\begin{figure}[H]
+	\centering
+	\def\svgscale{0.7}
+	\includemysvg{svg/tomography2}
+\caption{Quelle und Detektor bewegen sich zusammen, damit der Strahl das ganze Gebiet durchtritt}
+\end{figure}	
+
+
+\subsection*{Praktische Inversion Algorithmen}
+In den vergangenen Jahren würden zahlreiche Studien durchgeführt um bessere Methoden, d.h rechnerisch effizienter, mit wenigen Einschränkungen zur Inversion der Radon Transformation. Diese Methoden können in vier Kategorien unterteilt werden:
+\begin{enumerate}
+\item Direkte Fourier Methoden
+\item Zeitbereich Konvolution und Frequenzbereich Filterung
+\item Iterativ
+\item Reihen Methoden und orthogonale Funktionen
+\end{enumerate}
+
+\subsubsection{Zentralschnitt Theorem}
+Das Zentralschnitt Theorem gehört zu den Direkten Fourier Methoden Algorithmen und basiert sich auf die Beziehung Radon-Fourier Transformation. Das Theorem würde in Bracewell in 1956 veröffentlichen Arbeit "Strip Integration in Radio Astronomy" mit Anwendung auf Radioastronomie. Das Theorem ist eine spezial Version der Beziehung in \eqref{equation:fourierradon}. In Operatorform: 
+\begin{displaymath}
+\mathscr{F}_2f = \mathscr{F}_1\mathscr{R}f = \mathscr{F}_1\check{f}
+\end{displaymath}
+
+Wir merken, dass diese Beziehung eine Interpolation von rechteckwinkligen auf polare Koordinaten und erlaubt die Anwendung der schnellen Fourier Transformation (FFT) die Radon Transformation sehr effizient zu berechnen. Dieses Theorem besagt also dass, eine einzelne Projektion von $f$ in einer festem Winkel $\phi=\Phi$ $\check{f}_\Phi(p)$ den selben Wert wie ein Schnitt an den selben Winkel $\Phi$ der zwei dimensionalen Fourier transformatierte von $f$ hat.
+\begin{displaymath}
+\mathscr{F}_2f(x,y) = \tilde{f}(k_x, k_y)
+\end{displaymath} 
+Nach Interpolation, ergibt:
+\begin{displaymath}
+\tilde{f}(k, \Phi) = \title{\check{f}}_\Phi(k)
+\end{displaymath}
+wobei $k= (k_x^2 + k_y^2)^{1/2}$ und $\phi = tan^{-1}(k_y/k_x)$ für einen festen Winkel $\Phi$.
+
+\subsubsection{Rückprokjetktion und gefilterte Rückprojektion}
+Sei $\xi = (\cos{\phi}, \sin{phi})$ ein Einheitsvektor und $\psi(t, \xi)$ eine beliebige Funktion wobei $t=\xi.x = x\cos{\phi} + y\sin{\phi}$. Die Rückprojektion operator $\mathscr{B}$ (R steht für den englischen Backprojektion) ist definiert durch 
+\begin{equation}
+\mathscr{B}\psi = \int_0^\pi{\psi(x\cos{\pi} + y\sin{\phi}, \xi)d\phi}
+\end{equation} 
+oder 
+\begin{equation}
+[\mathscr{B\psi}(x,y)] = \int_0^\pi{\psi(x\cos{\pi} + y\sin{\phi}, \xi)d\phi}
+\end{equation}\label{equation:3.2}
+oder in Polarkoordinaten $(r, \phi)$
+\begin{equation}\mathscr{B\psi}(r,\theta) = \int_0^\pi{\psi(r\cos(\theta - \phi), \phi)d\phi} 
+\end{equation}
+wobei $x=r\cos{\theta}$ und $y=r\sin{\theta}$.
+Die Hauptidee der Rückprojektion ist $\psi(p, \phi)$ mit der Projektion $\check{f}(p, \phi)$ zu identifizieren, dann für fixe Winkel $\phi$ die Rückprojektion an der Stelle $(x, y)$ ist gegeben durch die Summe über allen Werte $\check{f}(p, \phi)$ multipliziert mit $d\phi$, wenn $p=x\cos{\phi} + y\sin{\phi}$. Wenn die $\phi$-Rückprojektion $f(x\cos{\phi} + y\sin{\phi})$ für alle $\phi$ bekannt ist, so ergibt sich die vollständige Ruktransformation durch Intergration über $\phi$ wie in \eqref{equation:3.2}.\\
+Eine Beziehung mit dem Adjungiert $\mathscr{R}^\dagger$ von $f$ erkennt man, wenn man annimmt, dass wenn $\psi = \check{f}$, dann gilt $\psi(-t, -\xi) = \psi(t, \xi)$ und 
+\begin{displaymath}
+\mathscr{B}\psi = \frac{1}{2}\int_0^{2\pi}{\psi(\xi.x, \xi)d\phi} = \frac{1}{2}\mathscr{R}^\dagger\phi
+\end{displaymath}
+Also
+\begin{equation}
+\mathscr{R}^\dagger = 2\mathscr{B}
+\end{equation}
+\begin{figure}[H]
+	\centering
+	\def\svgscale{0.7}
+	\includemysvg{svg/backproject_1}
+\caption{Rückprojektion und Gefilterte Rückprojektion}
+\end{figure}	
+
+
+
+\subsubsection*{Iterative Verfahren}
+Es existieren viele Iterative Verfahren zur Rekonstruktion. Die Hauptidee besteht darin, eine lineare Gleichung der Form:
+\begin{equation}
+Ax = b
+\end{equation}
+zu lösen wobei $A \in \mathbb{R}^{mxm}$ quadritische Matrix ist, $x, b \in \mathbb{R}^m$.\\
+Nehmen wir an, dass das zu rekonstruieren Objekt in einem Quadrat $F_{IJ}$ passt, der in kleinen Quadraten (Pixels), jeder an der Stelle $(I,J)$, zerlegt werden kann.\\
+Die $i$-te Projektion um den Winkel $\phi_j$ entspricht der Summe der Pixels entlang der Diagonale mit Gewichten $W_{IJ}$. Im Zeichen:
+\begin{equation}
+P_{i,\phi_j} = \sum_{I=1}^{m}\sum_{J=1}^{m}{W_{IJ}(i, \phi_j)F_{IJ}}
+\end{equation}
+Die Gewichte können unterschiedlich gewählt werden. Eine einfache Methode die $W_{IJ}$ so zu wählen, dass $0 < W_{IJ}(i,\phi_j) < W_{I-1, J-1}(i,\phi_j)$. \\
+
+\begin{figure}[H]
+	\centering
+	\def\svgscale{0.8}
+	\includemysvg{svg/iterativ_1}
+\caption{Projektion für einen fixen Winkel}
+\end{figure}
+
+Wir erhalten ein System von linearen Gleichungen:
+\begin{displaymath}
+\begin{split}
+P_{11} &= \sum_{I,J}{W_{IJ}(1, 1)F_{IJ}} \\
+\vdots\\
+P_{m1} &= \sum_{I,J}{W_{IJ}(m,1)F_{IJ}}\\
+\vdots\\
+P_{mk} &= \sum_{I,J}{W_{IJ}(m,k)F_{IJ}}
+\end{split}
+\end{displaymath}
+oder in Matrixform:
+\begin{displaymath}
+A = 
+\begin{pmatrix}
+W_{11}(11)& W_{12}(11)& \cdots& W_{mm}(11)\\
+\vdots& \vdots& & \vdots\\
+W_{m1}(m1)& W_{12}(m1)& \cdots& W_{mm}(m1)\\
+\vdots& \vdots& & \vdots\\
+W_{mk}(mk)& W_{12}(mk)& \cdots& W_{mm}(mk)
+\end{pmatrix}
+\in \mathbb{R}^{m.k\mathtt{x}m.m}
+\end{displaymath}
+\begin{displaymath}
+B = 
+\begin{pmatrix}
+P_{11} \\
+\vdots \\
+P_{m1} \\
+\vdots \\
+P_{mk}
+\end{pmatrix}
+\in \mathbb{R}^{m.k}
+\end{displaymath}
+und 
+\begin{displaymath}
+X = 
+\begin{pmatrix}
+F_{11} \\
+F_{12} \\
+\vdots \\
+F_{mm}
+\end{pmatrix}
+\in \mathbb{R}^{m.m}
+\end{displaymath}
+Wenn die Winkel so gewählt sind, dass $m=k$, so wird die Matrix $A$ quadratisch. \\
+\vspace{1em}
+Obwohl die ersten CT-Scanner ein iteratives Verfahren zur Inversion verwendeten, haben sich näschten schon ab mitte des 20. Jahrhunderts zu einem gefilterten Rückprojektion entschieden. Dies liegt an der Tatsache, dass Rechner damals noch sehr rechnerisch unstark waren und verfügen über sehr kleinem Speicherplatz. Jedoch mit der Günstigkeit von Computerspeicher in den letzten Jahren treten Iterative Verfahren Algorihmen  
+erneut auf. Iterative Verfahren sind auf einer Vielerei von Problemen mit regulären numerischen Verhahren anwendenbar, jedoch benötigt mehr rechnerische Resourcen. Außerdem könnte es vorkommen, dass das lineare Gleichungssystem $AX = B$ keine eindeutige Lösung besitzt.
+\vspace{1em}
+\section{Optik}
+Optische Interferometrie bezeichnet in der Physik Messmethoden zur Bestimmung von optischen Weglänge Abweichungen und Brechnungsindexsveränderungen durch Überlagerung oder Interferenz von Wellen in optischen Durchsichtlichen Objekten. \\
+Geräte, die zu diesem Zweck dienen heißen Interferometer. Die meistens Interferometern verwenden die holographische Interferometrie, d.h der interferometrische Vergleich von Wellen, von denen mindesten eine holographisch rekonstruiert würde.\\
+ Interferometer sind in der Industrie von besonderen Wichtigkeit, da sie mit Nanometer-Genauigkeit die Länge und Form von optischen Objekten abmessen können. Sie sind in der Tat die Instrumente mit der höchsten Messgenauigkeiten in Existenz. \\
+Der Brechnungsindex ist das Verhältnis der Vakuumlichtgeschwindigkeit zur Ausbreitungsgeschwindigkeit des Lichts in einem Medium. Sie liefert Information über einige internen Eigenschaften über das Medium, u.a die Massendichte und Temperature von Flüssigkeiten und Gase, die Konzentrationen von chemischen Substanzen in Reaktionsgas und Zustand der mechanischen Spannung von durchsichtigen Körpern. \\
+Das Ziel des Abschnittes ist herauszufinden, wie die Radon Transformation hilfsreich sein kann, um den Brechnungsindex eines Objekts zu finden.
+
+\begin{figure}[H]
+\vspace{2em}
+\centering
+\begin{subfigure}{.5\textwidth}
+\centering
+\def\svgscale{0.4}
+\includemysvg{svg/optic_img1}
+\caption{Darstellung}
+\label{fig:sub1}
+\end{subfigure}%
+\begin{subfigure}{.5\textwidth}
+\centering
+\fbox{\includegraphics[width=0.9\linewidth]{bilder/michelson_Interferometer.jpg}}
+\caption{Einfaches Modell}
+\label{fig:sub2}
+\end{subfigure}
+\caption{Michelsons Interferometer}
+\vspace{2em}
+\end{figure}
+Da bei mehrfarbigen bzw. polychrome Lichten, der Laufweg von der Wellenlänge abhängt, was zur Dispersion führt, wie die Dispersion nach Wellenlänge einer weißen Licht durch ein Prisma, betrachten wir einfarbige bzw. monochrome Lichte. \\
+Die Wellenlänge eines Lichtstrahles entspricht:
+\begin{equation}\label{eq:wellenlaenge}
+\phi(x,y) = \int_{Linie}{n(x,y,z)dz}
+\end{equation}
+wobei $n$ den Brechungsindex bezeichnet. \\
+Für eine optische Welle, die komplexe Amplitude in der $z=0$-Ebene lautet
+\begin{equation}
+\mathsf{U}(x,y) = a(x,y)e^{-ik\phi(x,y)}
+\end{equation}
+wenn $a(x,y)$ die relle Amplitude und $k = 2\pi / \lambda$ für $\lambda$ die Wellenlänge. \\
+In einem typischen holographischen Problem wird die Wellen in zwei geteilt: die eine strahlt über einem Objekt:
+\begin{equation}\label{eq:komplexamplitude}
+\mathsf{U}_o = a(x,y)e^{-ik\phi_o(x,y)}
+\end{equation} 
+und die andere ist die Referenzwelle:
+\begin{equation}
+\mathsf{U}_r = a(x,y)e^{-ik\phi_r(x,y)}
+\end{equation}
+Ein Hologramm wird erzeugt, indem zwei or mehrere Wellen von Laser Lichten aus verschiendenen Richtungen auf einen holographische Fläche ankommen. In der holographischen Interferometrie wird auf dem holographischen Fläche zwei mal rekodiert. Zunäscht unter unter normalen Zustand des Objekts mit uniforme Brechnungsindex $n_0$, dann unter Stress mit variablen Brechnungsindex $n(x,y)$. \\
+Die komplexe Amplitude in dem ersten Fall entspricht \eqref{eq:komplexamplitude} mit
+\begin{equation}
+\phi_o = \int_{Linie}{n_o}dz
+\end{equation}
+und in dem zweiten Fall
+\begin{equation}
+\phi = \phi_o + \Delta\phi
+\end{equation}
+wobei $\phi$ wie in \eqref{eq:wellenlaenge}. Somit
+\begin{equation}
+\Delta\phi(x,y) = \int_{Linie}{\left[n(x,y,z) - n_o\right]dz}
+\end{equation}
+Wird das Hologramm mit der Referenz Welle $\mathsf{U}_r$ geleuchtet, so erhält man $\mathsf{u}_0$ und $\mathsf{U}$.Der Glanzmuster dieser Wellen ist gegeben durch:
+\begin{equation}
+I(x,y) = |\mathsf{U}_o - \mathsf{U}|^2 = I(x,y) = 2(I + \cos(k\Delta\phi(x,y)))
+\end{equation}
+für $a = 1$.
+Der Interferogramm ist die visuelle Darstellung der Interferenz Streifen und kann direkt auch photographisch nachgelesen werden. Das Interferogram besteht aus Streifen verschiedener Farben: Weiße Streifen kommen vor, wenn
+\begin{equation}
+\Delta\phi(x,y) = \lambda\mathscr{N}(x,y)
+\end{equation}
+und $\mathscr{N}$ natürliche Zahl ist, d.h $\mathscr{N} = 0, 1, 2, \dotsc$ bei weißen Streifen oder $\mathscr{N} = 0.5, 1.5, \dotsc$ bei schwarzen. Für Farben, zwischen Weiß und Scharz wird eine Interpolation verwendet. \\
+\textbf{Beziehung zur Radon Transformation}\\
+Um die Beziehung zur Radon Transformation zu sehen, nehmen wir an dass, der Strahl parallel zur $y$-Achse, statt die $z$-Achse sei.
+\begin{equation}
+\lambda\mathscr{N}(x,y) = \int_{Linie}(n(x,y,z) - n_o)dy
+\end{equation}
+Betrachten wir die Ebene senkrecht zur $z$-Achse. Da $z$ konstant ist, können wir folgendes schreiben:
+\begin{equation}
+\lambda\mathcal{N}(x) = \int_{linie}{[n(x,y) - n_o]dy}
+\end{equation}
+Schließlich, für Strahlen beliebiger Winkel $\phi$ zur $x$-Achse folgt:
+\begin{equation}
+\check{f}(p, \phi) = \lambda\mathcal{N}(p, \phi) = \int\int{f(x,y)\delta(p-x\cos\phi - y\sin\phi)dxdy}
+\end{equation}
+wobei $f(x,y) = n(x,y)-n_o$. 
+Das Problem, das Streifenmuster der $I(x,y)$ bzw. $I(p, \phi)$ eines interferometrischen oder holographische Interferometer für $\phi \in [0, \pi]$ zu finden entspricht die Lösung der Rücktransformiete der Radon Transformation der Differenz des gestressten Objekt mit deren des Objektes im Normalenzustand.   
+\pagebreak
+
+\appendix
+\chapter{Anhang}
+\pagebreak
+
+
+\section{Biographie von Johann Radon}
+\begin{center}
+\vspace{2em}
+\fbox{\includegraphics[scale=0.5]{bilder/radon.jpeg}}
+\large
+\\Johann Radon
+\\(1887-1956)
+\vspace{2em}
+\end{center}
+Wie wir gesehen haben, basieren sich viele Gebiete der Wissenschaft auf Johann Radons 1917 Arbeit. Die Neuentdeckungen in Laüfe der Jahren verdeutlichen die Wichtigkeit einer allgemeinen mathematischen Formel, Funktionen aus ihren Projektionen zu finden, wofür er zu verdanken sei. \\
+\vspace{1em}
+Johann Radon wurde am 16. Dezember 1887 in Tetschen (jetztige Decin) an der Elbe, im Norden Tschechiens geboren. Seine Eltern waren der suddeutsche Buchhalter des dortigen Sparkasse Anton Radon und dessen zweite aus Thürigen stammenden Frau Anna, geboren Schmiedeknecht zu denen er enziger Sohn neben seinen schon aufgewachsenen Halbschwestern war. Johann war ein guter Schüler. Wegen seiner guten Schulerfolg schloß er die Volkschule in vier Jahren anstatt die üblichen fünf. In 1905, 18 Jahre alt, begann er das mathematische Studium in Wien, neben wechem er Vorlesungen in der Physik, Astronomie, Philosophie, Psychologie, Musikwissenschaftten und Chemie hörte und promovierte am 18. Februar 1910 unter der Betreuung von Gustav Escherisch mit einer Arbeit in der Variationsrechnung, am 11 Juni 1919 legte er auch die Lehramstprüfung für die Fächer Mathematik und Physik ab. \\
+Damals waren Göttigen und Paris die Weltzentren der Mathematik und dank eines Stipendiums könnte er in Göttigen Vorlesungen von mathematischen Prominenten: Felix Klein, David Hilbert und Hermann Weylen hören. Ab dem 1. April 1911 arbeitete er als Assistent bei Heinrich Tietze an der deutschen Universität in Brünn, ein Jahr später bei Emammuel Gzuber an der technischen Hochschule in Wien. Von dem obligatorischen Militärdienst wurde er wegen seiner starken Kurzsichtlichkeit befreit und könnte in 1914 an der Universität Wien mit der Arbeit "Theorie und Anwendungen der absolut additiven Mengenfunktion" erschienen in Sitzungber. \textit{Kaiserl. Akad. Wiss. Wien, Math, Naturw. Kl. 122} (1913) 1295-1436 habilitieren. Nach der Habilitation war er  bis 1919 als Assistent bei Heinrich Tietze an der Technischen Schule in Brünn, bei Emmmanuel Gzuber an der Hochschule in Wien tätig.\\
+Johann Radon heiratete seine Cousine Marie Rigele in 1916. Von der Ehe bekommen sie vier Kinder, nämlich Wolfgang, Hermann, Ludwig und eine Tochter Brigitte, respektiv am 27. Juni 1917, 15 Juni 1918, 11. Oktober 1919 und 18. März 1924. Wolfgang starb 12 Tage nach seinem Geburt wegen der damals herrschenden Hungersnot. Hermann starb in 1939 nach einer längjährigen Erkrankung an Polyserositis, Ludwig in 1943 an den Folgen einer Verwundung in Russland während seiner Militärdienst. Brigitte studierte Mathematik und heiratete den Wiener Mathematiker Erich Bukovics.\\
+Im Jahr 1917 veröffentlichte Johann Radon seiner Arbeit "Über die Bestimmung von Funktionen durch ihre Integralwerte längs gewisser Mannigfaltigkeiten" erschienen in \textit{Ber. Math.-Phys. Sächs- Akad. Wiss. Leipzig} \textbf{69}, (1917) 262-277, den ich die Ehre hatte in meiner Arbeit zu verwenden. In 1919 wurde er zum Titularprofessor an der Universität Wien und auf Vorschlag von Wilhelm Blaschke zum Professor an die neugegründete Universität Hamburg. Seine kleine Familie und er zogen in 1922 nach Greifswald wo er als ordentlicher Professor Nachfolger von Felix Hausdorff wurde und in 1925 nach Erlangen als Nachfolger von Heinrich Franz Friedrich Tietze bis 1928. Letzendlich zog die Familie nach Breslau in Herbst 1928 um Adolf Kaisers Nachfolger zu werden. Nach einem Jahr in Breslau  wurde Johann einen in Leipzig Lehrstuhl als Wilhelm Wirtingers Nachfolger angeboten, den er ablehnte, weil er eine große Aufgabe darin sah, das mathematische Institut der Breslauer Universität aufzubauen. \\
+Die fünfkopfige Familie erlebte ein sehr wohles Leben in Breslau. Johann bildete neue Kontakte mit seinen Mitbewohnern und anderen Professoren der Universitäz. Sie unterhielten diverse Aktivitäten wie das gemeinsame Spielen von Musik und Wanderungen abends und am Wochenende. Alles änderte sich nach dem Tod seines Sohnes Hermann. Drei Tage nach dem Verlust seines Sohnes war Johann sehr krank und mußte sich einer Operation unterziehen. Er konnte gerettet werden, aber war viele Wochen im Krankenhaus und das Leid verzögerte seine Heilung.\\
+Die Familie mußte bevor der Belagerung der Stadt durch den herannahenden russichen Truppen Breslau mit Schwierigkeit plötzlich verlassen. Es war nach einem Zwischenstopp im Schloss Schönburg in Wechselburg nahe Leipzig konnten sie in Innsburg bei einer Schwägerin unterkommen. Bevor die Abfahrt nach Innsburg sendete Johann Radon einen Brief an Leopold Vietoris zur Ankundigung nach einer möglichen Stelle an der Innsbrucker Universität, zu der Vietoris zustimmte. Er begann gleich nach der Ankunft mit den Vorlesungen. Nach zwei Wochen war der Krieg vorbei, jedoch nicht das alltägliche schwerige Leben. Im Herbst 1945 hatte die französische Besatzungsmacht die Stelle der Amerikaner übernommen und öffnete in kurzer Zeit Theater und Universität wo Johann als Gast Professor arbeiten könnte. Im Oktober 1946 wurde er zum Professor am Mathematischen Institut der Wiener Universität ernannt, Dekan im Studienjahr 1951/1952, 1954/1955 Rektor, dann erhielt er eine Stelle als Sekretär der mathematischen Wissenschaftlichen Klasse, zu der er sich gefreut hat. Diese Tätigkeit übte er aus, bis seinem Tod am 25. Mai 1956 nach einer fünfmonatigen Krankheit.\\
+Johann Radon war in ersten Linie Geometriker und Analytiker. Er leistete Beiträge in der Variationsrechnung, Konvexe Geometrie, Radontransformation, Maß- und Integrationstheorie und Matrizentheorie.\\
+Das Hauptresultat seiner Arbeit "Über die Bestimmung von Funktionen durch ihre Integralwerte längs gewisser Mannigfaltigkeiten" aus dem Jahr 1917 geht es, wie wir gesehen haben, darum aus Linenintegralen unbekannten Flächen zu rekonstruieren. Ein Anwendungsbeispiel ist die bildliche Rekonstruktion von köperlichen Organen in der Medizin. In der Arbeit "Theorie und Anwendungen der absolut additiven Mengenfunktion" aus dem Jahr 1913 hat sich Radon u.a. mit der Frage der Verallgemeinerung der Lebesgueschen Ideen von der Zahlengeraden auf höhere Dimensionen befasst. Der Satz von Radon-Nikodym gibt darüber Auskunft, wann ein (signiertes) Maß durch das Lebesgue-Integral einer Funktion $f$ darstellbar ist, und ist sowohl für die Maß- als auch die Wahrscheinlichkeitstheorie von zentraler Bedeutung.\\  
+\vspace{1em}
+Johann Radon bleibt also wegen seiner Arbeit ein wichiger Mitwirkender der heutigen Wissenschaft.
+Aus guten Gründen wurde im 2003 das RICAM (Johann Radon Institute for Computational and Applied Mathematics) von Heinz W. Engl. in Österreich gegrundet. Es fokusiert auf gründlegenden Forschungen in der angewandeten Mathematik und hilft zur Unsterblichkeit des Radon Namen.
+\pagebreak
+
+
+\section{Diskrete Radon Transformation}
+Wie wir in Abschnitt () gesehen haben, existieren viele Algorithmen, um eine Funktion mit Kenntnis ihrer Projektionen zu rekonstruieren. Wir werden im Folgenden eine Version des Filtered Backprojection Algorithmus betrachten. Gründe dafür sind nicht nur seine rechnerische Effizienz und Genauigkeit, sondern auch weil sie neben Iterative Verfahren Algorithmen, die meist verwendeten in der Medizin ist. Dafür benötigen wir folgenden Hilfssatz:
+
+\subsubsection*{Hilfssatz: Das Nyquist-Shannon-Abtasttheorem}
+Das Nyquist-Shannon-Abtasttheorem besagt, dass wenn eine stetige Funktion (oder Signal) $x(t)$ bandbegrenzt mit Bandbreite $\nu_b$ (d.h die Fourier Transformierte von $x(t)$ (z.b $\tilde{x}(\nu)$) verschwindet für $|\nu| > v_b$) ist, dann kann die Funktion eindeutig aus seinen Probedaten bestimmt werden, wenn die Probe mit $\nu_0$ Probe pro Zeiteinheit mit $\nu_o \geq 2\nu_b$ gemessen sind. Falls $t$ in Sekunden gemessen wurde, dann ist die Bandbreie $\nu_b$ in Hertz. Der maximale Probenabstand $\Delta{t}$ ist gegeben durch $\Delta{t} = \tau = 1 / 2\nu_b$. Die Frequenz $1/\tau = 2\nu_b$ bezeichnet die NyquistFrequenz. Von den Proben erhält man $x(t)$ durch 
+\begin{equation}
+x(t) = \sum_{k=-\infty}^{\infty}{x\left(\frac{k}{2\nu_b}\right)\frac{\sin\left(2\pi\nu_b\left(t - \frac{k}{2\nu_b}\right)\right)}{2\pi\left(t-\frac{k}{\nu_b}\right)}}
+\end{equation}
+\\Setzen wir aus Einfachheitsgrünen $\check{f}_\phi(p) = \check{f}(p, \phi)$, wobei $f$ die Voraussetzungen der Radon Transformation erfüllt, als die Radon Transformation bzw. Projektion von $f$ und sei seine Fourier Transformierte gegeben durch:
+\begin{displaymath}
+F_\phi(q) = \int_{-\infty}^{\infty}{\check{f}_\phi(p)e^{-i2\pi{q}p}dp}
+\end{displaymath}
+Mit () kann man f wie folgt rekonstruiert werden:
+\begin{equation} \label{equation1}
+f(x,y) = \int_{0}^{\infty}{Q_\phi(x\cos\phi + y\sin\phi)d\phi}
+\end{equation}
+wobei:
+\begin{equation} \label{equation2}
+Q_\phi(s) = \int_{-\infty}^{\infty}{F_\phi(q)|q|e^{i2\pi{s}q}dq}
+\end{equation}
+Wir wollen jetzt den obigen Hilfssatz anwenden und merken, dass $p$ eine Länge darstellt und $q$ seine Umkehrung. $s$ ist genauso wie $p$ bezeichnet die Länge. Obwohl das Integral \eqref{equation2} über alle q läuft, existiert in der Praxis ein $W \in \mathbb{R}$, so dass für $|q| > W > 0$, unnötige Werte liefert. D.h für die praktische Anwendungen kann als bandbegrenzte Funktion mit Bandbreite $W$ betrachtet werden. \\
+Anwendung des Nyquist-Shannon Theorems mit $p$ als Variable der Zeit und $q$ der Frequenz auf $\check{f}$ liefert
+\begin{equation}
+\check{f}_\phi(p) = \sum_{l=-\infty}^{\infty}{\check{f}_\phi\left(\frac{l}{2W}\right)\frac{\sin{2\pi{W}\left(p-\frac{1}{2W}\right)}}{2\pi{W}\left(p-\frac{1}{\pi}\right)}}
+\end{equation}
+Eine Fourier Transformation auf p ergibt
+\begin{equation}\label{equation3}
+F_\phi(q) = \frac{1}{2W}\sum_{l=-\infty}^{\infty}{\check{f}_\phi\left(\frac{l}{2W}\right)e^{-i2\pi{q}(l/2W)}\Pi\left(\frac{q}{2W}\right)}
+\end{equation}
+wobei nach \cite{bracewellfourierandapplication} Bracewell definiert
+\begin{displaymath}
+\Pi(x) = \begin{cases}
+	1& \text{ falls } |x| < \frac{1}{2} \\
+	0& \text{ falls } |x| > \frac{1}{2}
+\end{cases}
+\end{displaymath}
+Wir mussen jetzt annehmen, dass die Projektion mit $N+1$ Proben von $\check{f}_\phi$ repräsentiert werden, wobei $N$ beliebig gewälte gerade Zahl (je größer N ist, desto besser ist die Eindeutigkeit, somit auch die Rekonstruktion).\\
+\eqref{equation3} wird jetzt:
+\begin{equation}
+F_\phi(q) = \frac{1}{2W}\sum_{l=-N/2}^{N/2}{\check{f}_\phi\left(\frac{l}{2W}\right)e^{-i2\pi{q}\left(l/2W\right)}\Pi\left(\frac{q}{2W}\right)}
+\end{equation}
+Aus $\Pi(x) = 0$ für $|x| > \frac{1}{2}$ folgt $\Pi(\frac{q}{W}) = 0$ für $|q| > W$. Im Intervall $-W<q<W$ nehmen wir an, dass $F_\phi(q)$ auf äquidistanten Punkten $q=2m\frac{2W}{N}$ mit $m = \frac{-N}{2},\dotsc,0,\dotsc,\frac{N}{2}$ ausgewertet ist. Dies ergibt:
+\begin{equation}
+F_\phi\left(m\frac{2W}{N}\right) = \frac{1}{2W}\sum_{l=-N/2}^{N/2}{\check{f}_\phi\left(\frac{l}{2W}\right)e^{-i2\pi(ml/N)}}
+\end{equation}
+Wir erhalten eine Gleichung in der Diskrete Fourier Transformation (DFT) Form, die mit den (sehr effizienten) Fast Fourier Transformierte Methoden berechnet werden kann. Ferner sehen wir, dass
+\begin{displaymath}
+\begin{split}
+Q_\phi(s) &= \int_{-W}^{W}{F_\phi(q)|q|e^{i2\pi{s}q}dq} \\
+&= \frac{2W}{N}\sum_{m=-N/2}^{N/2}{F_\phi\left(m\frac{2W}{N}\right)\left|m\frac{2W}{N}\right|e^{i2\pi{s}m(2W/N)}}
+\end{split}
+\end{displaymath}
+Werten wir $Q_\phi(s)$ an der Stellen von p, wo die Projektionen erhalten würden:
+\begin{equation}
+Q_\phi\left(\frac{k}{2W}\right) \simeq \left(\frac{2W}{N}\right)\sum_{m=-N/2}^{N/2}{F_\phi}\left(m\frac{2W}{N}\right)\left|m\frac{2W}{N}\right|e^{i2\pi(mk/N)}
+\end{equation}
+wobei $k = -N/2,...,0,...,N/2$. Also $Q_\phi$ ist durch eine inverse DFT approximiert. \\
+Da höhere Frequenzen öfter als Pertubation assoziiert sind, kann das Ergebnisresultat noch verbessert werden, indem $F_\phi[m(2W/N)]|m(2W/N)|$ mit einer Filterfunktion multipliziert wird.  $Q_\phi$ kann also zu
+\begin{equation}
+Q_\phi\left(\frac{k}{2W}\right) = \frac{2W}{N}\sum_{m=-N/2}^{N/2}{F_\phi\left(m\frac{2W}{N}\right)\left|m\frac{2W}{N}\right|H\left(m\frac{2W}{N}\right)e^{i2\pi(mk/N)}}
+\end{equation}
+modizifiert werden, wobei $H[m(2W/N)]$ die Filterfunktion bezeichnet. \\
+Schließlich erhalten wir $f$ durch die diskrete Version von \eqref{equation1} und $Q_\phi$
+\begin{equation}
+f(x,y) \simeq \frac{\pi}{K}\sum_{l=1}^{K}{Q_{\phi_{l}}(x\cos\phi_l + y\sin\phi_l)}
+\end{equation} 
+Die Winkel $\phi_l$ mit $l = 1,2,...,K$ sind diejenige von denen die Projektionen $\check{f}_\phi(p)$ bekannt sind.
+\pagebreak
+
+\section{Einige Sinograme}
+Ein Sinogram ist die visuelle Darstellung der Radon Transformation eines Objektes. In der Matrizendarstellung, bezeichnen die Zeilen die Entfernung des Strahls zum Ursprung und die Spalten die Winkel.
+Folgende sind einige Sinograme, die mit dem beigefügten Programm erzeugt wurden. 
+
+\begin{figure}[H]
+\vspace{3em}
+\centering
+\begin{subfigure}{.5\textwidth}
+\centering
+\fbox{\includegraphics[width=0.9\linewidth]{bilder/radon.jpeg}}
+\caption{Originales Bild}
+\label{fig:sub1}
+\end{subfigure}%
+\begin{subfigure}{.5\textwidth}
+\centering
+\fbox{\includegraphics[width=0.9\linewidth]{bilder/file1.png}}
+\caption{Sinogram}
+\label{fig:sub2}
+\end{subfigure}
+\caption{Sinogram eines Bildes von Radon}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{.5\textwidth}
+\centering
+\fbox{\includegraphics[width=0.9\linewidth]{bilder/800px-SheppLogan_Phantom.png}}
+\caption{Originales Bild}
+\label{fig:sub1}
+\end{subfigure}%
+\begin{subfigure}{.5\textwidth}
+\centering
+\fbox{\includegraphics[width=0.9\linewidth]{bilder/logan.png}}
+\caption{Sinogram}
+\label{fig:sub2}
+\end{subfigure}
+\caption{Sinogram des Shepp-Logan Phantoms}
+\end{figure}
+Das Shepp-Logan Phantom Bild wurde erst in Larry Shepps und Benjamin F. Logans Arbeit \cite{bib:shepplogan} (Seite: 34) als Testdatei für ihre Algorithmen verwendet. Das Bild sollte einen menschlichen Kopft darstellen und wird seitdem als Standard Testdatei für Bildrekonstruktion Algorithmen benutzt.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{.5\textwidth}
+\centering
+\fbox{\includegraphics[width=0.9\linewidth]{bilder/ct_annotation_09.jpg}}
+\caption{Originales Bild}
+\label{fig:sub1}
+\end{subfigure}%
+\begin{subfigure}{.5\textwidth}
+\centering
+\fbox{\includegraphics[width=0.9\linewidth]{bilder/ct.png}}
+\caption{Sinogram}
+\label{fig:sub2}
+\end{subfigure}
+\caption{Sinogram eines Abdomens}
+\end{figure}
+Durch sukzessive zwei dimensionalen Radon Transformation, wird in der Medizin die Strukture eines Organs oder Teilkörper dargestellt.
+
+\pagebreak
+
+\begin{thebibliography}{9}
+\addcontentsline{toc}{chapter}{Referenzen}
+\bibitem{bib:johannradon1917}
+Radon. J. (1917). "Über die Bestimmung von Funktionen durch ihre Integralwerte längst gewisser Mannigfaltigkeiten". \textit{Berichte Sächsische Akademie der Wissenschaften. Leipzig, Math. -Phys. Kl.}
+, \textbf{69}, 262-267.
+\bibitem{methodsofmathematicalphysics}
+Courant, R. und D. Hilbert (1962). \textit{Methods of mathematical physics}, Vol II, Interscience, New York. 679, 1982.
+\bibitem{theradontransformandsomeofitsapplications}
+Deans S. R. (1983). \textit{The radon transform and some of its applications}. Canada: Weiley-Interscience.
+\bibitem{radontransformoneuclideanspace}
+Ludwig D. (1966). "The Radon transform on euclidean space", \textit{Comm. Pure Appl. Math.}, \textbf{6}, 75-80.
+\bibitem{radontransformoneuclideanspacescompacttwopointhomogeneousspacesandgrassmannmaninfolfs}
+Helgason, S. (1965). "The Radon transform on Euclidean spaces, compact two-point homogeneous spaces and Grassmann manifolds", \textit{Acta. Math}.
+\bibitem{gelfand}
+Gel'fand, I. M., M. I. Graev, und N. Ya. Vilenin (1966). \textit{Generalized Functions}, Vol 1, Academic, New York.
+\bibitem{fourieranalysis}
+Stein, E. M. (2003). \textit{Fourier analysis, an introduction}, Princeton University Press, Princeton and Oxford.
+\bibitem{lebengeschichtevonjohannradon}
+Bukovics, B. \textit{Lebensgeschichte von Johann Radon geschrieben von seiner Tochter Brigitte Bukovics}, Stand: , https://www.lernwelt.at/dokumentationszemtrum/oesterreichemathematker/radonjohann.html . 
+\bibitem{fundamentalsofcomputerizedtomography}
+Herman G. T. (2009). \textit{Fundamentals of computerized tomography}. 2. Edition. London: Springer-Verlag. 
+\bibitem{bracewellfourierandapplication}
+Bracewell R. N. (1978). \textit{The Fourier Transform and Its Applications}. 3. Edition. New York: McGraw-Hill. 70, 219-224.
+\bibitem{bib:shepplogan}
+Shepp, L. A. und B. F. Logan (1974). "The Fourier reconstruction of a head section", \textit{IEEE Trans. Nucl. Sci.}, \textbf{NS-21}(3), 21-43.
+\bibitem{bib:image:michelsoninterferometer}
+Falkorian, (2006), Michaelson Interferometer [Bild]. Stand: , https://en.m.wikipedia.org/wiki/File:Michaelson\_Interferometer.jpg .
+\bibitem{bib:image:johannradon}
+Bukovics, B. Johann Radon [Bild]. Stand: . https://www.lernwelt.at/dokumentationszemtrum/oesterreichemathematker/radonjohann.html .
+\bibitem{bib:image:sheppfantom}
+OgreBot, (2015), "SheppLoganPhantom" [Bild]. Stand: , https://commons.m.wikimedia.org/wiki/File:SheppLogan\_Phantom.svg .
+\bibitem{bib:image:abdomen}
+Mount Sinai, "Abdomen CT Scan" [Bild]. Stand: ,https://www.mountsinai.org/health-library/tests/abdominal-ct-scan .
+\bibitem{bib:tomographyvsxray}
+Tehrani M. S.,(2019) "Brain Imaging". Stand, https://sdbif.org/index/wp-content/uploads/<YEAR>/02/Differences-Between-Different-Head-Scan-Types.pdf (modiziert).
+\end{thebibliography}
+\pagebreak
+\newpage
+\thispagestyle{empty}
+\
+\newpage
+\thispagestyle{empty}
+{\large 
+\begin{center}
+\textbf{Eidesstattliche Versicherung}
+\end{center}
+}
+\vspace{3em}
+
+
+Ich, <Vorname>, <Nachname>, <Anschrift>, <Matrikelnummer> versichere an Eides Statt durch meine Unterschrift, dass ich die vorstehende Arbeit selbständig und ohne unzulässige fremde Hilfe erbracht habe.
+
+
+\vspace{1em}
+Die Strafbarkeit einer falschen eidesstattlichen Versicherung ist mir bekannt, namentlich die Strafandrohung gemäß \S156 StGB bis zu drei Jahren Freiheitsstrafe oder Geldstrafe bei vorsätzlicher Begehung der Tat bzw. gemäß \S161 Abs.1 StGB bis zu einem Jahr Freiheitsstrafe oder Geldstrafe bei fahrlässiger Begehung.
+
+\vspace{1em}
+<Stadt>, <Datum>
+\begin{figure}[H]
+\centering
+\def\svgscale{0.3}
+\includemysvg{svg/sig}
+\end{figure}%
+
+
+\pagebreak
+
+
+\end{document}

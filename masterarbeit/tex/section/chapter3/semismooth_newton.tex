@@ -1,0 +1,168 @@
+\section{Semismooth Newton method}\label{sec:semismooth-newton-method}
+
+The discrete variational inequality problem, hence of the discrete mixed formulation can be resolved
+iteratively using a semismooth Newton optimization scheme.
+
+\begin{algorithm}
+    \caption{Semismooth Newton Method for VI.}\label{alg:semismooth_newton_vi}
+    \begin{algorithmic}[1]
+        \Require Initial vector $\bm{X}_h^{(0)} \in \mathbb{R}^{m^*+m^\#}$
+        \Require Forcing term $\varepsilon_{lin} > 0$, a fixed small parameter
+        \State $k \gets 1$
+        \While{$\norm{\begin{pmatrix}
+                          \bm{F} - \mathbb{E}\bm{X}_h^{(k-1)} \\
+                          C(\bm{X}_h^{(k-1)})
+        \end{pmatrix}}_2 \geq \varepsilon_{in}\norm{\begin{pmatrix}
+                           F - \mathbb{E}\bm{X}_h^{(0)} \\
+                           C(\bm{X}_h^{(0)})
+        \end{pmatrix}}_2$}
+            \State Compute with the generalized Jacobian $\bm{J}_C$ of $C$, the generalized Jacobian \enquote{in the sense of Clarke} $\mathbb{J}^{(k+1)} \in \mathbb{R}^{m^*+m^\#, m^*+m^\#}$ and
+            the load matrix $\bm{B}^{(k-1)} \in \mathbb{R}^{m^*+m^\#}$:
+            \begin{equation}
+                \mathbb{J}^{(k-1)} \coloneqq \begin{bmatrix}
+                                                 \mathbb{E}\\
+                                                 \bm{J}_C(\bm{X}_h^{(k-1)})
+                \end{bmatrix}, \quad
+                \bm{B}^{(k-1)} \coloneqq \begin{bmatrix}
+                                             \bm{F}\\
+                                             \bm{J_C}(\bm{X}_h^{(k-1)})\bm{X}_h^{(k-1)} - C(\bm{X}_h^{(k-1)})
+                \end{bmatrix}\label{eq:equation7}
+            \end{equation}
+            \State Find $\bm{X}^{(k)}_h \in \mathbb{R}^{m^*+m^\#}$ as a solution of the linear system
+            \begin{equation}
+                \mathbb{J}^{(k-1)}\bm{X}^{(k)}_h = \bm{B}^{(k-1)}\label{eq:equation8}
+            \end{equation}
+            \State $k \gets k + 1$
+        \EndWhile
+    \end{algorithmic}
+\end{algorithm}
+
+\begin{remark}[Construction of generalized Jacobian of the $\min$ C-funtion]\label{re:construction}
+    Following \autoref{ex:min_newton}, the generalized Jacobian of $\min$ can be computed using the representation
+    matrix as so:
+    \begin{align*}
+        \bm{J}_C(\bm{X})_l = \begin{cases}
+                                   \mathbb{K}_l, \text{ if } (\mathbb{B}^\intercal\bm{X}_1 - \bm{\psi}_h)_l \leq (\bm{X}_3)_l \\
+                                   \mathbb{G}_l, \text{ if } (\bm{X}_3)_l < (\mathbb{B}^\intercal\bm{X}_1 - \bm{\psi}_h)_l
+        \end{cases}
+    \end{align*}
+    for every row $1 \leq l \leq m^*$ with $\mathbb{K} \coloneqq [\mathbb{B}^\intercal, \bm{0}] \in \mathbb{R}^{m^*, m^* + m^\#}$
+    and $\mathbb{G} \coloneqq [\bm{0}, \mathbb{I}_d] \in \mathbb{R}^{m^*, m^* + m^\#}$.
+\end{remark}
+
+
+\begin{remark}[Computational implementation]
+    In \autoref{lst:m-semismooth} a computational implementation in Matlab is depicted.
+    The program makes use of an object-oriented pattern to encapsulate~\autoref{alg:semismooth_newton_vi} and
+    is structured for readability and not for performance.
+    Given $\bm{F}$, $\mathbb{E}$, $\mathbb{B}$, $\bm{\phi}_h$, $\varepsilon_{\text{lin}}$ and the maximum number of iterations,
+    an object \texttt{SemismoothNewton} can be constructed.
+    The optimal solution $\bm{X}_h^*$ can then be computed using the \texttt{optimize} method, providing the initial guess $\bm{X}_h^{(0)}$.
+\end{remark}
+
+
+\begin{theorem}[Convergence of the semismooth Newton algorithm for VI]\label{th:convergence-semismooth}
+    Let $\tilde{C}$ be a $\min$-function as defined in \autoref{ex:c_function}.
+    Then \autoref{alg:semismooth_newton_vi} is well-defined.
+    Moreover, if the first guess $\bm{X}_{h}^{(0)}$ is closed enough to the solution $\bm{X}_{h}^*$ of the
+    \ac{NCP} \autoref{eq:algebraic1}, then the sequence $(\bm{X}_h^{(k)})_{k\geq 1}$ converges to $\bm{X}_h^*$ with a finite
+    number of semismooth iterations, and the local convergence is quadratic.
+
+    \begin{proof}
+        The existence of a unique solution to~\eqref{eq:equation7} and~\eqref{eq:equation8} can be proven for
+        every $\bm{X}_h^{(k-1)} \in \mathbb{R}^{m^*+m^\#}$ as follows:
+        Since the system of equation is finite dimensional, existence for every right-hand side is equivalent
+        to the uniqueness of the solution.\par
+        Let
+        \begin{align*}
+            \mathscr{A} = \left\{ \, i \in [1, m^*]: (\mathbb{B}^\intercal (\bm{X}_{1h}^{(k-1)} - \bm{\psi}_h))_i \leq (\bm{X}_{3h}^{(k-1)})_i \, \right\}
+        \end{align*}
+        and $\mathscr{A}^c$ its complementarity set in $[1,m^*]$.\par
+        Let $\bm{X}=[\bm{X}_1, \bm{X}_3] \in \mathbb{R}^{m^* + m^\#}$ be the solution of~\autoref{eq:equation8}, we set:
+        \begin{align}
+            \mathbb{A}\bm{X}_1 - \mathbb{B}\bm{X}_3 = 0 \label{eq:proof34} \\
+            \bm{J}_C(\bm{X}_h^{(k-1)})\bm{X} = 0
+        \end{align}
+        We prove that $\bm{X} = 0$ as the resolution of $\bm{J}_C(\bm{X}_h^{(k-1)})\bm{X} = 0$ implies
+        \begin{align*}
+            (\mathbb{B}^\intercal \bm{X}_1)_i = 0, \, \forall i \in \mathscr{A} \text{ and } (\bm{X}_3)_j = 0, \, \forall j \in \mathscr{A}^c
+        \end{align*}
+        as evident by the construction of $\bm{J}_C$ (see: \autoref{re:construction}).
+        We then have:
+        \begin{equation}
+            \bm{X}_3^{\intercal}\mathbb{B}^{\intercal}\bm{X}_1 = \sum_{i\in\mathscr{A}}(\bm{X}_3)_i(\mathbb{B}^\intercal \bm{X}_1)_i + \sum_{j\in\mathscr{A}^c}{(\bm{X}_3)_j}(\mathbb{B}^\intercal \bm{X}_1)_j = 0\label{eq:equation35}
+        \end{equation}
+        Multiplying~\eqref{eq:proof34} with $X_1^\intercal$ and using~\eqref{eq:equation35} leads to
+        \begin{align*}
+            \bm{X}_1^{\intercal}\mathbb{A}\bm{X}_1 = 0
+        \end{align*}
+        Due to the fact that $a_h$ is coercive on $V_h \times V_h$ and that $\mathbb{A}$ is positive-definite, we get:
+        \begin{align*}
+            \bm{X}_1 = 0
+        \end{align*}
+        Let $\tilde{\lambda}_h = \sum_{1\leq i \leq m^*}{\bm{X}_3}_i{\xi_i} \in \tilde{\Lambda}_h$ be the function associated
+        with $\bm{X}_3$.
+        Moreover, let $(\mathbb{B}\bm{X}_3)_j = \inner{\tilde{\lambda}_h}{\phi_h(\phi_j)}_{\tilde{\Lambda}_h}$.
+        Since $(\Gamma_i)_{1\leq i \leq m^*}$ is a basis of $\phi_h(V_h)$ for all $i\in[1, m^*]$, there exist
+        $v_{\Gamma_i} \in V_h$ such that $\phi_h(v_{\Gamma_i}) \coloneqq \Gamma_i$.
+        Leading to
+        \begin{align*}
+            \mathbb{B}\bm{X}_3 = 0 &\implies 0 = \inner{\tilde{\lambda}_h}{\phi_h(v_{\Gamma_i})}_{\tilde{\Lambda}_h} = \inner{\tilde{\lambda}_h}{\Gamma_i}_{\tilde{\Lambda}_h} = (X_3)_i
+        \end{align*}
+        Then $\bm{X}_3 = 0$.\par
+        This proves that the generalized Jacobian matrices are all invertible and thus regular.
+        The existence, uniqueness and the continuous dependency on data follow, proving the aforestated assumption that
+        \autoref{alg:semismooth_newton_vi} is well-defined.\par
+        Furthermore, since the C-function $\min$ is Lipschitz continuous around $\bm{X}_h^{(k-1)} \in \mathbb{R}^{m^* + m^\#}$,
+        there exists according to~\autoref{lem:nonsingularity} a $\kappa >0$ such that,
+        \begin{equation}
+            \sup_{X \in \mathbb{R}^{m^* + m^\#}}\max\left\{ |||\bm{J}_C(\bm{X})|||, |||[\bm{J}_C(\bm{X})]^{-1}||| \right\} \leq \kappa\label{eq:proof36}
+        \end{equation}
+        Here, $|||\cdot|||$ denotes the matrix-norm: for any $\mathbb{H} \in \mathbb{R}^{m^*, m^*+m^\#}$
+        \begin{align*}
+            |||\mathbb{H}||| = \sup_{\bm{Y} \in \mathbb{R}^{m^* + m^\#}, \bm{Y} \neq 0} \frac{\norm{\mathbb{H}\bm{Y}}_2}{\norm{\bm{Y}}_2}
+        \end{align*}
+        The quadratic convergence of the algorithm can now be proven: solving~\eqref{eq:equation8} is equivalent to computing
+        $\bm{X}_h^{(k)} = \bm{X}_h^{(k-1)} + \bm{D}_h^{(k)}$, where $\bm{D}_h^{(k)} = [\bm{D}^{(k)}_{1h}, \bm{D}^{(k)}_{3h}] \in \mathbb{R}^{m^\# + m^*}$
+        is the solution to:
+        \begin{align*}
+            \mathbb{J}^{(k-1)}\bm{D}^{(k)}_h = - \begin{pmatrix}
+                                                     \mathbb{E}\bm{X}_h^{(k-1)} - \bm{F} \\
+                                                     C(\bm{X}_h^{(k-1)})
+            \end{pmatrix}
+        \end{align*}
+        $\bm{X}^*_k$ represents the solution of the nonlinear~\autoref{pro:nonlinear_vi}.
+        According to~\eqref{eq:equation8}, for $k \geq 1$ we have $\mathbb{E}\bm{X}^{(k)}_h = \bm{F}$ and for $k \geq 2$:
+        \begin{align}
+            \bm{X}_h^{(k)} - \bm{X}^*_h &= \bm{X}_h^{(k-1)} - \bm{X}^{*}_h - [\mathbb{J}^{(k-1)}]^{-1}\begin{pmatrix}
+                                                                                     0 \\
+                                                                                     C(\bm{X}_h^{(k-1)})
+            \end{pmatrix} \nonumber \\
+            &= -[\mathbb{J}^{(k-1)}]^{-1}\left[ \begin{pmatrix}
+                                                    0\\
+                                                    C(\bm{X}_h^{(k-1)}) - C(\bm{X}_h^*)
+            \end{pmatrix} - \mathbb{J}^{(k-1)}(\bm{X}_h^{(k-1)} - \bm{X}^*_h) \right]\label{eq:proof37}
+        \end{align}
+        and since the $\min$ C-function is strongly semismooth according to \autoref{def:semismooth} when $\bm{X}_h^{(k-1)}$
+        is close enough to $\bm{X}_h^*$ we have:
+        \begin{equation}
+            \norm{C(\bm{X}_h^{(k-1)}) - C(\bm{X}^*_h) - J_C(\bm{X}_h^{(k-1)} - \bm{X}^*_h)}_2 \leq \kappa \norm{\bm{X}^{k-1}_h - \bm{X}^*_h}_2^2\label{eq:proof38}
+        \end{equation}
+        with $\kappa > 0$ given in~\eqref{eq:proof36}.
+        For $\kappa \geq 2$, it holds
+        \begin{align*}
+            \mathbb{J}^{(k-1)}(\bm{X}_h^{(k-1)} - \bm{X}^*_h) = \begin{pmatrix}
+                                                                    0 \\
+                                                                    J_C(\bm{X}_h^{(k-1)})(\bm{X}_h^{(k-1)} - \bm{X}_h^*)
+            \end{pmatrix}
+        \end{align*}
+        Using~\eqref{eq:proof37},~\eqref{eq:proof36} and~\eqref{eq:proof38}, we get
+        \begin{align*}
+            \norm{\bm{X}^{(k)} - \bm{X}_h^*}_2 &\leq \norm{[\bm{J}_C(\bm{X}_h^{(k-1)})]^{-1}}\norm{C(\bm{X}^{(k-1)}_h) - C(\bm{X}_h^*) - \bm{J}_C(\bm{X}_h^{(k-1)})(\bm{X}_h^{(k-1)} - \bm{X}_h^*)}_2 \\
+                &\leq \kappa^2 \norm{\bm{X}_h^{(k-1)} - \bm{X}_h^*}^2_2
+        \end{align*}
+        resulting in the proof that the quadratic convergence is true. \par
+        Since there is only a finite set of possible matrices for $\mathbb{J}$, the algorithm converges and this in
+        a finite number of steps.
+    \end{proof}
+\end{theorem}

@@ -1,0 +1,148 @@
+\section{Projection operators and monocity}\label{sec:projection-operators-and-monocity}
+
+Consider the general problem of a variational inequality of the form:
+
+Find $x^* \in C$:
+\begin{equation*}
+    \inner{F(x^*)}{x - x^*}_V \geq 0, \quad \forall x \in C
+\end{equation*}
+where $C \in V$ is a closed and convex subset of the Hilbert space $V$ and
+$F: V \longrightarrow V'$.
+
+The following proposition shows the mapping between variational inequalities
+and projection operators and helps use methods of fixed point theory in
+variational inequalities.
+
+\begin{proposition}[Projection operators and variational inequalities] \label{prop:proposition}
+    The following are equivalent:
+    \begin{enumerate}[(i)]
+        \item $x^* \in C$ is a solution of the variational inequality
+        \begin{equation}
+            \inner{F(x^*)}{x- x^*} \geq 0, \quad \forall x \in C\label{eq:equation2}
+        \end{equation}
+        \item For any $\gamma > 0$, $x^*$ is a fixed point of the operator
+        $T_\gamma: C \longrightarrow C$ defined by
+        \begin{equation*}
+            T_{\gamma} \eqqcolon \Pi_C(I - \gamma{F})
+        \end{equation*}
+        \item $0 \in \gamma{F(x^*)} + N_C(x^*)$ or equivalently $-\gamma{F(x^*))} \in N_C(x^*)$
+        for any $\gamma > 0$
+        \item The Wiener-Hopf equation
+        \begin{equation*}
+            \gamma{F}(\Pi_C(z)) + (I - \Pi_C)(z) = 0
+        \end{equation*}
+        has a unique solution $z \in X$ where
+        \begin{equation*}
+            x^* = \Pi_C(z), \quad z = x^* - \gamma F(x^*)
+        \end{equation*}
+    \end{enumerate}
+    \begin{proof}
+        See~\cite[Proposition 2.20]{tsekrekos2024variational}.
+    \end{proof}
+\end{proposition}
+
+
+\begin{definition}[Monotone mapping]
+    A mapping $F: V \longrightarrow V$ is called
+    \begin{enumerate}[(i)]
+        \item monotone, if
+        \begin{equation*}
+        \inner{F(x_1) - F(x_2)}{x_1 - x_2}_V \geq 0, \quad \forall x_1, x_2 \in V
+        \end{equation*}
+        \item strongly monotone, if there exists some $\rho > 0$ such that
+        \begin{equation*}
+            \inner{F(x_1) - F(x_2)}{x_1 - x_2}_V \geq \rho \norm{x_1 - x_2}^2, \quad x_1, x_2 \in V
+        \end{equation*}
+        \item pseudo-monoton, if
+        \begin{equation*}
+            \inner{F(z)}{x - z}_V \geq 0 \implies \inner{F(x)}{x - z} \geq 0, \quad \forall x, z \in X
+        \end{equation*}
+    \end{enumerate}
+\end{definition}
+
+
+\begin{example}[Some important monotone mappings]
+    The following are examples of monotone mappings
+    \begin{enumerate}[(i)]
+        \item Let $F: \mathbb{R}^n \longrightarrow \mathbb{R}^n$ with $F(x) = \mathbb{M}x$, $\mathbb{M} \in \mathbb{R}^{n\times n}$
+        is a positive definite matrix.
+        Then $F$ is monotone.
+        \item $F: V \longrightarrow V$ with $F(x) = D\phi(x)$, $\phi \in C^1$ convex.
+        Then $F$ is monotone.
+        If $\phi$ is strongly convex, then $F$ is strongly monotone.
+        \item Let $F: V \longrightarrow 2^V$ be $F = \partial{\phi}$ the differential of a convex function
+        $\phi: V \longrightarrow \mathbb{R}\cup\{+\infty\}$.
+        Then $F$ is a monotone operator.
+    \end{enumerate}
+\end{example}
+
+
+\begin{definition}[Coercive mappings]
+    A mapping $F: V \longrightarrow V$ is called
+    \begin{enumerate}[(i)]
+        \item coercive if
+        \begin{equation*}
+            \lim_{\norm{x} \rightarrow \infty} \frac{\inner{F(x)}{x}_V}{\norm{x}} = +\infty
+        \end{equation*}
+        \item coercive over $C$ if there exists coercive $x_0 \in C$ such that
+        \begin{equation*}
+            \lim_{x \in C, \norm{x} \rightarrow \infty} \frac{\inner{F(x)}{x - x_0}_V}{\norm{x}} = +\infty
+        \end{equation*}
+    \end{enumerate}
+\end{definition}
+
+
+\begin{definition}[Continuous mappings]
+    $F: V \longrightarrow V$ is called
+    \begin{enumerate}[(i)]
+        \item continuous, if for any $(x_n)_{n \in \mathbb{N}} \subset V$ such that $x_n \rightarrow x$,
+        it holds that $F(x_n) \rightarrow F(x)$
+        \item Lipschitz continuous, if there exists $c_1 > 0$ such that
+        \begin{equation*}
+            \norm{F(x_1) - F(x_2)}_V \leq c_1\norm{x_1 - x_2}_V, \quad \forall x_1, x_2 \in V
+        \end{equation*}
+    \end{enumerate}
+\end{definition}
+
+
+\begin{proposition}[Minty's trick]
+    Let $F$ be a continuous and pseudo-monotone mapping.
+    Then, the variational inequality
+    \begin{equation*}
+        x^* \in C: \inner{F(x^*)}{x - x^*}_V \geq 0, \quad \forall x \in C
+    \end{equation*}
+    is equivalent to the variational inequality
+    \begin{equation}
+        x^* \in C: \inner{F(x)}{x^* - x}_V \geq 0, \quad \forall x \in C\label{eq:equation}
+    \end{equation}
+    \eqref{eq:equation} is called Minty's form of the variational inequality~\eqref{eq:equation2}.
+
+    \begin{proof}
+        Refer to~\cite[Proposition 2.25]{tsekrekos2024variational}.
+    \end{proof}
+\end{proposition}
+
+
+\begin{proposition}[Characterization of the solution set]\label{prop:characterization-of-the-solution-set}
+    Let $F$ be a continuous and pseudo-monotone mapping.
+    Then, the solution set of the variational inequality~\eqref{eq:equation2} is closed and convex.
+
+    The proof makes use of Minty's trick as well as the concept of continuity as defined earlier.
+
+    \begin{proof}
+        Refer to~\cite[Proposition 2.26]{tsekrekos2024variational}.
+    \end{proof}
+\end{proposition}
+
+
+\begin{proposition}[Saddle point formulation]\label{prop:saddle_point}
+    Let $F$ be continuous and pseudo-monotone.
+    Then, $x^*$ is a solution of the variational inequality~\eqref{eq:equation2}, if the pair $(x^*, x^*)$
+    is a solution of the saddle point problem for the Lagrangian
+    \begin{equation*}
+    (x, y) \longmapsto L(x, y) = \inner{F(x)}{y - x}
+    \end{equation*}
+    \begin{proof}
+        Refer to~\cite[Proposition 2.27]{tsekrekos2024variational}.
+    \end{proof}
+\end{proposition}

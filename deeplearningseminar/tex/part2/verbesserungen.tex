@@ -1,0 +1,335 @@
+\chapter{Verbesserungen}\label{ch:verbesserungen}
+
+\section{Die Cross-Entropy Kostenfunktion}\label{sec:die-cross-entropy-kostenfunktion}
+Wir haben in Abschnitt \ref{sec:wahl-der-kostenfunktion} gesehen, dass die Cross-Entropy Kostenfunktion eine bessere
+Kostenfunktion im Vergleich zum Least-Squares Kostenfunktion ist, da sie bezüglich dem relativen Fehler der Klassifikation
+anstatt dem absoluten abhängt.
+Somit sollte sie bessere Klassifikationsgenauigkeit liefern.
+Außerdem ist sie gegen Oscillation, die durch unfaire Verteilung des Wertebereichs der Ausgabe belastbar.\\
+
+Setzen wir die Cross-Entropy Kostenfunktion
+
+\begin{lstlisting}[escapechar=~~,label={lst:lstlisting30}]
+class CrossEntropyKosten:
+    @staticmethod
+    def fn(a, y):
+        return np.sum(np.nan_to_num(-y *
+            np.log(a) - (1-y) * np.log(1-a)))
+
+    @staticmethod
+    def delta(z, a, y):
+        return a-y
+\end{lstlisting}
+
+in unserem Netzwerk ein.
+Dieser liefert folgende Genauigkeit:
+
+\begin{figure}[H]
+    \begin{subfigure}[t]{\textwidth}
+        \includegraphics[width=\linewidth]{verbesserung_cross}
+        \caption{Neuronales Netzwerk mit 0.5 Lernrate, 30 Neuronen in der Zwischenschicht.}
+        \label{fig:figure16}
+    \end{subfigure}
+
+    \begin{subfigure}[t]{\textwidth}
+        \includegraphics[width=\linewidth]{verbesserung_cross_multi}
+        \caption{Zwei verborgenen Schichten, jede mit 30 Neuronen.}
+        \label{fig:figure17}
+    \end{subfigure}
+    \caption{Genauigkeit des Validierungsdatensatzes mit der Cross-Entropy Kostenfunktion.}
+\end{figure}
+
+
+\section{Überanpassung und Regularisierung}\label{sec:ueberanpassung-regularisierung}
+Verfahren gegen Überanpassung wurden erst in Abschnitt \ref{sec:wahl-der-netzwerksgröße} besprochen.
+Folgende Abbildungen zeigen wie bei hohen Epochen Überanpassungen stattfinden.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{verbesserung_overfitting_eval}
+    \caption{Genauigkeit des Testdatensatzes (rote Kurve) stagniert, während deren des Trainingsdatensatzes steigt.
+    Die Partikularität der Trainingsdaten wird also langsamer gelernt.}
+    \label{fig:figure18}
+\end{figure}
+\begin{figure}[H]
+    \begin{subfigure}[t]{\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{verbesserung_eval_kost}
+        \caption{Klassifikationsfehler im Evaluationsdatensatz steigt etwa nach 15 Epochen.}
+        \label{fig:figure19}
+    \end{subfigure}
+    \begin{subfigure}[h]{\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{verbesserung_train_kost}
+        \caption{Klassifikationsfehler im Trainingsdatensatz ist monoton fallend.}
+        \label{fig:figure20}
+    \end{subfigure}
+    \caption{Klassifikationsfehler nach Trainieren 1000 Daten für 400 Epochen.}
+\end{figure}
+
+
+
+
+Es existieren in der Praxis vier weit-verwendeten Regularisierungsmethoden:
+\begin{description_italic}
+    \item[L2-Regularisierung:] ist eine Methode basiert auf Regularisierung der Kostenfunktion wobei
+        \eqref{eq:regularisierung-kosten}, \eqref{eq:regularisierung-bestraffende} gelten mit $h(w^2) = w^2$ in
+        \eqref{eq:regularisung-h}.
+        Also, die regulariserte Version der Cross-Entropy Kostenfunktion wird:
+        \begin{displaymath}
+            C = -\sum_{i=1}^{N}\sum_{k=1}^{K_L}{\left(y_k(i)\ln{\hat{y}_k(i)} + (1-y_k(i))\ln(1-\hat{y}_k(i))\right)} + \alpha \sum_{w}{w^2}
+        \end{displaymath}
+    \item[L1-Regularisierung] ist eine weiter Methode basierend auf Regularisierung der Kostenfunktion, jedoch hier,
+        $h(w^2) = \sqrt {w^2} = |w|$.
+    \item[Dropout] ist ein Pruningsverfahren, in dem eine Anzahl der Neuronen der Zwischenschichte zufällig entfernt werden.
+    Üblicherweise wird die Hälfte oder ein Drittel der verborgenen Neuronen entfernt.
+    \item[Erhöhung der Trainingsdaten] üblicherweise durch künstliche Generierung von weiteren Daten aus dem
+    Trainingsdatensatz.
+\end{description_italic}
+
+\section{Verbesserter Code}\label{sec:verbesserte-code}
+
+Der Code ähnelt den aus dem vorigen Abschnitt.
+Er wird deshalb nicht erklärt.
+
+\begin{lstlisting}[escapechar=~~,label={lst:lstlisting31}]
+%matplotlib inline
+
+import numpy as np
+import matplotlib.pyplot as plt
+import random
+from sklearn.datasets import fetch_openml
+
+X, Y = fetch_openml('mnist_784', version=1,
+    return_X_y=True, as_frame=False)
+X = X / 255
+\end{lstlisting}
+
+\begin{lstlisting}[escapechar=~~,label={lst:lstlisting37}]
+def sigmoid(z):
+    return 1.0 / (1.0 + np.exp(-z))
+
+def sigmoid_ableitung(z):
+    s = sigmoid(z)
+    return s * (1-s)
+
+def ausgabe_vektorisieren(i):
+    e = np.zeros((10, 1))
+    e[i] = 1.0
+    return e
+
+
+class LeastSquaresKosten:
+    @staticmethod
+    def fn(a, y):
+        return 0.5 * np.linalg.norm(a-y)**2
+
+    @staticmethod
+    def delta(z, a, y):
+        return (a-y) * sigmoid_ableitung(z)
+
+
+class CrossEntropyKosten:
+    @staticmethod
+    def fn(a, y):
+        return np.sum(np.nan_to_num(-y * np.log(a)
+            - (1-y) * np.log(1-a)))
+
+    @staticmethod
+    def delta(z, a, y):
+        return a-y
+
+\end{lstlisting}
+
+\begin{lstlisting}[escapechar=~~,label={lst:lstlisting34}]
+class Netzwerk:
+    def __init__(self, groesse, kosten=
+            CrossEntropyKosten):
+        self.__anzahl_schichten = len(groesse)
+        self.__groesse = groesse
+        self.__bias, self.__gewichte =
+            self.__gewichte_initialisieren(
+                self.__groesse)
+        self.__kost_funk = kosten
+
+    @staticmethod
+    def __gewichte_initialisieren(groesse):
+        bias = [np.random.randn(y, 1) for y in
+            groesse[1:]]
+        gewichte = [np.random.randn(y, x)/np.sqrt(x)
+            for x, y in zip(groesse[:-1], groesse[1:])]
+        return bias, gewichte
+
+    @staticmethod
+    def __grosse_gewichte_initialisieren(groesse):
+        bias = [np.random.randn(y, 1) for y in
+            groesse[1:]]
+        gewichte = [np.random.randn(y, x) for
+            x, y in zip(groesse[:-1], groesse[1:])]
+        return bias, gewichte
+
+    def grosse_gewichte_initialisieren(self):
+        self.__bias, self.__gewichte =
+            self.__grosse_gewichte_initialisieren(
+                self.__groesse)
+
+    def __feed_forward(self, a):
+        for b, w in zip(self.__bias, self.__gewichte):
+            a = sigmoid(np.dot(w, a) + b)
+        return a
+
+    def trainieren(self, trainingsdaten, epochen,
+        mini_batch_groesse, lernrate, lmbda = 0.0,
+        evaluationsdaten = None,
+        evaluation_kosten_ueberwachen=False,
+        evaluation_genauigkeit_ueberwachen=False,
+        training_kosten_ueberwachen=False,
+        training_genauigkeit_ueberwachen=False):
+        evaluationsdaten_groesse =
+            len(evaluationsdaten) if evaluationsdaten
+                else 0
+        n = len(trainingsdaten)
+        evaluation_kosten, evaluation_genauigkeit =
+            [], []
+        training_kosten, training_genauigkeit = [], []
+        for j in range(epochen):
+            random.shuffle(trainingsdaten)
+            mini_batchs = [trainingsdaten[k:
+                k+mini_batch_groesse] for k
+                in range(0, n, mini_batch_groesse)]
+            for mini_batch in mini_batchs:
+                self.__mini_batch_aktualisieren(
+                    mini_batch, lernrate, lmbda, n)
+            print(f'Epoche {j} fertig')
+            if training_kosten_ueberwachen:
+                kosten = self.__gesamte_kosten(
+                    trainingsdaten, lmbda)
+                training_kosten.append(kosten)
+                print(f'Kosten des Trainingsdaten:
+                    {kosten}')
+            if training_genauigkeit_ueberwachen:
+                genauigkeit = self.__genauigkeit(
+                    trainingsdaten, convert=True)
+                training_genauigkeit.append(genauigkeit)
+                print(f'Genauigkeit des Trainingsdaten:
+                    {genauigkeit} / {n}')
+            if evaluation_kosten_ueberwachen:
+                kosten = self.__gesamte_kosten(
+                    evaluationsdaten, lmbda,
+                    convert=True)
+                evaluation_kosten.append(kosten)
+                print(f'Kosten des Evaluationsdaten: {kosten}')
+            if evaluation_genauigkeit_ueberwachen:
+                genauigkeit = self.__genauigkeit(
+                    evaluationsdaten, convert=True)
+                evaluation_genauigkeit.append(
+                    genauigkeit)
+                print(f'Genauigkeit des
+                    Evaluationsdaten:
+                    {genauigkeit} /
+                    {evaluationsdaten_groesse}')
+        return evaluation_kosten,
+            evaluation_genauigkeit, training_kosten,
+            training_genauigkeit
+
+    def __mini_batch_aktualisieren(self, mini_batch,
+        lernrate, lmbda, n):
+        nabla_b = [np.zeros(b.shape) for b
+            in self.__bias]
+        nabla_w = [np.zeros(w.shape) for w
+            in self.__gewichte]
+        for x, y in mini_batch:
+            delta_nabla_b, delta_nabla_w =
+                self.__backpropagation(x, y)
+            nabla_b = [nb + dnb for nb, dnb
+                in zip(nabla_b, delta_nabla_b)]
+            nabla_w = [nw + dnw for nw, dnw
+                in zip(nabla_w, delta_nabla_w)]
+        self.__gewichte = [(1 - lernrate *
+            (lmbda / n)) * w - (lernrate /
+            len(mini_batch)) * nw for w, nw in
+            zip(self.__gewichte, nabla_w)]
+        self.__bias = [b - (lernrate /
+            len(mini_batch)) * nb for b, nb in
+            zip(self.__bias, nabla_b)]
+
+    def __backpropagation(self, x, y):
+        nabla_b = [np.zeros(b.shape) for b in
+            self.__bias]
+        nabla_w = [np.zeros(w.shape) for w in
+            self.__gewichte]
+        aktivierung = x
+        aktivierungen = [x]
+        zs = []
+        for b, w in zip(self.__bias, self.__gewichte):
+            z = np.dot(w, aktivierung) + b
+            zs.append(z)
+            aktivierung = sigmoid(z)
+            aktivierungen.append(aktivierung)
+        delta = (self.__kost_funk).delta(zs[-1],
+            aktivierungen[-1], y)
+        nabla_b[-1] = delta
+        nabla_w[-1] = np.dot(delta, aktivierungen[-2].
+            transpose())
+        for l in range(2, self.__anzahl_schichten):
+            z = zs[-l]
+            sp = sigmoid_ableitung(z)
+            delta = np.dot(self.__gewichte[-l+1].
+                transpose(), delta) * sp
+            nabla_b[-l] = delta
+            nabla_w[-l] = np.dot(delta,
+                aktivierungen[-l-1].transpose())
+        return nabla_b, nabla_w
+
+    def __genauigkeit(self, daten, convert=False):
+        if convert:
+            ergebnisse = [(np.argmax(
+                self.__feed_forward(x)),
+                np.argmax(y)) for (x, y) in daten]
+        else:
+            ergebnisse = [(np.argmax(
+                self.__feed_forward(x)), y)
+                for (x, y) in daten]
+        return sum(int(x == y) for (x, y) in
+            ergebnisse)
+
+    def __gesamte_kosten(self, daten, lmbda,
+        convert=False):
+        kosten = 0.0
+        for x, y in daten:
+            a = self.__feed_forward(x)
+            if convert:
+                y = ausgabe_vektorisieren(y)
+            kosten += self.__kost_funk.fn(a, y) /
+                len(daten)
+        kosten += 0.5 * (lmbda / len(daten))
+            * sum(np.linalg.norm(w)**2
+            for w in self.__gewichte)
+        return kosten
+\end{lstlisting}
+
+\begin{lstlisting}[escapechar=~~,label={lst:lstlisting32}]
+groesse_trainingssatz = 60_000
+groesse_validierungssatz = 50_000
+datensatz = [*zip([np.reshape(x, (784, 1)) for x
+    in X[:groesse_trainingssatz]], [
+    ausgabe_vektorisieren(int(x)) for
+    x in Y[:groesse_trainingssatz]])]
+trainings_daten = datensatz[:groesse_validierungssatz]
+validation_daten = datensatz[
+    groesse_validierungssatz:]
+test_daten = [*zip([np.reshape(x, (784, 1)) for x
+    in X[groesse_trainingssatz:]], [int(x) for x
+    in Y[groesse_trainingssatz:]])]
+\end{lstlisting}
+
+\begin{lstlisting}[escapechar=~~,label={lst:lstlisting33}]
+netz = Netzwerk([784, 30, 10],
+    kosten=CrossEntropyKosten)
+netz.grosse_gewichte_initialisieren()
+eval_kost, eval_genau, train_kost, train_genau
+    = netz.trainieren(trainings_daten, 30, 10, 0.5,
+    evaluationsdaten=validation_daten,
+    evaluation_genauigkeit_ueberwachen=True,
+    training_genauigkeit_ueberwachen=True)
+\end{lstlisting}

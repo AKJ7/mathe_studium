@@ -1,0 +1,80 @@
+\section{Quasi-optimale Theorie}\label{sec:quasi-optimale-theorie}
+Wir überprüfen jetzt die notwendigen und hinreichenden Bedingungen, um eine uniforme Konvergenz des Zweigitter AMG Verfahrens
+aus Theorem \ref{th:theorem5_2}:
+\begin{displaymath}
+    \min_{v_c \in V_c}||v-v_c||^2_{\bar{R}^{-1}} \leq K(V_c)||v||^2_A
+\end{displaymath}
+Theorem \ref{th:theorem5_2} besagt, dass die Konvergenzrate maximal ist, wenn $K(V_c)$ minimal ist.
+Also gegeben einen Glätter $R$, der Entwurf eines AMG Verfahrens besteht darin einen Grobraum $V_c$ zu finden, so dass
+$K(V_c)$ minimal ist.
+
+Da die Berechnung der Inverse des symmetrierten Glätters $\bar{R}^{-1}$ schwer ist, wird diese durch einen SPD Operator
+ersetzt, der spektral äquivalent ist.
+
+Sei also $D: V \rightarrow V'$ SPD Operator, sodass
+\begin{displaymath}
+    c_D(Dv, v) \leq (R^{-1}v, v) \leq c^D(Dv, v) \; \forall v \in V
+\end{displaymath}
+Also
+\begin{equation}
+    c_D||v||^2_D \leq ||v||^2_{\bar{R}^{-1}} \leq c^D||v||^2_D\label{eq:equation5}
+\end{equation}
+wobei $(u, v)_{D} = (Du, v)$.
+
+Definieren wir außerdem:
+\begin{equation}
+    K(V_c, D) = \max_w\frac{||v-Q_Dv||^2_D}{||v||^2_A} = \max_{v}\min_{v_c\in V_c} \frac{||v-v_c||^2_D}{||v||^2_D}\label{eq:equation9}
+\end{equation}
+wobei $Q_D: V \rightarrow V_c$ die bzgl.\ $(u, v)_D$-orthogonale Projektion bezeichnet.
+
+Wegen \eqref{eq:equation8}, \eqref{eq:equation9} und \eqref{eq:equation6} haben wir
+\begin{displaymath}
+    c_{D}K(V_c, D) \leq K(V_c) \leq c^D K(V_c, D)
+\end{displaymath}
+
+\begin{theorem}
+    Das Zweigitter AMG Verfahren erfüllt
+    \begin{equation}
+        1 - \frac{1}{c_D K(V_c, D)} \leq ||E||^2_A \leq 1 - \frac{1}{c^D K(V_c, D)} \leq 1 - \frac{1}{c^D c}\label{eq:equation10}
+    \end{equation}
+    wobei $c$ obere Schranke von $K(V_c, D)$ bezeichnet, nämlich
+    \begin{displaymath}
+        \min_{w \in V_c}||v-w||^2_D \leq c||v||^2_A \; \forall v \in V
+    \end{displaymath}
+    Der Beweis folgt sofort aus den vorigen Überlegungen.
+\end{theorem}
+Das Theorem besagt, dass falls $c_D$ und $c^D$ uniforme Konstante sind, dann ist die Konvergenzgeschwindigkeit des
+Zweigitterverfahrens durch $K(V_c, D)$ diktiert.
+
+Wir sagen, dass $V_c$ ist quasi-optimal, falls gilt
+\begin{displaymath}
+    \min_{w \in V_c}||v-w||^2_D \leq \gamma\mu_{n_c+1}^{-1}||v||^2_A \; \forall v \in V
+\end{displaymath}
+und $\gamma > 0$ eine Konstante unabhängig von der Größe des Problems.
+
+Die Konstruktion einer approximation des optimalen Grobraums $V_c^{opt}$, der in meisten AMG Algorithmen verwendet wird,
+hängt von zwei Operatoren $A_M$ und $D_M$ ab.
+Diese erfüllen
+\begin{equation}
+    c_1||v||^2_D \leq ||v||^2_{D_M} \text{ und } ||v||^2_{A_M} \leq c_2||v||^2_A \; \forall v \in V\label{eq:equation11}
+\end{equation}
+mit Konstanten $c_1$ und $c_2$ unabhängig von der Größe des Problems und $||.||_{A_M}$ Seminorm, das $A_M$ semi-definit ist.
+
+\begin{theorem}
+    Falls $D_M$ und $A_M$ \eqref{eq:equation11} erfüllen und $V_c$ ein Grobraum, so dass
+    \begin{displaymath}
+        \min_{w \in V_c}||v-w||^2_{D_M} \leq \gamma\mu_{n_c + 1}^{-1}||v||^2_A \; \forall v \in V
+    \end{displaymath}
+    Dann gelten
+    \begin{enumerate}
+        \item \begin{displaymath}
+                  \min_{w \in V_c}||v-w||^2_{D_M} \leq \gamma\mu_{n_c+1}^{-1}||v||^2_{A_M} \; \forall v \in V
+        \end{displaymath}
+        \item Das entsprechende Zweigitter AMG Verfahren erfüllt
+        \begin{displaymath}
+            ||I-RA||^2_A \leq 1 - \frac{c_D}{c^D}\frac{c_1}{c_2}\frac{1}{\gamma}\mu_{n_c+1}
+        \end{displaymath}
+    \end{enumerate}
+    Der Beweis folgt aus dem vorigen Lemma.
+\end{theorem}
+\newpage

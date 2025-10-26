@@ -1,0 +1,690 @@
+\chapter{Nichtlineare Klassifikatoren}\label{ch:nichtlineare-klassifikatoren}
+
+Im vorigen Kapitel wurden linear Klassifikatoren entworfen, die wir durch lineare Diskriminante Funktionen $g(x)$
+beschrieben haben.
+In zwei Klassen Fall, haben wir gesehen, wie das Perzeptron-Algorithmus die Koeffizienten (oder Gewichten) einer linearen
+Funktion $g(x)$ bestimmt.
+Alternativ haben wir auch gesehen, dass durch Minimierung des quadratischen Fehlers gute Ergebnisse gefunden werden können.
+Schließlich haben wir einen linearen Klassifikator entworfen, der sich auf einer statistischen Verteilung des Daten basiert. \\
+In diesem Kapitel werden wir nichtlineare separierbare Klassifikationsprobleme betrachten, bei denen die schon gesehene
+linearen Klassifikatoren keine hinreichende Klassifikationsgüte liefern.
+
+\section{Das XOR-Problem}\label{sec:das-xor-problem}
+Komplexere Vorgänge sind bei der Lösung von nichtlinearen separierbaren Probleme nicht immer benötigt.
+Die Exclusive-Oder (XOR) Boolesche (bzw.\ Logistische) Funktion ist ein typisches Beispiel eines nichtlinearen Klassifikators.
+Boolesche Funktionen können allgemein als Klassifikationsprobleme betrachtet werden.
+Genauer, gibt man einen binären Eingabevektor $\bm{x} = [x_1,\dots,x_l]^\intercal$ in die Funktion ein, so entspricht die
+binäre Ausgabe $0$ oder $1$ der Klasse des Input Vektors $\bm{x}$: $A$ bei $1$ und $B$ bei $0$.
+\begin{figure}[h]
+    \includegraphics[width=\textwidth]{xor}
+    \caption[]{Die Klassen A und B für das XOR-Problem. Keine Linie unterteilt die Punkte (0,0), (1,1) zu A und (0,1), (1,0) zu B.}
+    \label{fig:xor1}
+\end{figure}
+In der Tabelle der Abbildung \eqref{fig:figure2} ist eine Wahrheitstabelle der XOR-Abbildung dargestellt.
+\begin{figure}
+    \centering
+    \begin{tabularx}{0.8\textwidth} {
+        | >{\centering\arraybackslash}X
+        | >{\centering\arraybackslash}X
+        | >{\centering\arraybackslash}X
+        | >{\centering\arraybackslash}X |}
+        \hline
+        $x_1$ & $x_2$ & XOR & Klasse \\
+        \hline
+        0 & 0 & 0 & B \\
+        \hline
+        0 & 1 & 1 & A \\
+        \hline
+        1 & 0 & 1 & A \\
+        \hline
+        1 & 1 & 0 & B \\
+        \hline
+    \end{tabularx}
+    \caption[Wahrheitstabelle]{Wahrheitstabelle für das XOR-Problem. XOR(a, b) = $(\lnot{a}\wedge{b})\wedge(a\wedge{\lnot{b}})$}\label{fig:figure2}
+\end{figure}
+Abbildung \eqref{fig:xor1} zeigt die Lage der Punkten in der Ebene.
+Offensichtlich, gibt es keine Ebene, die die Punkten in zwei Klassen unterteilt.
+Die Klassifikation ist trotzdem möglich und zwar mit Hilfe der UND (AND) und ODER (OR) Operatoren: Abbildungen \ref{and}
+and \ref{or}.
+\begin{figure}
+    \centering
+    \begin{tabularx}{0.8\textwidth} {
+        | >{\centering\arraybackslash}X
+        | >{\centering\arraybackslash}X
+        | >{\centering\arraybackslash}X
+        | >{\centering\arraybackslash}X
+        | >{\centering\arraybackslash}X
+        | >{\centering\arraybackslash}X |}
+        \hline
+        $x_1$ & $x_2$ & UND & Klasse & ODER & Klasse\\
+        \hline
+        0 & 0 & 0 & B & 0 & B\\
+        \hline
+        0 & 1 & 0 & B & 1 & A \\
+        \hline
+        1 & 0 & 0 & B & 1 & A \\
+        \hline
+        1 & 1 & 1 & A & 1 & A \\
+        \hline
+    \end{tabularx}
+    \caption[Wahrheitstabelle]{Wahrheitstabelle für die UND und ODER logistische Operatoren.}
+    \label{fig:figure4}
+\end{figure}
+\begin{figure}[h]
+    \begin{subfigure}[h]{.6\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{and}
+        \caption{Darstellung des AND-Problems in der Ebene.}
+    \end{subfigure}
+    \begin{subfigure}[h]{.4\textwidth}
+        \centering
+        \def\svgwidth{\linewidth}
+        \input{../img/and_perzeptron.pdf_tex}
+        \caption{Lösung des AND-Problems mit einem Perzeptron. $\bm{x}=(x_1, x_2)$ gehört zur Klasse A nur wenn $x_1=x_2=1$.
+        Also $1+1-\frac{3}{2}=\frac{1}{2}>0$ sonst $x_1+x_2<-\frac{3}{2}$ und $\bm{x}$ gehört zu B.}
+    \end{subfigure}
+    \caption{Klassen A und B für den AND-Operator.}
+    \label{fig:and}
+\end{figure}
+\begin{figure}[h]
+    \begin{subfigure}[h]{.6\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{or}
+        \caption{Darstellung des OR-Problems in der Ebene}
+    \end{subfigure}
+    \begin{subfigure}[h]{.4\textwidth}
+        \centering
+        \def\svgwidth{\linewidth}
+        \input{../img/or_perzeptron.pdf_tex}
+        \caption{Lösung des OR-Problems mit einem Perzeptron. Sind mindestens $x_1$ oder $x_2$ gleich $1$, so wäre die
+        Ausgabe gröper als $\frac{1}{2} > 0$, $\bm{x}$ gehört also zur Klasse A, sonst $-\frac{1}{2}$ und gehört zu B}
+    \end{subfigure}
+    \caption{Klassen A und B für den ODER Operator.}
+    \label{fig:or}
+\end{figure}
+
+\section{Das zwei-lagige Perzeptron}\label{sec:das-zwei-lagige-perzeptron}
+Um die Elementen der zwei Klassen A und B des XOR-Problems zu separieren, können stattdessen zwei Geraden verwendet werden. \\
+Abbildung \eqref{fig:figure7} zeigt zwei Geraden $g_1(x)=g_2(x)=0$.
+Klasse A liegt in der rechten Seite (+) von $g_1$ und links (-) von $g_2$.
+B liegt in der Region links und rechts beider Geraden.
+Die Klassifikation geht wie folgt ab: \\
+In der ersten Phase wird die Position des Feature-Vektors $\bm{x}$ bzgl.\ der Geraden berechnet.
+In der zweiten werden beide Resultate der ersten Phase kombiniert und die Position des Features bezüglich beider Geraden
+(innerhalb der gestrichen Fläche) bestimmt. \\
+Dieses Verfahren werden wir mit Perzeptronen verallgemeinern: \\
+\begin{figure}
+    \centering
+    \begin{tabularx}{.8\textwidth}{
+        | >{\centering\arraybackslash}X
+        | >{\centering\arraybackslash}X
+        | >{\centering\arraybackslash}X
+        | >{\centering\arraybackslash}X
+        | >{\centering\arraybackslash}X
+        | >{\centering\arraybackslash}X |}
+        \hline
+        \multicolumn{4}{|c|}{1. Phase} & {\multirow{2}{*}{2. Phase}}
+        \\ \cline{1-4}
+        $x_1$ & $x_2$ & $y_1$ & $y_2$ & \\
+        \hline
+        0 & 0 & 0(-) & 0(-) & B(0)\\
+        \hline
+        0 & 1 & 1(+) & 0(-) & A(1)\\
+        \hline
+        1 & 0 & 1(+) & 0(-) & A(1)\\
+        \hline
+        1 & 1 & 1(+) & 1(+) & B(0)\\
+        \hline
+    \end{tabularx}
+    \caption[]{Wahrheitstabelle des zwei-lagigen Perzeptron des XOR-Problems}\label{fig:figure8}
+\end{figure}
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{xor3}
+    \caption[]{Enstscheidungslinie realisiert das zwei-lagige Perzeptron}\label{fig:figure7}
+\end{figure}
+Wir haben gelernt, dass das Perzeptron ein linearer Klassifikator ist, der ein Eingabe-Feature in zwei Klassen klassifiziert.
+Da wir jetzt zwei Klassifikatoren haben, benötigen wir zwei Perzeptronen mit Eingabe $x_1$ und $x_2$ und passende Gewichten.
+Die entsprechenden Ausgabe lautet $y_i=f(g_i(x)), \ i =1, 2$, wobei $f(x)$ die Heaviside-Funktion bezeichnet.
+Die $y_i$ sind die relative Position des Eingabe-Vektors $\bm{x}$ bzgl. der zwei Geraden $g_1$, $g_2$.
+Also in der ersten Phase werden die Punkte $\bm{x}=(x_1, x_2)$ zu $\bm{y}=[y_1, y_2]^\intercal$ abgebildet.
+In der zweiten Phase werden $(y_1,y_2)=(0,0)$ und $(y_1,y_2)=(1,1)$ die zur Klasse $B$ gebört, von $(y_1,y_2)=(1,0)$ und
+$(y_1,y_2)=(0,1)$ separiert.
+Dies ist einfach, eine dritte Gerade wird durch A und B gestrichtelt, wie in Abbildung \eqref{fig:figure9} zu sehen ist
+(also noch ein drittes Perzeptron).
+Die erste Phase transformiert also ein nichtlinear separierbares Problem zu einem linear separierbares Problem.
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{xor2}
+    \caption[]{Entscheidungsline in dem zweiten Schicht}\label{fig:figure9}
+\end{figure}
+\begin{figure}[h]
+    \centering
+    \def\svgwidth{\linewidth}
+    \input{../img/xor_perzeptron2.pdf_tex}
+    \caption[]{Zwei-lagiges Perzeptron löst das XOR-Problem}\label{fig:figure10}
+\end{figure}
+Der resultierende mehrlagige Architekturentwurf wird zwei-lagiges Perzeptron genannt.\\
+Die ersten zwei Neuronen führen die erste Phase aus und bilden eine verborgene Schicht (Zwischenschicht, \enquote{verborgen},
+weil die Ausgaben der Neuronen der Schicht durch die Aktivierungsfunktion maskiert sind).\\
+Die letzte Schicht führt die Berechnung der letzten Phase aus und wird die Ausgabeschicht genannt.\\
+Die erhaltene Entscheidungslinie sind also
+\begin{displaymath}
+    \begin{split}
+    g_1(\bm{x}) = x_1 + x_2 - \frac{1}{2} = 0 \\
+    g_2(\bm{x}) = x_1 + x_2 - \frac{3}{2} = 0
+    \end{split}
+\end{displaymath}
+und
+\begin{displaymath}
+    g(\bm{y}) = y_1 - y_2 - \frac{1}{2} = 0
+\end{displaymath}
+Bei mehr als einer verborgenen Schicht heißt das Netzwerk Deep neural Network (tiefes neuronales Netzwerk).\\
+\\
+In der Praxis sind nur die Feature-Vektoren und ihre entsprechenden Ausgabe bekannt.
+Die Struktur des verborgenen Schichten sowie die Regionen, in denen die Features gehören sind unbekannt und können nicht realistisch
+berechnen werden.
+Man verwendet stattdessen lernenden Algorithmen, die aus vorhandenen Daten (Trainingsphase) die Anzahl, Gewichten, Bias
+der Zwischenschicht bestimmt. \\
+Wir werden im Folgenden zwei Typen von lernenden Algorithmen sehen: Das erste konstruierte das Netzwerk durch
+sukzessives Einfügen von Perzeptronen, das zweite korrigiert die Parameter des Netzwerks (Gewichte und Bias) durch Minimiereung einer
+Kostenfunktion.
+
+\section{Algorithmen basierend auf exakten Klassifikation des Trainieringsdaten}\label{sec:algorithmen-basierend-auf-exakten-klassifikation-des-trainingsdaten}
+\begin{figure}[H]
+    \begin{subfigure}{.5\textwidth}
+        \centering
+        \def\svgwidth{\linewidth}
+        \input{../img/exakt.pdf_tex}
+    \end{subfigure}
+    \begin{subfigure}{.5\textwidth}
+        \centering
+        \def\svgwidth{\linewidth}
+        \input{../img/exakt_b.pdf_tex}
+    \end{subfigure}
+    \caption[]{Entscheidungslinie und entsprechende Struktur resultierend aus dem Tiling Algorithmus. $\cdot$ gehört zu Klasse A und x zu B.}
+    \label{fig:figure11}
+\end{figure}
+Man startet dieses Algorithmus mit einer minimalen Struktur, die sukzessive vergrößert wird bis die erwünschte Klassifikation
+erreicht ist.
+Dazu existieren mehrerer Algorithmen: Einige fügen Schichten von Neuronen, andere einzelnen Neuronen.
+Bei einigen können Neuronen nicht sukzessiver Schichten verbunden werden, bei anderen doch.\\\\
+Das Tiling Algorithmus ist ein interessanter Kandidat: Für unseren zwei Klassen Fall, fängt der Algorithmus mit einem
+einzigen Neuron $\eta(X)$ ($X$ bezeichnet den Datensatz) im ersten Schicht an.
+Das Neuron wird mit einem sogenannten Pocket Algorithmus trainiert und nach Beendigung der Trainingsphase, wird der
+Datensatz in zwei $X^{+}$ und $X^{-}$ Kleinere Datensätze geteilt.
+Falls $X^{+}$ bzw. $X^{-}$ Feature-Vektoren beider klassen enthält, wird ein weiteres Neuron $\eta(X^{+})$ bzw. $\eta(X^{-})$
+eingefügt.
+Dieses wird nur mit den Feature-Vektoren in $X^{+}$ bzw. $X^{-}$ trainiert (Linie 2).
+Falls die von Neuron $\eta(X^{-})$ bzw. $\eta(X^{+})$ erzeugte Datensätze $X^{++}$, $X^{--}$ (bzw. $X^{-+}$ oder $X^{--}$)
+Vektoren beider Klassen enthält, werden weitere Neurone hinzugefügt und so weiter. \\
+Eine andere Methode ist mit der Methode der Nächster-Nachbarn (engl.\ Nearest-Neighbor): In jeder Schicht werden die Punkten,
+die durch die Methode der Näschster-Nachbarn gesammelt wurden, in folgenden Schichten mit dem UND-Operator kombiniert.
+
+\section{Das Backpropagation Algorithmus}\label{sec:das-backpropagation-algorithmus}
+Hier wird wie schon erwähnt, die schon konstruierte Struktur des Netzes durch Minimierung einer Kostenfunktion gefixt.
+Diese Methode ist die berühmte, weil die Größe des Netzwerks bereits (bzgl. der verfügbaren Ressourcen) a priori gewählt
+werden kann, was im Vergleich zu den zu groß werdenden Netzwerke aus der vorigen Methode üblicherweise besser ist.
+\\
+Da für die Minimierung der Kostenfunktion meist ein Gradientenverfahren verwendet wird, scheitert die Heaviside Aktivierungsfunktion wegen seiner
+Nicht-Differenzierbarkeit. \\
+Stattdessen wird eine Approximation, die Sigmoid Aktivierungsfunktion verwendet.
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{sigmoid}
+    \caption{Die Sigmoid Funktion für verschiedene Werte von $a$ : $a_1<a_2<a_3<a_4<a_5$.}
+    \label{fig:figure5}
+\end{figure}
+\paragraph{Die Sigmoid Aktivierungsfunktion}\mbox{}\\
+Betrachten wir ein zwei Klassen $\omega_1$, $\omega_2$ Klassifikationsproblem.
+Dann gilt:
+\begin{displaymath}
+    P(\omega_1|\bm{x}) + P(\omega_2|\bm{x}) = 1
+\end{displaymath}
+Wir wissen aus der zwei Klassen Logistische Diskrimination (Abschnitt: \ref{sec:logistische-diskrimination2}), dass:
+\begin{displaymath}
+    \ln\frac{P(\omega_1|\bm{x})}{P(\omega_2|\bm{x})} = \theta^{\intercal}\bm{x} \eqqcolon at
+\end{displaymath}
+Sei $\sigma(t) \coloneqq P(\omega_1|\bm{x})$ eine Diskriminanzfunktion.
+Dann ist:
+\begin{displaymath}
+    \begin{split}
+        \ln\frac{P(\omega_1|\bm{x})}{1-P(\omega_1|\bm{x})} = \theta^{\intercal}\bm{x}
+        &\iff \ln\frac{\sigma(t)}{1-\sigma(t)} = at \\
+        &\iff \frac{\sigma(t)}{1-\sigma(t)} = \exp(at) \\
+        &\iff \sigma(t) = (1-\sigma(t))\exp(at) \\
+        &\iff \sigma(t) = \frac{1}{1+\exp(-at)}
+    \end{split}
+\end{displaymath}
+Was ist Sigmoid Funktion liefert. \\
+Sie wurde in dem 19.\ Jahrhundert erfunden und bezeichnet im Sinne der Populationsdynamik die Wachstum einer Population
+mit beschränkten Ressourcen.
+Wenn man mit $W(t)$ die Wachstum bezüglich der Zeit $t$ symbolisiert, dann folgt:
+\begin{displaymath}
+    \begin{split}
+        \dot{W}(t) = \frac{dW(t)}{dt} \\
+        \dot{W}(t) = \beta W(t) \text{ mit } \beta(t) = \frac{\dot{W}(t)}{W(t)}
+    \end{split}
+\end{displaymath}
+was zur exponentiellen Wachstum $W(t) = A\exp\beta{t}$ führt, wobei $A=W_0(.)$. \\
+Dies ist ein ausreichendes Modell um das Wachstum von Ländern ohne Konkurrenz wie die Vereinigten Staaten in 1789 zu
+beschreiben.
+Der belgischer Mathematiker Pierre-Francois Verhulst fand das Modell unrealistisch und fügte einen wachstenden Widerstand
+$\dot{W}(t)=\beta W(t) - \phi(W(t))$ ein.
+Nach mehreren Experimenten bekam er
+\begin{displaymath}
+    \dot{W}(t)=\beta W(t)(\Omega - W(t))
+\end{displaymath}
+wobei $\Omega$ die obere Grenze von $W$ bezeichnet. \\
+Mit $p(t)=W(t)/\Omega$ bekommt man
+\begin{displaymath}
+    \dot{p}(t) = \beta p(t)(1-p(t))
+\end{displaymath}
+und die Lösung der gewöhnlichen Differentialgleichung liefert die logistische Funktion
+\begin{displaymath}
+    p(t)=\frac{\exp(\alpha + \beta t)}{1+\exp(\alpha + \beta t)} = \frac{1}{1 + \exp(-(\alpha + \beta t))}
+\end{displaymath}
+Die Sigmoid Funktion ist von besondere Interesse, weil viele natürliche Prozesse sich damit modellieren lassen. Der
+Reichtum einer Person zum Beispiel: Desto ärmer man ist, desto schwerer ist es reich zu werden (weniger Bankkredit,
+niedrige Ausbildung, \ldots) und umgekehrt.
+
+\paragraph{Wie das Backpropagationsalgorithmus funktionniert}\mbox{}\\
+\begin{figure}[h]
+    \centering
+    \def\svgwidth{\linewidth}
+    \input{../img/backprop.pdf_tex}
+    \label{fig:figure3}
+\end{figure}
+Sei unser zu betrachten Netzwerk bestehend aus $L$ Schichten, $k_0$ sei die Anzahl der Neuronen am Eingang-Schicht und
+$k_r$ die Anzahl der Neuronen an der $r$-ten Schicht für $r=1,2,\dots,L$.
+Der Eingabe-Vektor sei $\bm{x}=(x_1,\dots,x_l)^\intercal$, $k_0 = l$.
+Wir nehmen auch an, dass die Trainingsdaten aus $N$ Tupel $(y(i),x(i)), i=1,\dots,N$ bestehen.
+Das Netzwerk hat eine vektorwertige Ausgabe $\bm{y}=(y_1(i),\dots,y_{k_l}(i))^\intercal$.
+Die Neuronen verwenden die Sigmoid Aktivierungsfunktion.
+Unsere Aufgabe besteht darin, die Gewichten $w^r_j$ zu bestimmen, so dass eine ausgewählte Kostenfunktion $J$, die erhaltene
+Ausgabe $\hat{\bm{y}}(i)$ die erwarteten Ausgabe $\bm{y}(i), i=1,\dots,N$ möglichst approximiert. \\
+Wir werden das berühmte Gradienten Verfahren für die Minimierung der Kostenfunktion verwenden.
+Dafür sei $\bm{w}^r_j = (w^r_{j0}, w^r_{j1},\dots,w^r_{jk_{r-1}})^\intercal$ die Gewichten (mit dem Bias) der $j$-ten Neuron
+der $r$-ten Schicht.
+Der Grundlegende Iterationsschritt wird von der Form
+\begin{displaymath}
+    w^r_j(\text{neu}) = w^r_j(\text{alt}) + \Delta w^r_j
+\end{displaymath}
+wobei $\Delta w^r_j = -\mu \frac{\partial J}{\partial w^r_j}$.\\
+Wir verwenden Kostenfunktionen der Form:
+\begin{equation}
+    J = \sum_{i=1}^N{\varepsilon(i)}\label{eq:equation27}
+\end{equation}
+wobei $\varepsilon$ von $\bm{y}(i)$ und $\bm{\hat{y}}(i)$, $i=1,\dots,N$ abhängt.
+Z.B.\ die Least Squares Kostenfunktion (siehe Abschnitt \ref{sec:methoden-der-kleinsten-quadraten}):
+\begin{displaymath}
+    \varepsilon(t) = \frac{1}{2}\sum_{m=1}^{k_L}{e^2_m} = \frac{1}{2}\sum_{m=1}^{k_L}{(y_m(i)-\hat{y}_m(i))^2}, \ i =1,\dots,N
+\end{displaymath}
+
+\subparagraph{Berechnung der Gradienten}\mbox{}\\
+Sei $y_k^{r-1}(i)$ die Ausgabe des $k$-ten Neurons der $r-1$-Schicht, $k=1,\dots,k_{r-1}$ des $i$-ten Trainingspaars, verbunden
+mit dem $j$-ten Neuron der $r$-ten Schicht mit $j=1,\dots,k_r$.
+Dann ist das Argument der Aktivierungsfunktion $f$ des $j$-ten Neurons:
+\begin{equation}
+    v_j^r(i) = \sum_{k=1}^{k_r-1}{w_{jk}^ry_k^{r-1}(i)} + w^r_{j0} = \sum_{k=0}^{k_r - 1}{w^r_{jk}y_k^{r-1}(i)}\label{eq:equation28}
+\end{equation}
+wobei $y_0^r(i)\equiv+1 \ \forall \ r=1,\dots,L$ so gewählt, um der Bias-Term in dem Gewichtsvektor zu integrieren.\\
+Es ist offensichtlich, dass in der Ausgabe-Schicht $r=L$:
+\begin{displaymath}
+    y^r_K(i) = \hat{y}_k(i),\ \forall \ k=1,\dots,K_L
+\end{displaymath}
+und am Eingabe-Schicht:
+\begin{displaymath}
+    r=1, y_k^{r-1}(i)=x_k(i), \ \forall \ k=1,\dots, K_0
+\end{displaymath}
+Wir wissen, dass:
+\begin{displaymath}
+    \frac{\partial\varepsilon(i)}{\partial w^r_j} = \frac{\partial\varepsilon(i)}{\partial v^r_j(i)}\frac{\partial v^r_j(i)}{\partial w^r_j}
+\end{displaymath}
+deshalb:
+\begin{displaymath}
+    \frac{\partial v^r_j(i)}{\partial w^r_j} = \begin{bmatrix}
+                                                   \frac{\partial v^r_j(i)}{\partial w^r_{j0}} \\
+                                                   \vdots \\
+                                                   \frac{\partial v^r_j(i)}{\partial w^r_{jK_{r-1}}}
+    \end{bmatrix} = y^{r-1}(i)
+\end{displaymath}
+wobei
+\begin{displaymath}
+    y^{r-1}(i) = \begin{bmatrix}
+                     +1 \\
+                     y^{r-1}_1(i) \\
+                     \vdots \\
+                     y^{r-1}_{K_{r-1}}(i)
+    \end{bmatrix}
+\end{displaymath}
+Setzen wir $\frac{\partial \varepsilon(i)}{\partial v^r_j(i)} \eqqcolon \delta^r_j(i)$.\\
+Dann gilt:
+\begin{displaymath}
+    \Delta w^r_j = -\mu \frac{\partial J}{\partial w^r_j} = -\mu\sum_{i=1}^{N}{\delta^r_j(i)y^{r-1}(i)}
+\end{displaymath}
+
+\subparagraph{Berechnung von $\delta^r_j(i)$ im Fall der Least-Squares Kosten-Funktion}\mbox{}\\
+Die Berechnungen fangen bei $r=L$ an und gehen rückwerts (daher der Name "Back-Propagation") für $r=L-1, L-2,\dots,1$
+\begin{enumerate}
+    \item $r = l$ \\
+    \begin{equation}
+        \delta^L_j(i) = \frac{\partial\varepsilon(i)}{\partial v^L_j(i)}\label{eq:equation29}
+    \end{equation}
+    \begin{equation}
+        \varepsilon(i) = \frac{1}{2}\sum_{m=1}^{K_L}{{e_m}^2(i)} = \frac{1}{2}\sum_{m=1}^{K_L}{(f(v^L_m(i)) - y_m(i))^2}\label{eq:equation30}
+    \end{equation}
+    Also
+    \begin{equation}
+        \delta^L_j(i)=e_j(i)f\prime(v^L_j(i)) \label{eq:equation31}
+    \end{equation}
+    ${f}\prime$ bezeichne die Ableitung von $f$.
+    \item Für $r < L$ \\
+    \begin{displaymath}
+        \begin{split}
+            \frac{\partial\varepsilon(i)}{\partial v_j^{r-1}(i)} = \sum_{k=1}^{K_r}{\frac{\partial\varepsilon(i)}{\partial v^r_k(i)}\frac{\partial v^r_k(i)}{\partial v_j^{r-1}(i)}} \\
+            \delta_j^{r-1}(i) = \frac{\partial\varepsilon(i)}{\partial v_j^{r-1}(i)} = \sum_{k=1}^{K_r}{\delta^r_k(i)\frac{\partial v^r_k(i)}{\partial v_j^{r-1}}(i)}
+        \end{split}
+    \end{displaymath}
+    Da aber
+    \begin{displaymath}
+        \frac{\partial v^r_k(i)}{\partial v_j^{r-1}(i)} = \frac{\partial\left[\sum_{m=0}^{K_{r-1}}w^r_{km}y_m^{r-1}(i)\right]}{\partial v_j^{r-1}(i)}
+    \end{displaymath}
+    mit $y_m^{r-1}(i) = f(v_m^{r-1}(i))$. \\
+    Also
+    \begin{displaymath}
+        \begin{split}
+            \frac{\partial v^r_k(i)}{\partial v_j^{r-1}(i)} = w^r_{kj}f(v_j^{r-1}(i)) \\
+            \Rightarrow \delta_j^{r-1}(i) = \left[\sum_{k=1}^{K_r}{\delta^r_k(i)w_{kj}^r}f\prime(v_j^{r-1}(i))\right]
+        \end{split}
+    \end{displaymath}
+    D.h.
+    \begin{equation}
+        \delta^{r-1}_j(i)=e_j^{r-1}(i)f\prime(v_j^{r-1}(i)) \label{eq:equation32}
+    \end{equation}
+    wobei $e^{r-1}_j(i) = \sum_{k=1}^{K_r}{\delta^r_k(i)w_{kj}^r}$
+\end{enumerate}
+
+\subparagraph{Das Backpropagation-Algorithmus}
+\begin{enumerate}
+    \item \textit{Initialisierung}: Alle Gewichte mit kleine zufällige Werte initialisieren.
+    \item \textit{Forward Berechnung}: (Feed Forward) Fur alle Trainings-Vektoren $\bm{x}(i), \ i=1,\dots,N$, die $v^r_j(i)$,
+    $y^r_j(i) = f(v^r_j(i)), \ j=1,\dots,K_r, \ r=1,\dots,L$ aus \eqref{eq:equation28} und die Kostenfunktion aus \eqref{eq:equation29}
+    und \eqref{eq:equation30} berechnen.
+    \item \textit{Backpropagation}: Für alle $i=1,\dots,N, \ j=1,\dots,K_L$ berechne $\delta^L_j(i)$ aus \eqref{eq:equation31} und
+    $\delta_j^{r-1}(i)$ aus \eqref{eq:equation32} für $r=L, L-1, \dots, 2$ und $j=1,2,\dots,K_r$
+    \item \textit{Gewichte Updaten}: Für $r=1,2,\dots,L$ und $j=1,2,\dots,K_r$
+    \begin{displaymath}
+        \begin{split}
+            w^r_j(\text{neu}) = w^r_j(\text{alt}) + \Delta w_j^r \\
+            \Delta w_j^r = -\mu \sum_{j=1}^N{\delta^r_j(i)y^{r-1}(i)}
+        \end{split}
+    \end{displaymath}
+\end{enumerate}
+
+\subparagraph{Wissenswertes}
+\begin{enumerate}
+    \item Das Verfahren könnte nach einer festen Anzahl von Iterationen, wenn die Kostenfunktion $J$ klein genug ist oder
+    wenn das Gradient bzgl.\ der Gewichten zu klein geworden ist, abgebrochen werden
+    \item Die Konvergenzgeschwindigkeit des Backpropagations hängt von der Lernrate $\mu$ ab.
+    $\mu$ muss klein genug sein um eine Konvergenz abzusichern, da das Gradientenverfahren lokal ist.
+    Das Verfahren konvergiert zu langsam bei zu kleinen Werte von $\mu$.
+    Es sollte schon klar sein, dass die Wahl von $\mu$ ist von Problem zu Problem verschieden ist.
+    Wir werden später adaptive Methoden zu Bestimmung von $\mu$ sehen.
+    \item Da das Gradientenverfahren lokale Minima findet und wegen der Nichtkonvexität der Kostenfunktion kommt die Gefahr
+    vor, dass das Backpropagation in einem lokalen Minima gefängen zu werden.
+    In diesem Fall empfehlt es sich das Algorithmus mit anderen Anfangswerten zu wiederholen.
+    \item Das obige Algorithmus aktualisiert die Gewichten einmal, nachdem alle Trainingsdaten verwendet wurden.
+    Es wird batch-mode genannt.
+    Eine Alternative besteht darin, die Gewichten pro Iteration zu aktualisieren und wird online bzw.\ pattern mode genannt.
+    Im Vergleich zum Pattern-Mode, das Batch-Mode ist ein durchschnittliches Prozess.
+    Es führt also zum besseren Einschätzung des Gradients und somit zur guten Konvergenz.
+    Jedoch zeigt das Pattern-Mode während der Trainingsphase hohe Zufälligkeitsgrade.
+    Diese Tatsache hilft dagegen, dass das Algorithmus in lokalen Minima gefängt wird.
+    Eine andere Technik, die von beiden Techniken abgeleitet ist, ist die Daten zufällig in kleinen Blöcken zu zerlegen
+    (Batches) und das Netzwerk pro Batch zu trainieren.
+    Eine Epoche wird erreicht, wenn alle Trainingsdaten (oder Batches) erschöpft sind.
+    \item Sobald die Trainingsphase fertig ist, die Gewichten und Biases werden fest gehalten und das Netzwerk ist für
+    die Lösung Klassifikationsprobleme bereit.
+\end{enumerate}
+
+
+\section{Variation des Backpropagation Algorithmus}\label{sec:variation-des-backpropagation-algorithmus}
+Wir haben im vorigen Abschnitt das Backpropagationsalgorithmus gelernt, seine Stärke und Schwäche: Es verwendet das
+stochastische Gradienten Verfahren deren Lernrate $\mu$ sich nicht einfach bestimmen lässt.
+Ist Sie zu groß so könnte das Verfahren nicht konvergieren, zu klein, dann folgt eine langsame Konvergenz.
+Wir werden demnächst Variationen des Backpropagationsalgorithmus zu Lösung solcher Problemen sehen. \\\\
+Das erste fügt einen Momentenum-Term ein.
+Dieser glättet das Schwingungsverhalten des Algorithmus und beschleunigt die Konvergenz.
+Die Aktualisierung der Gewichten bei dem Backpropagation mit einem \\
+Momentum-Term sieht wie folgt aus:
+\begin{displaymath}
+    \begin{split}
+        \Delta w^r_j(\text{neu}) = \alpha\Delta w^r_j(\text{alt}) - \mu\sum_{i}^N{\delta^r_j(i)y^{r-1}(i)} \\
+        w^r_j(\text{neu}) = w^r_j(\text{alt}) + \Delta w^r_j(\text{neu})
+    \end{split}
+\end{displaymath}
+$\Delta w^r_k$ hängt also nicht nur von dem Gradient, sondern auch von dem Wert der vorigen Iterationsschritt.
+$\alpha$ heißt Momentum-Faktor und liegt typischerweise zwischen 0.1 und 0.8. \\
+Eine andere Möglichkeit ist mit Anwendung des Gradientenverfahren mit Backtracking, um ein adaptives Verhatlen von $\mu$
+zu erzeugen:
+Sei $J(t)$ der Wert der Kostenfunktion am $t$-ten Iterationsschritt.
+Ist $J(t)<J(t-1)$, dann wird die Lernrate mit einem Faktor $r_i$ vergrößert.
+Sonst, falls $J(t)-J(t-1)>c$ ($c$ fest gewähltes Konstant), dann folgt eine Erniedrigung mit einem Faktor $r_d$.
+D.h:
+\begin{displaymath}
+    \begin{split}
+        \frac{J(t)}{J(t-1)} < 1, \ \mu(t) = r_i\mu(t-1) \\
+        \frac{J(t)}{J(t-1)} > c, \ \mu(t) = r_d\mu(t-1) \\
+        1 \leq \frac{J(t)}{J(t-1)} \leq c, \mu(t) = \mu(t-1)
+    \end{split}
+\end{displaymath}
+Typische Werte: $r_i=1.05$, $r_d=0.7$ und $c=1.04$. \\
+Andere Methoden befreien sich vom Gradienten Verfahren und verwenden andere Minimierungsverfahren wie das Konjugierte
+Gradientenverfahren oder das Newton-Verfahren.
+Eine berühmte Variante ist das Quickprop-Verfahren, das die Gewichte als unabhängig von einander annimmt.
+Der Fehler wird dann mit Hilfe einer quadratischen Funktion als Funktion der Gewichten approximiert.
+Nimmt er sein Minimum um einen sinnvollen Wert, dann wird er angenommen.
+Sonst werden Heuristiken angewendet. \\
+Eine übliche Form des Algorithmus ist das Folgende:
+\begin{displaymath}
+    \Delta w_{ij}(t) = \left\{ \begin{array}{ll}
+                                   \alpha_{ij}(t)\Delta w_{ij}(t-1) & \mbox{falls } \Delta w_{ij}(t-1) \neq 0 \\
+                                   \mu\frac{\partial J}{\partial w_j} & \mbox{falls } \Delta w_{ij}(t-1) = 0
+    \end{array} \right.
+\end{displaymath}
+wobei
+\begin{displaymath}
+    \alpha_{ij}(t) = \min\left\{ \frac{\frac{\partial J}{\partial w_{ij}}(t)}{\frac{\partial J}{\partial w_{ij}}(t-1) - \frac{\partial J}{\partial w_{ij}(t)}},\alpha_{\max} \right\}
+\end{displaymath}
+mit typischen Werten $0.01 \leq \mu \leq 0.6$ und $\alpha_{\max} \approx 1.75$.
+
+
+\section{Wahl der Kostenfunktion}\label{sec:wahl-der-kostenfunktion}
+Durch gute Wahl einer Kostenfunktion kann das Ergebnis eines neuronalen Netzwerks deutlich verbessert werden.
+Betrachten wir die Kostenfunktion, die wir bis jetzt verwendet haben: die Least-Squares\\-Kostenfunktion.
+
+Da alle Fehler in der Ausgabe-Neuronen aufsummiert und quadriert werden, beeinflussen große Fehler das Lernen deutlicher
+als kleinere.
+Also, falls die dynamischen Wertebereiche der gewünschten Ausgaben $y_k$ nicht zur selben Ordnung gehören, wurde
+die Least-Squares Methode Gewichte erzeugen, die durch eine unfaire Bereitstellung an Informationen gelernt wurden.
+Außerdem könnte die Least-Squares Kostenfunktion in einer lokale Minimum gefängt werden, sogar wenn eine globale existiert.
+Wir werden demnäscht eine Kostenfunktion, die solche Probleme löst.\\
+
+Ein mehrlagige Perzeptron führt eine nichtlineare Abbildung der Eingabe-Vektoren $\bm{x}$ zu den Ausgabe-Vektoren
+$\bm{\hat{y}_k}=\phi_k(\bm{x};\bm{\omega})$für alle der Ausgabe-Neuronen $k=1,\dots,K_L$.
+Sind die gewünschten Ausgaben $y_k$ des Netzes binär (gehören oder nicht zur Klasse $\omega_k$), dann entsprechen die
+erhaltenen Ausgabe $\hat{y}_k$ bei optimalen Gewichten $\bm{w}^*$ die Least-Squares optimale Abschätzung der a Posteriori
+Wahrscheinlichkeit $P(\omega_k|\bm{x})$, wenn die Least-Square Kostenfunktion verwendet wird.\\
+Nehmen wir an, dass die erwarteten Ausgabe-Werte $y_k$ sind unabhängig binäre zufällige Variablen und $\hat{y}_k$ deren
+entsprechenden a posteriori Wahrscheinlichkeit gleich 1. \\
+Die Cross-Entropy Kostenfunktion ist also definiert durch
+\begin{displaymath}
+    J = -\sum_{i=1}^{N}\sum_{k=1}^{K_L}{\left(y_k(i)\ln{\hat{y}_k(i)} + (1-y_k(i))\ln(1-\hat{y}_k(i))\right)}
+\end{displaymath}
+$J$ nimmt sein Minimum bei 0 genau dann, wenn $y_k(i) = \hat{y}_k(i)$.
+
+\paragraph{Interpretation der Cross-Entropy-Kostenfunktion}\mbox{}\\
+Nehmen wir zum Beispiel an, dass der Ausgabe-Vektor $\bm{y}(i)$ einer Eingabe $\bm{x}(i)$ entspricht.
+$\bm{y}(i)$ besitzt den Wert $1$ an dem Neuron der richtige Klasse sonst $0$ überall.
+Da der Wahrscheinlichkeit des $k$-ten Neurons $1$ bzw. $0$ zu sein $\hat{y}_k(i)(1-\hat{y}_k(i))$ entspricht und da alle
+Neuronen am Ausgang unabhängig voneinander sind, haben wir
+\begin{displaymath}
+    P(\bm{y}) = \prod_{k=1}^{k_L}{(\hat{y}_k(i))^{y_k}(1-\hat{y}_k(i))^{1-y_k}}
+\end{displaymath}
+und die negative Log-Likelihood auf den Trainingsdaten liefert:
+\begin{displaymath}
+    \begin{split}
+        J = -\sum_{i=1}^N{\ln(P(y))} &= -\sum_{i=1}^{N}\sum_{k=1}^{K_L}{\ln(\hat(y)_k(i)^y_k(1-\hat{y}_k(i))^{1-y_k})}) \\
+        &= -\sum_{i=1}^N\sum_{k=1}^{K_L}{y_k\ln(\hat{y}_k(i)) + (1-y_k)\ln(1-\hat{y}_k(i))}
+    \end{split}
+\end{displaymath}
+Sind $y_k(i)$ die echte Wahrscheinlichkeit in $(0,1)$, dann die Differenz des minimalen Wert von $J$ ergibt:
+\begin{displaymath}
+    J = -\sum_{i=1}^{N}\sum_{k=1}^{K_L}{(y_k(i)\ln{\frac{\hat{y}_k(i)}{y_k(i)}} + (1-y_k(i))\ln\frac{1-\hat{y}_k(i)}{1-y_k(i)})}
+\end{displaymath}
+Für binäre Werte von $y_k$ die obige Formel gilt mit der Annahme $0\ln0=0$. \\
+Man kann leicht beweisen, dass die Cross-Entropy-Kostenfunktion von dem relativen Fehler und nicht von dem absoluten Fehler
+abhängt, im Gegenteil zur Least-Squares Kostenfunktion.
+Sie gibt die selben Gewichten für kleine, sowie große Werte aus. \\
+Ein weiterer Vorteil der Cross-Entropy-Kostenfunktion ist seine Divergenzeigenschaft, falls ein oder mehrere Ausgänge zum
+falschen Extreme konvergieren, reagiert das Gradientenverfahren schnell.
+Die Least-Squares Kostenfunktion hingegen nähert eine Konstante in diesem Fall und das Gradientenverfahren stagniert obwohl
+der Fehler nicht klein ist. \\\\
+Eine andere Kostenfunktion erhält man, wenn man $\hat{y}_k(i)$ und $y_k(i)$ als erhaltene und erwartete Wahrscheinlichkeiten
+annimmt.
+Man bekommt somit
+\begin{displaymath}
+    J = -\sum_{i=1}^N\sum_{k=1}^{K_L}{y_k(i)\ln\frac{\hat{y}_k(i)}{y_k(i)}}
+\end{displaymath}
+Sie wird Cross-Entropy Funktion genannt und ist für binäre Werte gültig.
+Da die Ausgabe als Wahrscheinlichkeiten interpretiert sind, ist die Summe nicht notwendigerweise gleich 1.
+Das kann man an dem Netzwerk voraussetzen durch Anwendung der Softmax-Aktivierungsfunktion
+\begin{displaymath}
+    \hat{y}_k = \frac{\exp(\hat{v}^L_k)}{\sum_{k\prime}{\exp(v^L_{k\prime})}}
+\end{displaymath}
+Somit liegt die Ausgabewerte im Intervall $[0, 1]$ und die Summe liefert $1$.
+
+
+\section{Wahl der Netzwerksgröße}\label{sec:wahl-der-netzwerksgröße}
+Im vorigen Abschnitt wurden Netzwerken mit vorgegebenen bzw.\ Konstanten Größen behandelt.
+Die Frage stellt sich: Wie groß, d.h.\ wie viele Schichten und Neuronen sollte das Netzwerk besitzen?
+Wäre es nicht besser Schichten mit der größtmöglichen Anzahl von Neuronen zu verwenden?
+Nein!
+Neben der rechnerischen Ineffizienz gibt es mehrere Gründen warum ein Netzwerk so klein wie möglich sein sollte.
+Auf dieser Gründen wirkt die Generalisierung Eigenschaft, die Netzwerke besitzen.
+Diese ist die Fähigkeit eines neuronalen Netzwerks nicht im Trainingsdaten erhaltenen Punkte nach der Trainingsphase
+richtig zu klassifizieren.
+Für N Trainingsdaten (Trainingspaaren), die Anzahl der freien Parametern (Gewichte und Bias) abzuschätzen müssen (a) groß
+genug sein um die Ähnlichkeit der Feature-Vektoren einer Klasse zu lernen und (b) klein genug sein, um die Unterschiede
+zwischen der Daten der selben Klassen zu merken bzw. zu lernen. \\
+Eine große Anzahl der freien Parameter (großes Netzwerk) führt zu einer Adaptierung des Netzwerks zu den Partikularitäten
+des Trainingsdaten.
+Dies wird Überanpassung (engl.\ overfitting) genannt und führt zur schlechten Performanz auf unbekannten Daten.\\
+Werden dagegen relevante Variablem außer Acht gelassen, so spricht man on Unteranpassung (engl.\ underfitting). \\
+Nehmen wir zum Beispiel an, dass eine große Menge an Daten vorhanden ist. 
+Teilen wir diese in zwei: Eine Menge, die Größte, als Datensatz für die Trainingsphase und die andere für die Validierung
+bzw. die Testphase.
+\begin{figure}[h]
+    \centering
+    \def\svgwidth{\linewidth}
+    \input{../img/overfitting.pdf_tex}
+    \caption[]{Vergleich der Klassifikationsfehler der Trainingsphase und Testphase.}
+    \label{fig:overfitting}
+\end{figure}
+In Abbildung \ref{fig:overfitting} ist zu merken, dass die Anzahl der falsch klassifizierten Testdaten im Zusammenhang
+mit deren der Trainingsdaten abfällt, bis zu einem Punkt, wo er wächst.
+Dies liegt daran, dass ab eine Anzahl von Epochen adaptiert sich das Modell auf die Trainingsdaten, in anderen Worten: das 
+Netzwerk lernt nicht mehr. 
+Beim großen Datensätze könnte dieses Verhalten als Abbruchkriterium des Lernens verwendet werden: Early Stopping. \\
+Kleinere Netzwerke sind nicht nur wegen der Generalisierung wünschwert, sondern auch weil sie einfacher zu implementieren
+sind.
+Sie sind außerdem in der Regel viel schneller. \\\\
+Es existieren zwei großen vorgehensweisen zur Selektion der Größe des Netzwerks:
+\begin{enumerate}
+    \item \textit{Pruning Methoden}: Man fängt mit einem großen Netzwerk an und reduziert sukzessiv die Anzahl der Neuronen
+    \item \textit{Konstruktive Methoden}: Unkehrung der vorigen Methode.
+    Das Modell fängt klein an und wird iterativ vergrößert.
+\end{enumerate}
+
+\paragraph{Pruning Methoden}\mbox{}\\
+Diese Techniken fangen das Trainieren mit genügend große Netzwerke an, dann werden Neuronen, die geringen Einflüsse auf
+die Kostenfunktion entfernt.
+Dafür gibt es zwei Vorgehensweise:
+\begin{enumerate}
+    \item{\textit{Methoden basierend auf Sensibilitätsrechnung der Parameter}}:\mbox{}\\
+        Eine Taylorentwicklung auf der Kostenfunktion liefert:
+        \begin{displaymath}
+            \delta J = \sum_i{g_i\delta w_i} + \frac{1}{2}\sum_i{h_{ii}\delta w^2_i} + \frac{1}{2}\sum_{i,j, i\neq j}{h_{ij}\delta w_j} + \text{ Terme größer Ordnung}
+        \end{displaymath}
+        wobei $g_i=\frac{\partial J}{\partial w_i}$, $h_{ij}=\frac{\partial^2 J}{\partial w_i\partial w_j}$, $\delta w_i$
+        Perturbation der Parameter und $i$, $j$ Indizes der Gewichte.
+        Die Ableitungen können mit dem Backpropation-Verfahren berechnet werden.
+        Typischerweise werden die Ableitungen nach einer initialen Trainingsphase berechnet.
+        Wir können also annehmen, dass die Kostenfunktion minimiert ist und ihre Ableitung verschwunden.
+        Außerdem nehmen wir an, dass die Hesse Matrix diagonal ist.
+        Es folgt:
+        \begin{displaymath}
+            \delta J = \frac{1}{2}\sum_i{h_{ii}\delta w_i^2}
+        \end{displaymath}
+        und der Beitrag jedes Parameters wird mit der Salienzwert $s_i$, approximiert durch
+        \begin{displaymath}
+            s_i = \frac{h_{ii}w_i^2}{2}
+        \end{displaymath}
+        bestimmt.
+        \subparagraph{Pruning Verfahren}
+        \begin{enumerate}
+            \item Das Netzwerk wird mit dem Backpropagation Algorithmus für eine feste Anzahl von Iteration trainiert, damit die
+            Kostenfunktion gering reduziert ist
+            \item Die Salienz der aktuellen Gewichten werden berechnett und Gewichten mit kleinen Salienz werden entfernt.
+            \item Das Training wird mit dem restlichen Gewichten fortgesetzt und das Prozess wird nach einer Anzahl von Iterationen
+            wiederholt.
+            Der Prozess wird nach gewählten Abbruchskriterium gestoppt.
+        \end{enumerate}
+    \item{\textit{Methode basiert auf Regularisierung der Kostenfunktion}}\\
+        Diese Methode erzielt die Reduktion der Netzwerksgröße mit bestrafenden Termen.
+        Die Kostenfunktion nimmt jetzt folgende Form an:
+        \begin{equation}
+            J = \sum_{i=1}^N{\varepsilon(i) + \alpha\varepsilon_p(\bm{w})}
+            \label{eq:regularisierung-kosten}
+        \end{equation}
+        $\varepsilon_p$ ist die übliche Kostenfunktion (Least-Squares, Cross-Entropy) und wird Performanz
+        Kostenfunktion genannt.
+        Der zweiten Term hängt von dem Gewichtsvektor ab und wird so gewählt, um kleine Werte für die Gewichten zu bevorzugen.
+        $\alpha$ ist der Regularisierung Parameter und kontrolliert die relative Signifikanz beider Termen. \\
+        Eine weit verwendete Form des bestrafenden Termen ist
+        \begin{equation}
+            \varepsilon_p(w) = \sum_{k=1}^{K}{h(w^2_k)}
+            \label{eq:regularisierung-bestraffende}
+        \end{equation}
+        wobei $K$ die gesamte Anzahl der Gewichten im Netzwerk bezeichnet und $h(.)$ eine geeignet gewählte differenzierbare
+        Funktion.
+        Nach Wahl von $h$, die Gewichte, die nicht zur gesamten Weiterentwicklung des Netzwerks beitragen beeinflussen nicht
+        den zweiten Term der neuen Kostenfunktion.
+        Somit führt die Existenz der bestrafende Funktion zur kleinen Werten, die entfernt werden.
+        In der Praxis werden Gewichten, die kleiner als einen fest gewählten Wert entfernt.
+        Ein Beispiel von $h(.)$ wäre:
+        \begin{equation}
+            h(w_k^2) = \frac{w^2_k}{w^2_0+w^2_k}
+            \label{eq:regularisung-h}
+        \end{equation}
+        mit $w_0$ ein vorgewählter Parameter nahe Eins.
+        Offensichtlich $h(w)\rightarrow 1$ falls $w_k>w_0$ und $h(w)\rightarrow0$, $w_k < w_0$.
+\end{enumerate}
+
+
+\paragraph{Konstruktive Techniken}\mbox{}\\
+Wir betrachten hier das Kaskadenkorrelation (engl.\ Cascade Correlation) Verfahren.
+
+\subparagraph{Algorithmus}
+\begin{enumerate}
+    \item Mit einem neuronalen Netzwerk bestehend nur aus Eingabe und Ausgabe Schicht anfangen.
+    \item Der Netzwerk wie üblich trainieren bis der Fehler am Ausgang minimiert ist
+    \item Neuronen der Zwischenschicht erzeugen: Jedes ist mit allen Neuronen der Eingaben Schicht und den vorhandenen
+    Neuronen der Zwischenschicht verbunden.
+    \item Versuchen die Korrelation zwischen der Aktivierung der Neuronen der Zwischenschicht und der Aktivierungsfunktion
+    des Netzwerks durch Training aller Synapsen bis zum Zwischenschicht zu maximieren. Stoppen wenn die Korrelation sich
+    nicht verbessert.
+    \item Zwischen Neuron mit dem höchsten Korrelation auswählen, die Gewichte speichern, zum Netzwerk einfügen und mit
+    dem Ausgabeschicht verbinden
+\end{enumerate}

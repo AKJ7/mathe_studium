@@ -1,0 +1,77 @@
+\chapter{Auxiliary definitions}\label{ch:complementary-definitions}
+The following are additional definitions and results that may be needed to help broaden the understanding
+of concepts used during the thesis.
+
+\begin{definition}[Well-posedness of partial differential equations]
+    A given problem for a partial differential equation is well-posed if:
+    \begin{enumerate} [(i)]
+        \item
+        the problem has in fact a solution (Existence) \label{en:well_posed_first}
+        \item
+        the solution is unique (Uniqueness) \label{en:well_posed_second}
+        \item
+        the solution depends continuously on the data given by the problem (Stability) \label{en:well_posed_third}
+    \end{enumerate}
+    The requirement for~\eqref{en:well_posed_first} and~\eqref{en:well_posed_second} is for problems arising from physical phenomena trivially
+    explainable.
+    \eqref{en:well_posed_third} is particularly important, as it is preferred that the solution changes only a little
+    when the conditions specifying the problem change a little.
+    For many problems, however, the uniqueness is not to be expected.
+\end{definition}
+
+
+\begin{definition}[Banach space]
+    A Banach space, named after the mathematician Stefan Banach, is a complete vector space
+    equipped with a norm $\left( V, ||\cdot||_{V} \right)$.
+\end{definition}
+
+
+\begin{theorem}[Lax-Milgram]\label{th:lax-milgram}
+    Let $V$ be a Hilbert space with inner product $\inner{\cdot}{\cdot}$ and let $a(\cdot, \cdot)$ be a coercive
+    continuous bilinear form on $V$, and let $\inner{l}{\cdot}_{V',V}$ be a continuous linear form on $V$.
+    Then, there exists a unique solution $u \in V$ to the abstract variational problem:\par
+    Find $u \in V$ such that
+    \begin{align*}
+        a(u,v) = \inner{l}{v}_{V',V}, \quad \forall v \in V
+    \end{align*}
+
+    \begin{proof}
+        Refer to~\cite[Theorem 7.3]{10.5555/2440180}
+    \end{proof}
+\end{theorem}
+
+
+\begin{theorem}[Banach Fixed point]\label{th:banach}
+    Consider a metric space $X \coloneqq (X, d)$, where $X \neq \emptyset$ and suppose that $X$ is complete and let
+    $T: X \longrightarrow X$ be a contraction on $X$.
+    Then $T$ has precisely one fixed point.
+
+    \begin{proof}
+        Refer to~\cite[Theorem 5.1-2]{functional_analysis}.
+    \end{proof}
+\end{theorem}
+
+
+\begin{theorem}[Brouwer Fixed Point]\label{th:brouwer}
+    Any continuous map $f$ of a closed ball $B_1[0]^N \subset \mathbb{R}^N$ into itself has at least one fixed point, i.e., a point $x$ such that $f(x)=x$.
+
+    \begin{proof}
+        Refer to~\cite[Theorem 6.1]{massey1977algebraic}
+    \end{proof}
+
+    Brouwer's theorem may be extended from the subset of $B_1(0)^N$ of Euclidean space to apply to certain subsets of
+    function space such as finite dimensional Banach spaces or a compact convex subset of $\mathbb{R}^N$.
+\end{theorem}
+
+
+\begin{theorem}[Fundamental lemma of calculus of variations]\label{th:fundamentallemma}
+    Suppose that $f$ is of class $L^1(\Omega)$, $\Omega \subset \mathbb{R}^N$ and satisfies
+    \begin{align*}
+        \int_{\Omega}{f(x)\eta(x)dx} = 0, \quad \forall \eta \in C^{\infty}_{c}(\Omega)
+    \end{align*}
+    Then, we obtain $f(x) = 0$ almost everywhere on $\Omega$.
+
+    \begin{proof}
+        See~\cite[Lemma 3]{GiaquintaMariano2004CoVI}
+    \end{proof}
+\end{theorem}

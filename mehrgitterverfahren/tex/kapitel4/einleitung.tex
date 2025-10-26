@@ -1,0 +1,32 @@
+\section{Einleitung}\label{sec:einleitung}
+Mehrgitterverfahren gehören zu den schnellsten numerischen Verfahren zur Lösung großer linear und nichtlinear
+Gleichungssysteme, die sich durch Diskretisierung partieller Differenzialgleichungen ergeben.
+Zum Beispiel, elliptische Probleme wie die Poisson-Gleichung können $n$ Unbekannte mit einem Rechenaufwand von der Ordnung $O(n)$
+gelöst werden.
+Für linear Systeme, die durch Finite-Elemente bzw.\ Finite-Differenz Methode von elliptischen Randwertproblemen ergeben,
+konvergieren lokal Relaxationsverfahren sehr schnell auf den Hochfrequenzanteil der Lösung.
+Obwohl das Verfahren bei dem Niederfrequenzanteil langsam konvergiert, entspricht es einem relativen glatten
+Anteil der Funktion, der gut auf groben Gitter approximiert werden kann.
+Die Hauptidee von Mehrgitterverfahren besteht darin, den nach Anwendung lokaler Relaxationsverfahren erhaltenen Fehler auf
+ein grobes Gitter zu projektieren, Relaxationsverfahren auf dem Fehler anzuwenden und die Lösung zurück, auf das feines
+Gitter zu projektieren.
+Durch mehrere Wiederholungen dieses Prozesses auf Gittern verschiedener Gitterweite entsteht das Prinzip des Mehrgitterverfahrens.
+
+Großer Bestandteil dieser Algorithmen ist eine Hierarchie von geometrischen Gitter, die typischerweise einer Folge von
+verketteten zerlegten Gitter verschiedener Gitterweite entsprechen.
+Solche Algorithmen werden geometrische Mehrgitterverfahren genannt.
+\\
+
+Bei komplexen Geometrien erreichen Mehrgitterverfahren schnell ihre Grenzen: Trotz ihrer wunderbaren Effizienz, hängen
+Sie auf die Hierarchie von geometrischen Gitter, die nicht immer vorhanden oder zu kompliziert bzw.\ teuer bereitzustellen
+sind.
+
+Algebraische Mehrgitterverfahren wurden solchen Probleme entgegen entwickelt.
+Sie beruhen auf Modifikation der Gleichungssysteme und benutzen keine spezielle geometrischen Eigenschaften wie Änderung
+der Gitterweite.
+
+Diese Ausarbeitung thematisiert einige Grundlegende iterative Verfahren zür Lösung linearer Gleichungssysteme.
+Diese werden auch Glätter genannt wegen ihrer Eigenschaft Fehlerkomponenten zu glättern.
+Nach eine kurze Beschreibung des Modellproblems und seine Diskretisierung, werden wir vier mögliche Variante betrachten.
+
+\newpage
