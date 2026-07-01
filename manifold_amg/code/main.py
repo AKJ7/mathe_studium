@@ -37,8 +37,6 @@ def bench_k_means(kmeans, name, data, labels):
     estimator = make_pipeline(StandardScaler(), kmeans).fit(data)
     fit_time = time() - t0
     results = [name, fit_time, estimator[-1].inertia_]
-
-    # Define the metrics which require only the true labels and estimator
     clustering_metrics = [
         metrics.homogeneity_score,
         metrics.completeness_score,
@@ -47,7 +45,6 @@ def bench_k_means(kmeans, name, data, labels):
         metrics.adjusted_mutual_info_score,
     ]
     results += [m(labels, estimator[-1].labels_) for m in clustering_metrics]
-
     results += [
         metrics.silhouette_score(
             data,
@@ -59,6 +56,11 @@ def bench_k_means(kmeans, name, data, labels):
     formatter_result = (
         "{:9s}\t{:.3f}s\t{:.0f}\t{:.3f}\t{:.3f}\t{:.3f}\t{:.3f}\t{:.3f}\t{:.3f}"
     )
+    formatter_result_title = (
+        "{:15s}\t{:3s}\t{:9s}\t{:9s}\t{:9s}\t{:9s}\t{:9s}\t{:9s}\t{:9s}"
+    )
+    titles = "init\ttime\tinertia\thomo\tcompl\tv-meas\tARI\tAMI\tsilhouette"
+    logger.info(formatter_result_title.format(*titles.split("\t")))
     logger.info(formatter_result.format(*results))
 
 
@@ -92,28 +94,17 @@ def plot_embedding(
     ax.axis("off")
 
 
-def run_pca(X, y, n_components=10):
-    pca = PCA(n_components=n_components)
-    projection = pca.fit_transform(X)
-    logger.info(
-        f"PCA Data shape: from {X.shape} to {projection.shape}. Variance: {pca.explained_variance_ratio_}, "
-        f"singular values: {pca.singular_values_}, score: {pca.score(X, y)}"
-    )
-    plt.title("PCA result")
-    plt.scatter(
-        projection[:, 0],
-        projection[:, 1],
-        c=y,
-        edgecolors="none",
-        alpha=0.5,
-        cmap=plt.get_cmap("nipy_spectral", 10),
-    )
-    plt.colorbar()
-    plt.show()
-
-
-def run_pca2(data, label, n_digits):
+def run_pca(data, label, n_digits):
     reduced_data = PCA(n_components=2).fit_transform(data)
+    return reduced_data
+
+
+def run_isomap(data, label, n_digits, n_components=2):
+    reduced_data = Isomap(n_neighbors=15, n_components=n_components).fit_transform(data)
+    return reduced_data
+
+
+def run_classification(reduced_data, n_digits):
     kmeans = KMeans(init="k-means++", n_clusters=n_digits, n_init=4)
     kmeans.fit(reduced_data)
     h = 0.02
@@ -147,7 +138,7 @@ def run_pca2(data, label, n_digits):
         zorder=10,
     )
     plt.title(
-        "K-means clustering on the digits dataset (PCA-reduced data)\n"
+        "K-means clustering on the digits dataset (IsoMap-reduced data)\n"
         "Centroids are marked with white cross"
     )
     plt.xlim(x_min, x_max)
@@ -155,25 +146,26 @@ def run_pca2(data, label, n_digits):
     plt.xticks(())
     plt.yticks(())
     plt.show()
-
-    bench_k_means(kmeans, "K-means", data=data, labels=label)
-
-
-def run_isomap(X, y, n_components=10):
-    iso_map = Isomap(n_components=n_components)
-    projection = iso_map.fit_transform(X)
-    logger.info(f"Isomap Data shape: from {X.shape} to {projection.shape}")
+    return kmeans
 
 
 def run():
     X, y = load_digits(return_X_y=True, n_class=10)
     (n_samples, n_features), n_digits = X.shape, np.unique(y).size
     logger.info(f"Data shape: {X.shape}, {n_digits=}, {n_features=}, {n_digits=}")
+
+    # Plots
     # plot_data(X)
-    # run_pca(X, y)
-    run_pca2(X, y, n_digits)
     # plot_single_data(X[-1].reshape((8, 8)))
-    # run_isomap(X, y)
+
+    # IsoMap Test
+    reduced_data = run_isomap(X, y, n_digits)
+    k_means = run_classification(reduced_data, n_digits)
+    bench_k_means(k_means, "K-means on IsoMap", data=X, labels=y)
+
+    reduced_data = run_pca(X, y, n_digits)
+    k_means = run_classification(reduced_data, n_digits)
+    bench_k_means(k_means, "K-means on PCA", data=X, labels=y)
     # plot_embedding(X,y, title="Isomap")
 
 
