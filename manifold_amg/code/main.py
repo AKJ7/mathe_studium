@@ -94,17 +94,22 @@ def plot_embedding(
     ax.axis("off")
 
 
-def run_pca(data, label, n_digits):
+def run_pca(data):
     reduced_data = PCA(n_components=2).fit_transform(data)
     return reduced_data
 
 
-def run_isomap(data, label, n_digits, n_components=2):
-    reduced_data = Isomap(n_neighbors=15, n_components=n_components).fit_transform(data)
+def run_isomap(data):
+    reduced_data = Isomap(n_neighbors=15, n_components=2).fit_transform(data)
     return reduced_data
 
 
-def run_classification(reduced_data, n_digits):
+def run_amg(data):
+    reduced_data = AMGManifold(n_neighbors=15, n_components=2).fit_transform(data)
+    return reduced_data
+
+
+def run_classification(reduced_data, n_digits, name: str):
     kmeans = KMeans(init="k-means++", n_clusters=n_digits, n_init=4)
     kmeans.fit(reduced_data)
     h = 0.02
@@ -138,7 +143,7 @@ def run_classification(reduced_data, n_digits):
         zorder=10,
     )
     plt.title(
-        "K-means clustering on the digits dataset (IsoMap-reduced data)\n"
+        f"K-means clustering on the digits dataset ({name}-reduced data)\n"
         "Centroids are marked with white cross"
     )
     plt.xlim(x_min, x_max)
@@ -158,14 +163,23 @@ def run():
     # plot_data(X)
     # plot_single_data(X[-1].reshape((8, 8)))
 
-    # IsoMap Test
-    reduced_data = run_isomap(X, y, n_digits)
-    k_means = run_classification(reduced_data, n_digits)
-    bench_k_means(k_means, "K-means on IsoMap", data=X, labels=y)
+    # # # PCA Test
+    # reduced_data = run_pca(X)
+    # k_means = run_classification(reduced_data, n_digits, "PCA")
+    # bench_k_means(k_means, "K-means on PCA", data=X, labels=y)
+    #
+    # # # IsoMap Test
+    # reduced_data = run_isomap(X)
+    # k_means = run_classification(reduced_data, n_digits, "IsoMap")
+    # bench_k_means(k_means, "K-means on IsoMap", data=X, labels=y)
 
-    reduced_data = run_pca(X, y, n_digits)
-    k_means = run_classification(reduced_data, n_digits)
-    bench_k_means(k_means, "K-means on PCA", data=X, labels=y)
+    # AMG Test
+    reduced_data = run_amg(X)
+    logger.info(f"Data shape: {reduced_data.shape}, {n_digits=}, {n_features=}")
+    k_means = run_classification(reduced_data, n_digits, "AMG")
+    bench_k_means(k_means, "K-means on AMG", data=X, labels=y)
+    # logger.info(f"{reduced_data=}")
+
     # plot_embedding(X,y, title="Isomap")
 
 
