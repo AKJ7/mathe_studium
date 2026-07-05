@@ -2,7 +2,7 @@
 %\documentclass{beamer}
 % Beamer-Klasse mit 16:9-Seitenverhältnis
 % Anmerkung: Bei der Angabe 32:18 bleibt die Höhe der Folien konstant.
-\documentclass[aspectratio=3218]{beamer}
+\documentclass[aspectratio=3218, xcolor=table]{beamer}
 \setbeamertemplate{navigation symbols}{}
 
 \usepackage{hyperref}
@@ -19,21 +19,25 @@
 \usepackage{stackengine}
 \usepackage{xcolor}
 \usepackage{calligra}
-
+\usepackage{mathtools}
+\usepackage{algorithm2e}
+\usepackage{algorithmic}
+%
 \title[Manifold Learning with Algebraic Mutligrid]{Manifold Learning with Algebraic Multigrid}
 \author{Komi Jules Atchoglo}
-\institute[Lehrstuhl der Mathematik]{
+\institute[Lehrstuhl der numerischen Mathematik]{
 	Lehrstuhl der numerischen Mathematik \\
 	Fakultät der Mathematik \\
 	Universität Duisburg-Essen
 }
 \mode<presentation>{\keywords{Schlüsselwörter durch Komma getrennt}}
-\date[01.01.2023]{Datum der Präsentation, 1. Januar 2023}
+\date[01.07.2026]{Datum der Präsentation, 01. Juli 2026}
 \graphicspath {{ ../img/ }}
 \svgpath{{ ../img/ }}
+\rowcolors{2}{black!20}{white}
 
 \usetheme{Berlin}
-\usecolortheme{beaver}
+%\usecolortheme{beaver}
 \begin{document}
 
 \begin{frame}
@@ -44,142 +48,324 @@
 	\tableofcontents
 \end{frame}
 
-\section{Einleitung}
+\section{Einleitung}\label{sec:einleitung}
 
 % nur für die Miniframe-Navigation
 \subsection*{}
 
 \begin{frame}
 	\frametitle<presentation>{Einleitung}
-	\begin{block}{Sinn und Zweck einer Abschlusspräsentation:}
+	\begin{block}{Unübewachtes Lernen}
 		\begin{itemize}
-			\item Darstellung der wichtigsten Ergebnisse der Arbeit
-			\item Interesse für die Arbeit/den Bericht zu wecken
-			\item Ziel: lehrreich und unterhaltsam zugleich
-		\end{itemize}
-	\end{block}
-	\begin{block}{Vorteile von \LaTeX\ mit der \textsc{beamer}-Klasse:}
-		\begin{itemize}
-			\item sehr einfach, wenn die Arbeit bereits in \LaTeX\ erstellt wurde
-			\item verschiedene Darstellungsvarianten zur Auswahl
-			\item Handzettel können einfach mit \emph{beamerarticle} erzeugt werden
+			\item gehört zu den beliebsten Lernmethode neben bewachtem Lernen
+			\item wird hauptsächlich in der Datenvorbereitungsphase verwendet
+			\item bezieht auf uncategorisierten Rohdaten
+			\item erkennt Munster, Änhlichkeiten auf Datensatz ohne Trainingsphase
+			\item ist im Vergleich zum bewachtem Lernen, schneller, billiger und genauer
 		\end{itemize}
 	\end{block}
 \end{frame}
 
-\section{Hauptteil}\label{sec:hauptteil}
-
-\subsection{Gleichungen}\label{subsec:gleichungen}
+\begin{frame}
+	\begin{block}{Arten von Unüberwachtem Lernen}
+		Beliebte Lernalgorithmen:
+		\begin{itemize}
+			\item \underline{Clusteranalyse:} Findung von Clustern bzw.
+			Gruppierung in unstrukturierten Daten (z.B. \emph{k-Means Clustering})
+			\item \underline{Anomalieerkennung:} Erkennung einzelner Ausreißer im Datensatz (z.B. mittels \emph{Autoencoders})
+			\item \underline{Hauptkomponentenanalyze:} Vielzahl einzelner Datenpunkte auf die wenigen aussagekräftigen Punkte zu reduzieren (\emph{Dimensionsreduktion} anhand PCA)
+		\end{itemize}
+	\end{block}
+\end{frame}
 
 \begin{frame}
-	\frametitle<presentation>{Gleichungen}
-	\begin{block}{Satz des Pythagoras:}
-		\begin{equation}
-			a^2 + b^2 = c^2 \label{eq:pythogoras}
-		\end{equation}	\end{block}
-	\begin{block}{Es folgt, dass:}
+	\begin{alertblock}{Schwäche des Unüberwachtem Lernens}
+		Unüberwachtes Lernalgorithmen zeigen Schwäche gegen:
+		\begin{itemize}
+			\item Datensatze mit nicht linearer Verteilung
+			\item lokalisierte Struktur und variabel Dichtverteilung des Datensatzes
+			\item geräusche im Datensatz
+		\end{itemize}
+		\begin{center}
+			\includegraphics[width=225px]{../img/pca_fail.png}
+		\end{center}
+	\end{alertblock}
+\end{frame}
+
+
+\begin{frame}
+	\begin{exampleblock}{Idee}
+		\begin{itemize}
+			\item Lernalgorithmen basieren auf intrinsicher Struktur des Datensatzes
+			\item Fokus auf nichtlinearen Datensätzen
+			\item Verzicht von zufälligen Prozessen
+		\end{itemize}
+	\end{exampleblock}
+	\begin{center}
+		\textbf{\large --> Anwendung der Theorie der Differentialgeometrie in maschinellen Lernen:}
+	\end{center}
+	\begin{center}
+		\textbf{Manifold Learning}
+	\end{center}
+\end{frame}
+
+
+\section{Manifold learning}\label{sec:manifold_learning}
+
+\subsection{Definition}\label{subsec:definition}
+\begin{frame}
+	\begin{block}{Was sind Mannigfaltigkeiten?}
+		\begin{center}
+			\includegraphics[width=175px]{../img/ants_funny.jpeg}
+		\end{center}
+	\end{block}
+\end{frame}
+
+\begin{frame}[allowframebreaks]
+	\frametitle<presentation>{Definition}
+	\begin{block}{Differenzierbare Mannigfaltigkeit}
+		Eine differenzierbare Mannigfaltigkeit der Dimension $n$ ist eine Menge $M$ zusammen
+		mit einer Familie von injektiven Abbildungen $\left( \phi_i: U_i \longrightarrow M \right)_{i \in I}$ offener
+		Mengen $U_i \subseteq \mathbb{R}^n$, so dass:
+		\begin{enumerate}
+			\item $\cup_{i \in I}\phi_i(U_i) = M$ \label{item:diff1}
+			\item $\forall \; i, j \in I$ mit $\phi_i(U_i) \cap \phi_j(U_j) \eqqcolon W \neq \emptyset$ sind
+			$\phi_i^{-1}(W)$ und $\phi_j^{-1}(W)$ offene Teilmengen von $\mathbb{R}^n$ und die Abbildungen
+			$\phi_j^{-1} \circ \phi_i: \phi_i^{-1}(W) \longrightarrow \phi^{-1}_j(W)$ sind ($C^\infty$-) differenzierbar; \label{item:diff2}
+			\item Die Familie $ \left( U_i, \phi_i \right)_{i \in I}$ ist maximal bzgl. \ref{item:diff1} und \ref{item:diff2};
+			\item $M$ ist ein Hausdorff-Raum mit abzählbarer Basis der Topologie.
+		\end{enumerate}
+	\end{block}
+
+	\begin{block}{Riemannsche Metrik}
+		Sei $M$ eine differenzierbare Mannigfaltigkeit der Dimension $n$.
+		Eine Riemannsche Metrik auf $M$ ist ein differenziebares $(0, 2)$-Tensorfeld $g$, das
+		jedem $x \in M$ ein skalares Skalarprodukt $g_x\left(  \cdot, \cdot \right)$ (d.h. eine postiv definite
+		symmetrische definite Bilinearform) auf $T_{x}M$ zuordnet.
+
+		In lokalen Koordinaten ist:
 		\begin{align}
-			a^2 &= c^2 - b^2 \\
-			b^2 &= c^2 - a^2
-		\end{align} 	
- 	\end{block}
-\end{frame}
-
-\subsection{Abbildungen}
-
-\begin{frame}
-	\frametitle<presentation>{Abbildungen}
-	\begin{figure}
-		\centering
-%			\includegraphics[height=5cm]{bilder/unilogo}
-			\includesvg[scale=0.2]{../img/ude_logo.svg}
-		\caption{Altes Logo der Universität}
-		\label{fig:unilogo}
-	\end{figure}
-\end{frame}
-
-\begin{frame}{Diagramme}
-	\begin{figure}
-%		\centering
-%			\begin{tikzpicture}
-%				\begin{axis}[
-%					beamer,
-%					xlabel={Zeit, $t$ (in \si{\milli\second})},
-%					ylabel={Spannung, $u(t)$ (in \si{\volt})},
-%					xmin=0,xmax=20,
-%					ymin=-350,ymax=350,
-%					legend pos=south west,
-%					% Beispiel für das Einbinden einer Linie durch Angabe einer Formel
-%					]
-%					\addplot+[
-%						domain=0:20,
-%						samples=101,
-%					] {sin(deg(x*2*pi/20))*sqrt(2)*230};
-%					\addlegendentry{sinusförmig};
-%					\addplot+[
-%						domain=0:20,
-%						samples=101,
-%					] {cos(deg(x*2*pi/20))*sqrt(2)*230};
-%					\addlegendentry{cosinusförmig};
-%				\end{axis}
-%			\end{tikzpicture}
-		\caption{Harmonischer Zeitverlauf einer Spannung mit einer Frequenz von \SI{50}{\hertz} und einem Effektivwert von \SI{230}{\volt}}
-		\label{fig:u_t_sinus}
-	\end{figure}
-\end{frame}
-
-\subsection{Tabellen}
-
-\begin{frame}
-	\frametitle<presentation>{Tabellen}
-	\begin{table}
-		\caption{Beispieltabelle}
-		\label{tab:beispiel}
-		\centering
-			\begin{tabular}{cc}
-				\toprule
-				Variable & Bedeutung \\
-				\midrule
-				$t$ & Zeit \\
-				$U$ & Spannung \\
-				\bottomrule
-			\end{tabular}
-	\end{table}
-\end{frame}
-
-\begin{frame}{Zitate}
-	\begin{block}{Keine Kurzzitate benutzen:}
-		\begin{itemize}
-			\item keine Zitate wie~[1] einfügen
-			\item niemand erinnert sich an die Nummer, wenn das Literaturverzeichnis gezeigt wird
-			\item stattdessen Vollzitate
-		\end{itemize}
+			g_x(X,Y) = g_{ij}X^i Y^j, \; \text{ wobei } g_{ij} \coloneqq g(\partial_i, \partial_j)
+		\end{align}
+		für Vektorfelder $X, Y$ auf $M$, mit differenzierbaren Funktionen $g_{ij}$.
 	\end{block}
-	\begin{block}{Beispiel für ein Vollzitat:}
-%		\small\fullcite{hering:berichte}
+
+	\begin{block}{Pseudo-Riemannsche Metrik}
+		Ersetzt man die positiv Definitheit von $g_x$ dadurch, dass die $g_{ij}(x)$ für jedes
+		$x \in M$ eine invertierbare Matrix bilden, so spricht man von einer \emph{Riemannschen Pseudo-Metrik} oder
+		wieder von einer \emph{metrischen Tensor}.
+	\end{block}
+
+	\begin{block}{Riemannsche Mannigfaltigkeit}
+		Eine (Pseudo-)Riemannsche Mannigfaltigkeit ist ein Paar $\left( M, g \right)$.
+	\end{block}
+
+	\begin{block}{Zusammenhang}
+		$M$ sei differenzierbare Mannigfaltigkeit.
+		$\Gamma\left( TM \right)$ bezeichne die Menge der glatten Vektorfelder auf $M$.
+		Ein Zusammenhang auf $M$ ist eine Abbildung: 
+			\begin{align*} 
+				D: \Gamma\left( TM \right) \times \Gamma \left( TM \right) \longrightarrow \Gamma\left( TM \right), \, \left( X, Y \right) \rightarrow D_{X}Y
+			\end{align*}
+		mit:
+		\begin{enumerate}
+			\item $D_{fX + gY}Z = fD_X Z + gD_Y Z$;
+			\item $D_X (Y + Z) = D_X Y + D_X Z$;
+			\item $D_X(fY) = fD_{X}Y + (Xf)Y$.
+		\end{enumerate}
+		Für alle $X, Y, Z \in \Gamma(TM)$ und für alle $f, g \in C^\infty(M)$.
+		$D_{X}Y$ heißt \emph{kovariante Abteilung} von $Y$ in Richtung $X$.
+	\end{block}
+
+	\begin{block}{Proposition: kovariante Ableitung längs einer Kurve}
+		$M$ sei differenzierbare Mannigfaltigkeit mit Zusammenhand $D$ und $c: I \longrightarrow M$ sei eine glatte
+		Kurve.
+		Dann gibt es einen eindeutig definierten Operator $\frac{D}{dt}$ auf dem Vektorraum aller Vektorfeldern längs $c$
+		(ist $V: I \longrightarrow M$ mit $V(t) \in T_{c(t)}M$ für alle $t\in I$) genannte Kovariante Ableitung mit den
+		folgenden Eigenschaften:
+		\begin{enumerate}
+			\item $\frac{D}{dt}(V + W) = \frac{D}{dt}V + \frac{D}{dt}W$ für alle Vektorfelder $V$, $W$ längs $c$,
+			\item $\frac{D}{dt}(fV) = f'V + f\frac{D}{dt}V$ für alle Vektorfelder $V$ längs $t$ und $f \in C^\infty(I)$,
+			\item Gilt $V(t) = Y(c(t))$ für alle $t \in I$, dann ist $\frac{D}{dt}V(t) = D_{c'(t)}Y(c(t))$ für alle $t \in I$
+		\end{enumerate}
+	\end{block}
+
+	\begin{block}{Paralleles Vektorfeld und Geodäsie}
+		$M$ sei eine differenzierbare Mannigfaltigkeit, $D$ ein Zusammenhang auf $M$ und
+		$c: I \longrightarrow M$ eine differenzierbare Kurve.
+		Ein Vektorfeld $V$ längs $c$ heißt parallel bzgl. $D$, falls $\frac{D}{dt}V = 0$ auf $I$ gilt.
+		In diesem Fall heißt $c$ eine Geodäsie.
+
+		Für beliebige Punkten: $p_1, p_2 \in M$, definiere die \emph{geodätische Distanz} zwichen $c_1$ und $c_2$ durch
+		\begin{align}
+			d_M \coloneqq \text{inf}_{c: I \longrightarrow M} L(c)
+		\end{align}
 	\end{block}
 \end{frame}
 
-\section{Zusammenfassung}
+\subsection{Lernalgorithmen basierend auf Mannigfaltigkeiten}\label{subsec:lernalgorithmen-basierend-auf-mannigfaltigkeit}
 
-% nur für die Miniframe-Navigation
+\begin{frame}
+	\frametitle<presentation>{Daten auf Mannigfaltigkeiten}
+	Vorausgesetzt wird:
+	\begin{itemize}
+		\item Datensatz $X \in \mathbb{R}^n$
+		\item Ausgabe $Y$ zufällig auf einer $d$-dimensionalen Riemannsche Mannifaltigkeit $(M, d_M)$, $d< \infty$.
+		\item Datensatz sind durch glatte Abbildung $\phi$ in einen Vektorraum $X = \mathbb{R}^n$, $d << n $ eingebettet
+		\item $\phi: M \longrightarrow X$ und für $y_i \in M$ gilt, $y = \psi(x), x \in X$ und $\psi = \phi^{-1}$.
+	\end{itemize}
+	Ziel des Lernens besteht darin, die Mannigfaltigkeit $M$ zu bestimmen, darüber hinaus $\phi$ und $Y$.
+	D.h. unter Einhaltung der internen Struktur und Geometrie.
+\end{frame}
+
+\begin{frame}[allowframebreaks]
+	\frametitle<presentation>{Lernalgorithmen basierend auf Spektral Methoden}
+
+	\begin{center}
+		\begin{tabular}{ |p{1.75cm}|p{2.5cm}|p{2.5cm}|p{2.5cm}| }
+			\hline
+			\textbf{Verfahren} & \textbf{Isomap} & \textbf{Laplacian Eigenmaps} & \textbf{Diffusion Maps} \\
+			\hline
+			Nearest-Neighbor Search & \multicolumn{3}{|c|}{ Berechne Distanz: $d_{ij} = d(x_i, x_j) = ||x_i - x_j||$ } \\
+			\hline
+			Connection Matrix & Gewichtete Benachbare Graphen $G = G(V, E)$ & Gaussian Kernel & Gaussian Kernel \\
+			\hline
+			Spectral Embedding & MDS & Graf-Laplace-Matrix & normierte Graf-Laplace-Matrix \\
+			\hline
+		\end{tabular}
+	\end{center}
+\end{frame}
+
+
+\section{Algebraische Mehrgitterverfahren}\label{sec:algebraische Mehrgitterverfahen}
+
+\subsection{Grundlagen}\label{subsec:grundlagen}
+
+\begin{frame}[allowframebreaks]
+	\frametitle<presentation>{Grundlagen}
+	\begin{block}{Was sind AMG?}
+		\begin{enumerate}
+			\item (Geometrische) Mehrgitterverfahren gehören zu den effizienten Lösungsverfahren zur Lösung größer Gleichungssysteme.
+			\item Grundidee des Verfahrens: Projektion und Lösung des niedrig-Frequenz Fehleranteils auf gröberen Gittern.
+			\item Algebraische Mehrgitterverfahren stellt im Gegensatz zum geometrischen Mehrgitterverfahren, den Glätter
+			fest und vergröbert in Richtung, in der die Fehler schnell konvergieren
+		\end{enumerate}
+	\end{block}
+\end{frame}
+
+\begin{frame}[allowframebreaks]
+	\frametitle<presentation>{2-Gitter AMG}
+	Ein 2-Gitter AMG-Verfahren auf $Bg$ auf $g$ ist definiert durch:
+	\begin{algorithm}[H]
+			\begin{algorithmic}[1]
+			\REQUIRE ein $g \in V'$,
+			\REQUIRE Smoother $R: V' \longrightarrow V$
+			\REQUIRE Grobraum $V_c$
+			\REQUIRE Prolongationsoperator $P: V_c \longrightarrow V$
+			\REQUIRE Ein Grobraumlöser: $B_c = V'_c \longrightarrow V_c$
+			\STATE Grobgitterkorrektur: $w = PB_{c}P'g$.
+			\STATE Nachglättung: $Bg \coloneqq R(g - Aw)$
+			\end{algorithmic}
+			\caption{2-Gitter AMG Verfahren}\label{alg:algorithm}
+	\end{algorithm}
+\end{frame}
+
+\begin{frame}[allowframebreaks]
+	\frametitle<presentation>{2-Gitter AMG}
+	\begin{center}
+		\begin{figure}
+			\includegraphics[width=220px]{../img/Structure-of-one-multigrid-cycle-a-V-cycle-b-W-cycle-and-c-F-cycle-The-finest.png}
+			\caption{Mehrgitterzyklen}
+		\end{figure}
+	\end{center}
+\end{frame}
+
+\begin{frame}[allowframebreaks]
+	\frametitle<presentation>{Konstruktion des Grobraums anhand Graphen des Koeffizientenmatrix}
+	Lösung des Gleichungssystems: $Au = f$
+		\begin{algorithm}[H]
+			\begin{algorithmic}[1]
+			\STATE Bestimme Adjazentengraphen $G(A)$ basierend auf
+			Stärkefunktion $s_c$ und entferne die schach verbundenen Kanten in
+			$G(A)$ um gefiltere Matrix $\tilde{A}$ zu erhalten.
+			\STATE Aggregationschritt: Entweder klassisch mit (MIS) des Graphen $G(\tilde{A})$, oder \textbf{Aggregations-AMG}
+			\STATE Aus den obigen Schritten erhalten wir eine Teilmenge der \textbf{Freiheitsgrade} $(V')_c$.
+			\STATE Mithilfe von $(V^0)_c$ definiere den \textbf{Hochfrequenzraum} $V_{hf} = (V')_c^{(0)}$.
+				\STATE Bestimme einen \textbf{vorläufigen Grobraum} $W_c$, sodass $V = V_{hf} \oplus W_c$.
+				\STATE Wende eine Glättung auf $W_c$ an, um endgültigen Grobraum $V_c$ zu erhalten: $ V_c = S\,W_c.$
+				\STATE Mithilfe von $V_c$ oder \textbf{Prolongationsmatrix} $P$, bilde die Grobmatrix $A_c = P^T A P$;
+				\STATE Wiederhole die obigen Schritte für $A_c$ anstelle von $A$, bis zur gewünschte gröbste Ebene.
+			\end{algorithmic}
+			\caption{2-Gitter AMG Verfahren}\label{alg:algorithm}
+		\end{algorithm}
+\end{frame}
+
+
+\section{Resultate}\label{sec:manifold_algebraiche_mehrgitter}
+\subsection{Existenzsatz}
+
+\subsection{Konzequenz}
+
+\section{Experiment}\label{sec:anwendungbeispiel}
+\subsection{Beispiel am NIST-Datensatz}\label{subsec:beispiel}
+
+\begin{frame}[allowframebreaks]
+	\frametitle<presentation>{Lösung eines Klassifikationsproblems}
+	\begin{block}{Problemstellung}
+		\begin{enumerate}
+			\item Lösung eines unbewachtes Klassifikationsproblem
+			\item \textbf{MNIST}-Datensatz: 7000 Daten mit 10-Klassen
+			\item \textbf{Verfahren}: Dimensionreduktion und k-Means Klustering
+		\end{enumerate}
+	\end{block}
+	\begin{center}
+		\begin{figure}
+			\includegraphics[width=200px]{../img/digits.png}
+			\caption{Erste 100-Einträge des Datensatzes}
+		\end{figure}
+	\end{center}
+\end{frame}
+
+
+\begin{frame}[allowframebreaks]
+	\frametitle<presentation>{Ergebnisse des Klassifikationsproblems}
+	test
+	\begin{tabular}{ | c | c | c | c | }
+		\hline
+		\textbf{Verfahren} & \textbf{PCA} & \textbf{ISOMap} & \textbf {AMG-Manifold}\\
+		\hline
+		\textbf{Genauigkeit} & 59.7 & 61.3 & \textbf {69.3}\\
+		\hline
+	\end{tabular}
+	\begin{center}
+		\begin{figure}
+			\includegraphics[width=210px]{../img/classifikation.png}
+			\caption{Endergbnis einer klassifikation}
+		\end{figure}
+	\end{center}
+\end{frame}
+
+
+
+\section{Zusammenfassung}\label{sec:zusammenfassung}
+
 \subsection*{}
 
 \begin{frame}
 	\frametitle<presentation>{Zusammenfassung}
 	\begin{block}{Ergebnisse:}
 	  \begin{itemize}
-	  	\item Kurzfassung der wichtigsten Ergebnisse
-	  	\item Aufzeigen nicht gelöster Probleme und offener Fragen
-	  	\item eventuell Ausblick auf weitere geplante Forschungsarbeiten
+	  	\item Anhand Manifold Learning kann auf nichtlinearen Daten gelernt werden
+	  	\item Algebraische Mehrgitterverfahren zeigen sich als ein sehr guter Lernalgorithmus
+	  	\item Ergebnisse können auf weitere Lernverfahren, sogar CNN erweitert werden.
 		\end{itemize}
 	\end{block}
 	\begin{block}{Fragen der Zuhörer:}
 	 \begin{itemize}
-	 	\item genügend Zeit für Fragen einplanen
-	 	\item optional: zusätzliche Folien für wahrscheinliche Fragen
+	 	\item Sind noch Fragen?
+	 	\item Was haben wir gelernt?
 	 \end{itemize}
-	\end{block}	
+	\end{block}
 \end{frame}
 
 % nur für die Miniframe-Navigation

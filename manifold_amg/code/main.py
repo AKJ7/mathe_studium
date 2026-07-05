@@ -161,17 +161,18 @@ def run():
 
     # Plots
     # plot_data(X)
-    # plot_single_data(X[-1].reshape((8, 8)))
+    # plot_single_data(X[0].reshape((8, 8)))
 
-    # # # PCA Test
+
+    # # PCA Test
     # reduced_data = run_pca(X)
     # k_means = run_classification(reduced_data, n_digits, "PCA")
     # bench_k_means(k_means, "K-means on PCA", data=X, labels=y)
-    #
-    # # # IsoMap Test
-    # reduced_data = run_isomap(X)
-    # k_means = run_classification(reduced_data, n_digits, "IsoMap")
-    # bench_k_means(k_means, "K-means on IsoMap", data=X, labels=y)
+
+    # # IsoMap Test
+    reduced_data = run_isomap(X)
+    k_means = run_classification(reduced_data, n_digits, "IsoMap")
+    bench_k_means(k_means, "K-means on IsoMap", data=X, labels=y)
 
     # AMG Test
     reduced_data = run_amg(X)

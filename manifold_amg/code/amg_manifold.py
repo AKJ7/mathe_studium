@@ -39,7 +39,7 @@ def _amg_manifold(
     method,
     random_state,
     n_jobs,
-    normed=False,
+    normed=True,
     max_coarse=20,
 ):
     # Symmetrise
@@ -52,7 +52,7 @@ def _amg_manifold(
     # embedding = spectral_embedding(
     #     adjacency=A,
     #     n_components=n_components,
-    #     eigen_solver="amg",
+    #     # eigen_solver="amg",
     #     random_state=random_state,
     # )
     # return embedding, None
@@ -77,7 +77,7 @@ def _amg_manifold(
     for level in reversed(range(len(ml.levels) - 2)):
         P = ml.levels[level].P
         logger.info(f"Shape: {vecs.shape}")
-        vecs = P @ vecs  # Proloongate Eigenvalue
+        vecs = P @ vecs  # Prolongate Eigenvalue
         vecs /= np.linalg.norm(vecs, axis=0)
         ml_level = pyamg.smoothed_aggregation_solver(
             ml.levels[level].A, max_coarse=max_coarse, symmetry="symmetric"
@@ -86,6 +86,7 @@ def _amg_manifold(
         vals, vecs = lobpcg(
             A=ml.levels[level].A, X=vecs, M=M, largest=False, maxiter=max_iter, tol=tol
         )
+        logger.info(f"{vecs.shape=} {level=}")
     embedding = vecs[:, 1 : n_components + 1]
     return embedding, ml
 
@@ -250,6 +251,7 @@ class AMGManifold(ClassNamePrefixFeaturesOutMixin, TransformerMixin, BaseEstimat
                 **self.nbrs_.effective_metric_params_,
             )
         _ensure_sparse_index_int32(nbg)
+        X = kneighbors_graph(X, 20, mode="connectivity", n_jobs=self.n_jobs)
 
         self.embedding_, self.recontruction_error_ = _amg_manifold(
             X=nbg,
