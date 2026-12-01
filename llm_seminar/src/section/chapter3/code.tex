@@ -1,0 +1,82 @@
+\subsection{Der Code}\label{subsec:code}
+
+% ---------------------------------------------------------------------------
+\begin{frame}[fragile]
+    \frametitle{Attention im Code}
+    \framesubtitle{$\operatorname{softmax}(QK^\top / \sqrt{d_k} + M)\,V$ -- Zeile für Zeile}
+
+\begin{lstlisting}
+def forward(self, x):                        # x: (B, T, d)
+    B, T, d = x.shape
+    q, k, v = self.qkv(x).split(d, dim=2)    # Q = X W_Q, K = X W_K, V = X W_V
+    q = q.view(B, T, self.n_head, self.d_k).transpose(1, 2)   # (B, n_h, T, d_k)
+    k = k.view(B, T, self.n_head, self.d_k).transpose(1, 2)
+    v = v.view(B, T, self.n_head, self.d_k).transpose(1, 2)
+
+    scores = (q @ k.transpose(-2, -1)) / math.sqrt(self.d_k)  # Q K^T / sqrt(d_k)
+    scores = scores.masked_fill(~self.mask[:, :, :T, :T], float("-inf"))  # + M
+    alpha = F.softmax(scores, dim=-1)        # Attention-Gewichte, Zeilensumme 1
+
+    y = alpha @ v                            # Konvexkombination der Values
+    y = y.transpose(1, 2).contiguous().view(B, T, d)   # Köpfe konkatenieren
+    return self.proj(y)                      # W_O
+\end{lstlisting}
+    {\scriptsize Im Training ersetzt \texttt{F.scaled\_dot\_product\_attention(q, k, v, is\_causal=True)} die Zeilen 8--12:
+    dieselbe Funktion, aber ohne die $T \times T$-Matrix zu speichern (wichtig auf der integrierten GPU mit geteiltem RAM).}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}[fragile]
+    \lstset{basicstyle=\ttfamily\tiny}
+    \frametitle{Block und Modell im Code}
+    \framesubtitle{Residualstrom, Weight Tying, Kreuzentropie}
+
+\begin{lstlisting}
+class Block(nn.Module):
+    def forward(self, x):
+        x = x + self.attn(self.ln1(x))       # Tokens reden
+        x = x + self.mlp(self.ln2(x))        # Tokens denken
+        return x
+
+class GPT(nn.Module):
+    def __init__(self, cfg):
+        ...
+        self.lm_head.weight = self.wte.weight              # W_U = W_E^T
+
+    def forward(self, idx, targets=None):
+        pos = torch.arange(idx.shape[1], device=idx.device)
+        x = self.wte(idx) + self.wpe(pos)                  # H^(0)
+        for block in self.blocks:
+            x = block(x)                                   # H^(l)
+        logits = self.lm_head(self.ln_f(x))                # Z = LN(H^(L)) W_U
+        loss = F.cross_entropy(logits.view(-1, logits.size(-1)),
+                               targets.view(-1)) if targets is not None else None
+        return logits, loss
+\end{lstlisting}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}[fragile]
+    \frametitle{Training und Generierung im Code}
+    \framesubtitle{Gradientenabstieg auf der Intel-GPU und die autoregressive Schleife}
+
+\begin{lstlisting}
+# ---- Training (train.py) ----
+device = "xpu" if torch.xpu.is_available() else "cpu"  # Intel-GPU
+for it in range(max_iters):
+    opt.zero_grad()
+    for _ in range(grad_accum):        # 2 x 32 = Batch 64
+        x, y = ds.get_batch("train", batch_size, block_size, device)
+        with torch.autocast(device_type=device, dtype=torch.bfloat16):
+            _, loss = model(x, y)      # Forward + Kreuzentropie
+        (loss / grad_accum).backward() # Backprop: p - 1_y
+    opt.step()                         # AdamW-Update
+
+# ---- Generierung (model.py) ----
+for _ in range(max_new_tokens):
+    logits, _ = model(idx[:, -block_size:])          # Kontextfenster
+    probs = F.softmax(logits[:, -1, :] / temperature, dim=-1)
+    next_id = torch.multinomial(probs, num_samples=1) # ziehen
+    idx = torch.cat([idx, next_id], dim=1)            # anhängen, wiederholen
+\end{lstlisting}
+\end{frame}

@@ -1,0 +1,97 @@
+\subsection{Sprachmodellierung als Wahrscheinlichkeit}\label{subsec:probability}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Das probabilistische Modell}
+    \framesubtitle{Autoregressive Faktorisierung}
+
+    \begin{itemize}
+        \item Vokabular $\mathcal{V} = \{1, \dots, V\}$ (Token-IDs), Text $=$ Folge $x = (x_1, \dots, x_T) \in \mathcal{V}^T$.
+        \item Ziel: eine Verteilung $p_\theta(x)$ über Folgen, parametrisiert durch $\theta \in \mathbb{R}^P$.
+        \item Nach der Kettenregel der Wahrscheinlichkeitsrechnung (exakt, ohne Annahme):
+    \end{itemize}
+    \[
+        p_\theta(x_1, \dots, x_T) = \prod_{t=1}^{T} p_\theta\left(x_t \mid x_{<t}\right),
+        \qquad x_{<t} := (x_1, \dots, x_{t-1}).
+    \]
+    \begin{itemize}
+        \item Ein LLM ist eine Abbildung $f_\theta : \mathcal{V}^{t-1} \to \Delta^{V-1}$ in das Wahrscheinlichkeitssimplex
+    \end{itemize}
+    \[
+        \Delta^{V-1} = \Big\{ p \in \mathbb{R}^V : p_i \geq 0,\ \textstyle\sum_i p_i = 1 \Big\},
+        \qquad p_\theta(\cdot \mid x_{<t}) = f_\theta(x_{<t}).
+    \]
+    \begin{itemize}
+        \item Anders als bei $n$-Gramm-Modellen gibt es \emph{keine} Markov-Annahme: der gesamte Kontext (bis zur Länge $T_{\max}$) wird verwendet.
+    \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Tokenisierung: Byte-Pair-Encoding}
+    \framesubtitle{Konstruktion des Vokabulars $\mathcal{V}$~\cite{sennrich2016bpe}}
+
+    \begin{columns}[T]
+        \begin{column}{0.55\textwidth}
+            \begin{algorithmic}[1]
+                \Require Korpus $C$, gewünschte Vokabulargröße $V$
+                \State $\mathcal{V} \gets$ alle Bytes (256 Symbole)
+                \State stelle $C$ als Symbolfolge dar
+                \While{$|\mathcal{V}| < V$}
+                    \State $(a,b) \gets$ häufigstes benachbartes Paar in $C$
+                    \State neues Symbol $z := ab$, \ $\mathcal{V} \gets \mathcal{V} \cup \{z\}$
+                    \State ersetze jedes $ab$ in $C$ durch $z$
+                \EndWhile
+                \State \Return $\mathcal{V}$ und geordnete Merge-Liste
+            \end{algorithmic}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \footnotesize
+            Beispiel: \texttt{lern lernen lernte}
+            \begin{enumerate}
+                \item merge \texttt{l e} $\to$ \texttt{le}
+                \item merge \texttt{le r} $\to$ \texttt{ler}
+                \item merge \texttt{ler n} $\to$ \texttt{lern}
+                \item \dots
+            \end{enumerate}
+            \vspace{0.2cm}
+            \begin{itemize}
+                \item Gierige Kompression der Daten.
+                \item Häufige Wörter $\to$ 1 Token, seltene Wörter $\to$ mehrere.
+                \item Nie ein \enquote{unbekanntes Wort}: im schlimmsten Fall einzelne Bytes.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Von Scores zu Wahrscheinlichkeiten: Softmax}
+    \framesubtitle{und Sampling mit Temperatur}
+
+    \begin{itemize}
+        \item Das Netz liefert reellwertige \emph{Logits} $z \in \mathbb{R}^V$. Daraus werden Wahrscheinlichkeiten durch
+    \end{itemize}
+    \[
+        \operatorname{softmax}_\tau(z)_i = \frac{\exp(z_i / \tau)}{\sum_{j=1}^{V} \exp(z_j / \tau)}, \qquad \tau > 0 \text{ (Temperatur)}.
+    \]
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \textbf{Eigenschaften}
+            \begin{itemize}
+                \item verschiebungsinvariant: $\operatorname{softmax}(z + c\mathbf{1}) = \operatorname{softmax}(z)$
+                \item $\tau \to 0$: $\to e_{\arg\max z}$ (Greedy-Decoding)
+                \item $\tau \to \infty$: $\to \frac1V \mathbf{1}$ (Gleichverteilung)
+                \item Jacobi-Matrix: $\dfrac{\partial p_i}{\partial z_j} = p_i(\delta_{ij} - p_j)$
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{Abgeschnittenes Sampling}
+            \begin{itemize}
+                \item \emph{Top-$k$}: behalte die $k$ größten $p_i$, renormiere.
+                \item \emph{Top-$p$ (Nucleus)}~\cite{holtzman2020nucleus}: behalte die kleinste Menge $S$ mit $\sum_{i \in S} p_i \geq p$, renormiere.
+                \item Dann ziehe $x_{t} \sim p$ und hänge es an.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}

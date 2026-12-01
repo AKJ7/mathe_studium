@@ -1,0 +1,75 @@
+\subsection{Aufbau}\label{subsec:setup}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Ziel: ein GPT-2-artiges Modell auf dem Laptop}
+    \framesubtitle{Gleiche Architektur, $10^4$ -- $10^5\times$ kleiner}
+
+    \begin{columns}[T]
+        \begin{column}{0.5\textwidth}
+            \begin{itemize}
+                \item \textbf{Daten:} Tiny Shakespeare~\cite{karpathy2015charrnn} -- alle Dramen, 1,1\,Mio.\ Zeichen
+                      (Alternativen: Grimms Märchen, Goethes \emph{Faust}, beliebige \texttt{.txt}).
+                \item \textbf{Tokenizer:} Zeichen ($V = 65$) oder eigenes BPE ($V = 512$).
+                \item \textbf{Modell:} Decoder-only-Transformer genau wie in Teil 2 -- ca.\ 200 Zeilen PyTorch~\cite{paszke2019pytorch}, inspiriert von nanoGPT~\cite{karpathy2022nanogpt}.
+                \item \textbf{Hardware:} Intel-GPU über PyTorch \texttt{xpu}, bfloat16-Mixed-Precision.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \centering
+            \renewcommand{\arraystretch}{1.2}\small
+            \begin{tabular}{lrr}
+                \rowcolor{UdeBlue}\color{white}\textbf{} & \color{white}\textbf{tiny} & \color{white}\textbf{small} \\
+                Schichten $L$         & 4     & 6 \\
+                \rowcolor{gray!10} Breite $d$ & 128   & 384 \\
+                Köpfe $n_h$        & 4     & 6 \\
+                \rowcolor{gray!10} Kontext $T_{\max}$ & 128 & 256 \\
+                Parameter         & 0,8\,Mio. & 10,8\,Mio. \\
+                \rowcolor{gray!10} Trainingszeit (XPU) & $\approx 2$\,min & $\approx 21$\,min \\
+                Trainingszeit (CPU) & $\approx 11$\,min & -- \\
+            \end{tabular}
+
+            \vspace{0.2cm}
+            {\scriptsize GPT-2 small: $L=12$, $d=768$, 124\,Mio.\ Parameter.\\
+             XPU: Intel Arc 140V (integrierte Laptop-GPU).}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}[fragile]
+    \frametitle{Projektstruktur und Bedienung}
+    \framesubtitle{\texttt{code/minigpt/}, Abhängigkeiten mit \texttt{uv}}
+
+    \begin{columns}[T]
+        \begin{column}{0.42\textwidth}
+            \footnotesize
+            \begin{tabular}{ll}
+                \texttt{pyproject.toml} & Abhängigkeiten \\
+                \texttt{tokenizer.py} & Zeichen + BPE \\
+                \texttt{data.py}      & Korpus, Batches \\
+                \texttt{model.py}     & der Transformer \\
+                \texttt{train.py}     & Trainingsschleife \\
+                \texttt{generate.py}  & Sampling, Live-Demo \\
+                \texttt{visualize.py} & Abbildungen \\
+            \end{tabular}
+        \end{column}
+        \begin{column}{0.56\textwidth}
+\begin{lstlisting}[language=bash, numbers=none]
+# PyTorch für Intel-GPU (xpu) installieren
+uv sync --extra xpu
+# trainieren (lädt die Daten herunter)
+uv run minigpt-train --preset small
+# Text erzeugen
+uv run minigpt-generate \
+   --ckpt out/shakespeare-small-char \
+   --prompt "ROMEO:" \
+   --temperatures 0.2 0.8 1.5
+# interaktive Demo
+uv run minigpt-generate \
+   --ckpt out/shakespeare-small-char \
+   --interactive
+\end{lstlisting}
+        \end{column}
+    \end{columns}
+\end{frame}

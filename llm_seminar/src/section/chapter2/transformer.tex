@@ -1,0 +1,190 @@
+\subsection{Der Transformer, formal}\label{subsec:transformer-math}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Embedding-Schicht}
+    \framesubtitle{Tokens $\to$ Vektoren, plus Position}
+
+    \begin{itemize}
+        \item Embedding-Matrix $W_E \in \mathbb{R}^{V \times d}$ ($d$ = Modellbreite). Token $x_t$ wird auf Zeile $x_t$ abgebildet:
+              \[ e_t = W_E^\top \mathbf{1}_{x_t} \in \mathbb{R}^d \qquad (\mathbf{1}_{x_t} \text{: One-Hot-Vektor}). \]
+        \item Attention (nächste Folien) ist \alert{permutationsäquivariant}: sie kennt die Reihenfolge der Tokens nicht.
+              Daher addieren wir Positionsinformation:
+              \[ h^{(0)}_t = e_t + \pi_t, \qquad H^{(0)} = \begin{pmatrix} h_1^{(0)} & \cdots & h_T^{(0)} \end{pmatrix}^{\!\top} \in \mathbb{R}^{T \times d}. \]
+        \item Wahlmöglichkeiten für $\pi_t$:
+        \begin{itemize}
+            \item \emph{gelernt}: $\pi_t = (W_P)_{t,:}$, $W_P \in \mathbb{R}^{T_{\max} \times d}$ (GPT-2, unser Modell),
+            \item \emph{sinusförmig}~\cite{vaswani2017attention}: $\pi_{t,2i} = \sin\!\big(t / 10000^{2i/d}\big)$, $\pi_{t,2i+1} = \cos\!\big(t / 10000^{2i/d}\big)$,
+            \item \emph{rotierend (RoPE)}~\cite{su2021roformer}: drehe $q, k$ um einen Winkel $\propto t$, sodass $\langle q_s, k_t \rangle$ nur von $s - t$ abhängt (Llama, die meisten modernen LLMs).
+        \end{itemize}
+    \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Scaled Dot-Product Attention}
+    \framesubtitle{Das Herzstück des Transformers}
+
+    Gegeben $X \in \mathbb{R}^{T \times d}$ und gelernte $W_Q, W_K \in \mathbb{R}^{d \times d_k}$, $W_V \in \mathbb{R}^{d \times d_v}$:
+    \[
+        Q = X W_Q, \quad K = X W_K, \quad V = X W_V \qquad (\text{Queries, Keys, Values})
+    \]
+    \[
+        \boxed{\ \operatorname{Attn}(X) = \operatorname{softmax}\!\left( \frac{Q K^\top}{\sqrt{d_k}} + M \right) V\ }
+        \qquad
+        M_{st} = \begin{cases} 0 & t \leq s \\ -\infty & t > s \end{cases}
+    \]
+    \begin{itemize}
+        \item Softmax wird zeilenweise angewendet. Zeile $s$ liefert Gewichte $\alpha_{s t} \geq 0$, $\sum_t \alpha_{st} = 1$, und
+              \[ \operatorname{Attn}(X)_s = \sum_{t \leq s} \alpha_{st}\, v_t, \qquad \alpha_{st} = \frac{\exp(\langle q_s, k_t \rangle / \sqrt{d_k})}{\sum_{u \leq s} \exp(\langle q_s, k_u \rangle / \sqrt{d_k})}. \]
+        \item Ausgabe = Konvexkombination der Value-Vektoren, gewichtet nach Query-Key-Ähnlichkeit.
+        \item \alert{Kausale Maske} $M$: Position $s$ darf nur auf $t \leq s$ schauen $\Rightarrow$ kein Blick in die Zukunft.
+              Dadurch kann auf allen $T$ Positionen parallel trainiert werden.
+    \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Warum durch $\sqrt{d_k}$ teilen?}
+    \framesubtitle{Eine kleine Varianzrechnung}
+
+    \begin{block}{Lemma}
+        Seien $q, k \in \mathbb{R}^{d_k}$ unabhängige Zufallsvektoren mit u.\,i.\,v.\ Einträgen, $\mathbb{E}[q_i] = \mathbb{E}[k_i] = 0$, $\operatorname{Var}(q_i) = \operatorname{Var}(k_i) = 1$. Dann gilt
+        \[ \mathbb{E}\langle q, k \rangle = 0, \qquad \operatorname{Var}\langle q, k \rangle = d_k. \]
+    \end{block}
+    \begin{proof}[Beweis]
+        $\mathbb{E}[q_i k_i] = \mathbb{E}[q_i]\,\mathbb{E}[k_i] = 0$ und
+        $\operatorname{Var}(q_i k_i) = \mathbb{E}[q_i^2]\,\mathbb{E}[k_i^2] - 0 = 1$.
+        Die Summanden $q_i k_i$ sind unabhängig, also addieren sich die Varianzen zu $d_k$.
+    \end{proof}
+    \begin{itemize}
+        \item Ohne Skalierung haben die Logits die Standardabweichung $\sqrt{d_k}$ (z.\,B.\ $\approx 11$ für $d_k = 128$)
+              $\Rightarrow$ Softmax sättigt zu (fast) One-Hot $\Rightarrow$ Jacobi-Matrix $p_i(\delta_{ij} - p_j) \approx 0$
+              $\Rightarrow$ verschwindende Gradienten.
+        \item Division durch $\sqrt{d_k}$ stellt Varianz 1 wieder her.
+    \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Multi-Head Attention}
+    \framesubtitle{Mehrere Attention-Muster parallel}
+
+    \begin{itemize}
+        \item Verwende $n_h$ Köpfe mit $d_k = d_v = d / n_h$, jeder mit eigenen $W_Q^{(i)}, W_K^{(i)}, W_V^{(i)}$:
+    \end{itemize}
+    \[
+        \operatorname{MHA}(X) = \operatorname{Concat}\big( \operatorname{Attn}^{(1)}(X), \dots, \operatorname{Attn}^{(n_h)}(X) \big)\, W_O,
+        \qquad W_O \in \mathbb{R}^{d \times d}.
+    \]
+    \begin{itemize}
+        \item Parameter: $3 d^2$ (für $Q,K,V$ aller Köpfe) $+\ d^2$ ($W_O$) $= 4d^2$ -- unabhängig von $n_h$.
+        \item Jeder Kopf kann sich spezialisieren (vorheriges Token, Syntax, Koreferenz, \dots).
+        \item Kosten: $QK^\top$ benötigt $\mathcal{O}(T^2 d)$ Operationen und $\mathcal{O}(T^2)$ Speicher pro Kopf
+              $\Rightarrow$ quadratisch in der Kontextlänge.
+        \item Bei der Inferenz ändern sich Keys und Values vergangener Tokens nicht $\Rightarrow$ speichern (\emph{KV-Cache}),
+              jedes neue Token kostet nur $\mathcal{O}(T d)$.
+    \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Der Transformer-Block}
+    \framesubtitle{Residualstrom, LayerNorm und MLP (Pre-Norm, wie in GPT-2)}
+
+    \begin{columns}[T]
+        \begin{column}{0.6\textwidth}
+            Für Schicht $\ell = 1, \dots, L$:
+            \begin{align*}
+                A^{(\ell)}   &= H^{(\ell-1)} + \operatorname{MHA}\big(\operatorname{LN}(H^{(\ell-1)})\big) \\
+                H^{(\ell)}   &= A^{(\ell)} + \operatorname{MLP}\big(\operatorname{LN}(A^{(\ell)})\big)
+            \end{align*}
+            \textbf{MLP} (auf jede Zeile einzeln angewendet):
+            \[ \operatorname{MLP}(h) = \operatorname{GELU}(h W_1 + b_1)\, W_2 + b_2, \]
+            $W_1 \in \mathbb{R}^{d \times 4d}$, $W_2 \in \mathbb{R}^{4d \times d}$ $\Rightarrow$ $8d^2$ Parameter.
+
+            \textbf{LayerNorm} mit gelernten $\gamma, \beta \in \mathbb{R}^d$:
+            \[ \operatorname{LN}(h) = \gamma \odot \frac{h - \mu(h)}{\sqrt{\sigma^2(h) + \varepsilon}} + \beta. \]
+        \end{column}
+        \begin{column}{0.38\textwidth}
+            \centering
+            \begin{tikzpicture}[font=\scriptsize, node distance=0.3cm,
+                b/.style={draw, rounded corners, minimum width=1.8cm, minimum height=0.5cm, align=center},
+                arr/.style={-{Stealth}, thick}]
+                \node (in) {$H^{(\ell-1)}$};
+                \node[b, fill=gray!15, above=0.5cm of in] (ln1) {LN};
+                \node[b, fill=blue!15, above=of ln1] (mha) {MHA};
+                \node[circle, draw, inner sep=1pt, above=of mha] (p1) {$+$};
+                \node[b, fill=gray!15, above=of p1] (ln2) {LN};
+                \node[b, fill=orange!20, above=of ln2] (mlp) {MLP};
+                \node[circle, draw, inner sep=1pt, above=of mlp] (p2) {$+$};
+                \node[above=0.3cm of p2] (out) {$H^{(\ell)}$};
+                \draw[arr] (in) -- (ln1); \draw[arr] (ln1) -- (mha); \draw[arr] (mha) -- (p1);
+                \draw[arr] (p1) -- (ln2); \draw[arr] (ln2) -- (mlp); \draw[arr] (mlp) -- (p2); \draw[arr] (p2) -- (out);
+                \draw[arr, UdeBlue] ($(in.north)+(0,0.15)$) -- ++(1.4,0) |- (p1.east);
+                \draw[arr, UdeBlue] ($(p1.north)+(0,0.08)$) -- ++(1.4,0) |- (p2.east);
+                \node[UdeBlue, rotate=90] at (1.7,1.3) {residual};
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Warum Residualverbindungen?}
+    \framesubtitle{Gradientenfluss durch tiefe Netze}
+
+    \begin{itemize}
+        \item Schreibe eine Teilschicht als $y = x + F(x)$. Dann gilt
+              \[ \frac{\partial y}{\partial x} = I + \frac{\partial F}{\partial x}. \]
+        \item Für den ganzen Stapel ($L$ Blöcke, $2L$ Teilschichten) mit $H^{(L)} = H^{(0)} + \sum_{k} F_k(\cdot)$:
+              \[ \frac{\partial \mathcal{L}}{\partial H^{(0)}} = \frac{\partial \mathcal{L}}{\partial H^{(L)}} \prod_{k=1}^{2L} \Big( I + \frac{\partial F_k}{\partial x} \Big)
+                 = \frac{\partial \mathcal{L}}{\partial H^{(L)}} \Big( I + \text{Terme höherer Ordnung} \Big). \]
+        \item Der Identitätsterm liefert eine \enquote{Gradienten-Autobahn}: kein Produkt vieler kleiner Jacobi-Matrizen $\Rightarrow$ keine verschwindenden Gradienten~\cite{he2016resnet}.
+        \item Interpretation (\emph{Residualstrom}): jede Schicht \emph{liest} aus einem gemeinsamen $d$-dimensionalen Arbeitsspeicher und \emph{addiert} etwas hinzu~\cite{elhage2021circuits}.
+    \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Der vollständige Forward-Pass}
+    \framesubtitle{GPT als Verkettung von Funktionen}
+
+    \begin{align*}
+        H^{(0)} &= W_E[x_1, \dots, x_T] + W_P[1, \dots, T] && \in \mathbb{R}^{T \times d} \\
+        H^{(\ell)} &= \operatorname{Block}_\ell\big(H^{(\ell-1)}\big), \quad \ell = 1, \dots, L && \in \mathbb{R}^{T \times d} \\
+        Z &= \operatorname{LN}\big(H^{(L)}\big)\, W_U && \in \mathbb{R}^{T \times V} \\
+        p_\theta(\cdot \mid x_{\leq t}) &= \operatorname{softmax}(Z_t) && \in \Delta^{V-1}
+    \end{align*}
+    \begin{itemize}
+        \item \emph{Unembedding} $W_U \in \mathbb{R}^{d \times V}$, oft gekoppelt: $W_U = W_E^\top$ (\emph{Weight Tying}) -- Logit $z_i = \langle h, e_i\rangle$ misst die Ähnlichkeit zum Embedding von Token $i$.
+        \item Zeile $t$ von $Z$ sagt Token $x_{t+1}$ vorher; dank kausaler Maske stammen alle $T$ Vorhersagen aus \emph{einem} Forward-Pass.
+        \item $\theta = \{W_E, W_P, W_U, (W_Q, W_K, W_V, W_O, W_1, b_1, W_2, b_2, \gamma, \beta)_{\ell=1}^L\}$.
+    \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Parameter zählen}
+    \framesubtitle{Woher kommen 175 Milliarden Zahlen?}
+
+    \begin{itemize}
+        \item Pro Block: Attention $4d^2$ + MLP $8d^2$ (+ $\mathcal{O}(d)$ Biases, LayerNorm) $\approx \mathbf{12\, d^2}$.
+        \item Insgesamt: \qquad $P \approx 12\, L\, d^2 + V d + T_{\max} d$.
+    \end{itemize}
+    \vspace{0.2cm}
+    \centering
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{lrrrrr}
+        \rowcolor{UdeBlue}\color{white}\textbf{Modell} & \color{white}$L$ & \color{white}$d$ & \color{white}$n_h$ & \color{white}$12Ld^2$ & \color{white}\textbf{gesamt} \\
+        GPT-2 small & 12 & 768    & 12 & 85\,Mio.  & 124\,Mio. \\
+        \rowcolor{gray!10} GPT-2 XL    & 48 & 1\,600 & 25 & 1,47\,Mrd. & 1,56\,Mrd. \\
+        GPT-3       & 96 & 12\,288 & 96 & 174\,Mrd. & 175\,Mrd. \\
+        \rowcolor{gray!10} Unser Modell (Teil 3) & 6 & 384 & 6 & 10,6\,Mio. & 10,8\,Mio. \\
+    \end{tabular}
+
+    \vspace{0.3cm}
+    \begin{itemize}
+        \item GPT-2 small: $12 \cdot 12 \cdot 768^2 + 50\,257 \cdot 768 + 1\,024 \cdot 768 \approx 84{,}9\,\text{Mio.} + 38{,}6\,\text{Mio.} + 0{,}8\,\text{Mio.} \approx 124\,\text{Mio.}$
+    \end{itemize}
+\end{frame}

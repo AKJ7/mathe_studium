@@ -1,0 +1,80 @@
+\subsection{Training als Optimierung}\label{subsec:optimization}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Die Verlustfunktion: Kreuzentropie}
+    \framesubtitle{Maximum-Likelihood-Schätzung}
+
+    \begin{itemize}
+        \item Trainingsdaten: Folgen $x^{(1)}, \dots, x^{(N)}$. Maximiere die (Log-)Likelihood, d.\,h.\ minimiere
+    \end{itemize}
+    \[
+        \mathcal{L}(\theta) = -\frac{1}{N T} \sum_{n=1}^{N} \sum_{t=1}^{T} \log p_\theta\big(x^{(n)}_t \mid x^{(n)}_{<t}\big)
+        = \frac1{NT} \sum_{n,t} \operatorname{CE}\big(\mathbf{1}_{x_t^{(n)}},\, p_\theta(\cdot \mid x_{<t}^{(n)})\big).
+    \]
+    \begin{itemize}
+        \item Informationstheoretische Sicht: mit der Datenverteilung $p_{\text{data}}$ gilt
+              \[ \mathbb{E}_{p_{\text{data}}}\big[-\log p_\theta\big] = H(p_{\text{data}}) + D_{\mathrm{KL}}\big(p_{\text{data}} \,\|\, p_\theta\big). \]
+              $H(p_{\text{data}})$ ist konstant $\Rightarrow$ CE minimieren $=$ KL-Divergenz zur wahren Verteilung der Sprache minimieren.
+        \item \textbf{Perplexität} $\operatorname{PPL} = \exp(\mathcal{L})$: \enquote{effektive Anzahl an Wahlmöglichkeiten} pro Token.
+              Zufälliges Raten: $\operatorname{PPL} = V$, d.\,h.\ $\mathcal{L} = \log V$.
+    \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Der Gradient am Ausgang}
+    \framesubtitle{Eine bemerkenswert einfache Formel}
+
+    \begin{block}{Satz}
+        Für Logits $z \in \mathbb{R}^V$, $p = \operatorname{softmax}(z)$, Zielklasse $y$ und $\ell(z) = -\log p_y$ gilt:
+        \[ \nabla_z\, \ell = p - \mathbf{1}_y. \]
+    \end{block}
+    \begin{proof}[Beweis]
+        $\ell(z) = -z_y + \log \sum_j e^{z_j}$, also
+        $\displaystyle \frac{\partial \ell}{\partial z_i} = -\delta_{iy} + \frac{e^{z_i}}{\sum_j e^{z_j}} = p_i - \delta_{iy}$.
+    \end{proof}
+    \begin{itemize}
+        \item Das richtige Logit wird um $1 - p_y$ \emph{angehoben}, jedes andere um $p_i$ \emph{abgesenkt}.
+        \item Das Fehlersignal wird per Kettenregel rückwärts durch alle Schichten propagiert
+              (\emph{Backpropagation} = automatisches Differenzieren im Rückwärtsmodus, PyTorch: \texttt{loss.backward()}; Kosten $\approx 2\times$ Forward-Pass).
+    \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Optimierer: Adam(W)}
+    \framesubtitle{Stochastischer Gradientenabstieg mit Momentum und adaptiven Schrittweiten~\cite{kingma2015adam,loshchilov2019adamw}}
+
+    Für den Mini-Batch-Gradienten $g_k = \nabla_\theta \mathcal{L}_{\text{Batch}}(\theta_k)$ (alle Operationen elementweise):
+    \begin{align*}
+        m_k &= \beta_1 m_{k-1} + (1 - \beta_1) g_k                  && \text{(1.\ Moment, Momentum)} \\
+        v_k &= \beta_2 v_{k-1} + (1 - \beta_2) g_k^2                && \text{(2.\ Moment)} \\
+        \hat m_k &= m_k / (1 - \beta_1^k), \quad \hat v_k = v_k / (1 - \beta_2^k) && \text{(Bias-Korrektur)} \\
+        \theta_{k+1} &= \theta_k - \eta_k \left( \frac{\hat m_k}{\sqrt{\hat v_k} + \varepsilon} + \lambda\, \theta_k \right) && \text{(Update + Weight Decay)}
+    \end{align*}
+    \begin{itemize}
+        \item Typisch: $\beta_1 = 0{,}9$, $\beta_2 = 0{,}95$, $\lambda = 0{,}1$.
+        \item Lernraten-Schema: lineares Aufwärmen, danach Kosinus-Abfall
+              \[ \eta_k = \eta_{\min} + \tfrac12 (\eta_{\max} - \eta_{\min}) \big(1 + \cos(\pi \tfrac{k - k_w}{K - k_w})\big). \]
+        \item Gradient Clipping $\|g\|_2 \leq 1$ für Stabilität.
+    \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Rechenaufwand und Skalierungsgesetze}
+    \framesubtitle{Wie groß sollte ein Modell sein?}
+
+    \begin{itemize}
+        \item Forward-Pass $\approx 2P$ FLOPs pro Token (eine Multiplikation + eine Addition pro Gewicht), Backward $\approx 4P$:
+              \[ C \approx 6\, P\, D \qquad (P = \text{Parameter}, D = \text{Trainings-Tokens}). \]
+              GPT-3: $6 \cdot 1{,}75\cdot 10^{11} \cdot 3 \cdot 10^{11} \approx 3{,}15 \cdot 10^{23}$ FLOPs.
+        \item Empirisches \emph{Skalierungsgesetz} (Chinchilla~\cite{hoffmann2022chinchilla}):
+              \[ \mathcal{L}(P, D) \approx E + \frac{A}{P^{\alpha}} + \frac{B}{D^{\beta}}, \qquad \alpha \approx 0{,}34,\ \beta \approx 0{,}28. \]
+        \item Minimiere $\mathcal{L}$ unter der Nebenbedingung $6PD = C$ (Lagrange-Multiplikatoren) $\Rightarrow$
+              $P^* \propto C^{a}$, $D^* \propto C^{b}$ mit $a \approx b \approx \frac12$.
+              Faustregel: \alert{$D \approx 20\, P$} Tokens.
+        \item $E$ = nicht reduzierbare Entropie der Sprache: selbst ein perfektes Modell erreicht keinen Verlust von null.
+    \end{itemize}
+\end{frame}

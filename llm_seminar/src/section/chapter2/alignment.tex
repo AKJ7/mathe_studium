@@ -1,0 +1,59 @@
+\subsection{Mathematik des Post-Trainings}\label{subsec:alignment}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{RLHF: Lernen aus Präferenzen}
+    \framesubtitle{Belohnungsmodell und KL-regularisierte Policy-Optimierung~\cite{ouyang2022instructgpt}}
+
+    \begin{itemize}
+        \item Daten: Prompt $x$, zwei Antworten, Menschen bevorzugen $y_w \succ y_l$.
+        \item \textbf{Bradley--Terry-Modell} mit Belohnungsnetz $r_\phi$:
+              \[ \mathbb{P}(y_w \succ y_l \mid x) = \sigma\big(r_\phi(x, y_w) - r_\phi(x, y_l)\big), \qquad \sigma(u) = \frac{1}{1 + e^{-u}}. \]
+              Bestimme $r_\phi$ durch Minimierung von $-\mathbb{E}\log \sigma\big(r_\phi(x,y_w) - r_\phi(x,y_l)\big)$.
+        \item \textbf{Policy-Optimierung}: das LLM $\pi_\theta$ ist eine Policy; maximiere die Belohnung, bleibe aber nahe am SFT-Modell $\pi_{\text{ref}}$:
+              \[ \max_{\theta}\ \mathbb{E}_{x,\ y \sim \pi_\theta(\cdot\mid x)} \big[ r_\phi(x, y) \big] - \beta\, D_{\mathrm{KL}}\big( \pi_\theta(\cdot \mid x) \,\|\, \pi_{\text{ref}}(\cdot \mid x) \big). \]
+        \item Gelöst mit Policy-Gradient-Verfahren (PPO, GRPO). Der KL-Term verhindert \enquote{Reward Hacking} und hält den Text flüssig.
+    \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Direct Preference Optimization (DPO)}
+    \framesubtitle{Ohne separates Belohnungsmodell~\cite{rafailov2023dpo}}
+
+    \begin{itemize}
+        \item Das KL-regularisierte Problem hat ein geschlossenes Optimum (Gibbs-Verteilung):
+              \[ \pi^*(y \mid x) = \frac{1}{Z(x)}\, \pi_{\text{ref}}(y \mid x) \exp\!\Big( \tfrac{1}{\beta} r(x, y) \Big)
+                 \iff r(x, y) = \beta \log \frac{\pi^*(y\mid x)}{\pi_{\text{ref}}(y \mid x)} + \beta \log Z(x). \]
+        \item Einsetzen in Bradley--Terry: das nicht berechenbare $Z(x)$ kürzt sich in der Differenz $r(x,y_w) - r(x,y_l)$ heraus:
+    \end{itemize}
+    \[
+        \mathcal{L}_{\text{DPO}}(\theta) = -\mathbb{E}\left[ \log \sigma\!\left( \beta \log \frac{\pi_\theta(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)}
+            - \beta \log \frac{\pi_\theta(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)} \right) \right].
+    \]
+    \begin{itemize}
+        \item Ein gewöhnlicher überwachter Verlust -- kein Sampling, keine Reinforcement-Learning-Schleife.
+        \item $\log \pi_\theta(y \mid x) = \sum_t \log p_\theta(y_t \mid x, y_{<t})$ berechnet das Sprachmodell ohnehin.
+    \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Zusammenfassung Teil 2}
+
+    \centering
+    \renewcommand{\arraystretch}{1.35}
+    \begin{tabular}{p{4.2cm}p{8.5cm}}
+        \rowcolor{UdeBlue}\color{white}\textbf{Konzept} & \color{white}\textbf{Mathematik} \\
+        Sprachmodell & $p_\theta(x) = \prod_t p_\theta(x_t \mid x_{<t})$ \\
+        \rowcolor{gray!10} Verteilung des nächsten Tokens & $\operatorname{softmax}(\operatorname{LN}(h_t) W_U / \tau)$ \\
+        Attention & $\operatorname{softmax}(QK^\top/\sqrt{d_k} + M)V$ \\
+        \rowcolor{gray!10} Block & $H \mapsto H + \operatorname{MHA}(\operatorname{LN}H) \mapsto \cdot + \operatorname{MLP}(\operatorname{LN}\cdot)$ \\
+        Training & Kreuzentropie mit AdamW minimieren, $\nabla_z \ell = p - \mathbf{1}_y$ \\
+        \rowcolor{gray!10} Skalierung & $P \approx 12Ld^2$, \ $C \approx 6PD$, \ $D^* \approx 20P$ \\
+        Alignment & Bradley--Terry, KL-regularisiertes RL, DPO \\
+    \end{tabular}
+
+    \vspace{0.5cm}
+    \Large Als Nächstes: \textbf{Wir bauen selbst eins!}
+\end{frame}

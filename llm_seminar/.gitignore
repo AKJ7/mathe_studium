@@ -1,0 +1,6 @@
+out/
+code/out/
+code/data/
+code/.venv/
+__pycache__/
+src/svg-inkscape/

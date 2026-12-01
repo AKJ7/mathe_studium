@@ -1,0 +1,236 @@
+\documentclass[aspectratio=3218, xcolor=table]{beamer}
+
+\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
+\usepackage[utf8]{inputenc}
+\usepackage[
+  main=ngerman,
+  english
+]{babel}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{csquotes}
+\usepackage{listings}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usepackage{ragged2e}
+\usepackage{import}
+\usepackage{bm}
+\usepackage{mathtools}
+\usepackage{color}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+%\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage[off]{svg-extract}
+\usepackage{svg}
+\usepackage{mathrsfs}
+\usepackage{amsthm}
+\usepackage{subcaption}
+
+\graphicspath{ {../img/} }
+\svgpath{{svg/}{img/}}
+\svgsetup{clean=true}
+\usetikzlibrary{calc, shapes, backgrounds, arrows.meta, positioning, fit, decorations.pathreplacing}
+\addbibresource{bib/main.bib}
+\lstset{%style=Matlab-editor,
+    language=Python,
+    basicstyle=\ttfamily\scriptsize,
+    keywordstyle=\color{UdeBlue}\bfseries,
+    commentstyle=\color{gray}\itshape,
+    stringstyle=\color{red!60!black},
+    showstringspaces=false,
+    breaklines=true,
+    literate={ä}{{\"a}}1 {ö}{{\"o}}1 {ü}{{\"u}}1 {Ä}{{\"A}}1 {Ö}{{\"O}}1 {Ü}{{\"U}}1 {ß}{{\ss}}1,
+    numbers=left,
+    frame=single,
+    tabsize=2
+}
+
+%\newenvironment{boxedalgorithmic}{%
+%  \begin{beamercolorbox}[wd=\textwidth,rounded=true,shadow=false]{vbox}%
+%  \begin{algorithmic}[1]% [1] activates line numbering for every line
+%}{%
+%  \end{algorithmic}%
+%  \end{beamercolorbox}%
+%}
+
+
+%\setbeamertemplate{footline}{\scriptsize\begin{FlushRight}\insertframenumber/\inserttotalframenumber\mbox{\text{  }}\end{FlushRight}}
+%%\beamertemplatenavigationsymbolsempty
+%\defbeamertemplate*{title page}{customized} {
+%    \usebeamerfont{title}\inserttitle\par
+%    \usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par
+%    \bigskip
+%    \usebeamerfont{author}\insertauthor\par
+%    \usebeamerfont{institue}\insertinstitute\par
+%    \usebeamerfont{date}\insertdate\par
+%    \usebeamercolor[fg]{titlegraphic}\inserttitlegraphic
+%}
+%\setbeamertemplate{navigation symbols} {}
+%\setbeamertemplate{section in toc}[sections numbered]
+%\setbeamertemplate{subsection in toc}[subsections numbered]
+%\AtBeginSection[] {
+%    \begin{frame}
+%        \frametitle{Übersicht zu Kapitel \thesection}
+%        \tableofcontents[currentsection]
+%    \end{frame}
+%}
+%\newtheoremstyle{mytheoremstyle}%
+%{10pt}%
+%{10pt}%
+%{}%
+%{}%
+%{\upshape\bfseries}%
+%{}%
+%{.5em}%
+%{\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}: \mbox{} \\}%
+%\theoremstyle{mytheoremstyle}
+%\newtheorem{theorem}{Theorem}[section]
+%\newaliascnt{problemCounter}{theorem}
+%\newtheorem{problem}[problemCounter]{Problem}
+
+
+\usetheme[compress]{Berlin}
+\setbeamertemplate{navigation symbols}{}
+% 1. Define your custom colors
+\definecolor{MyDarkHeader}{RGB}{20, 40, 80}   % Deep Navy
+\definecolor{MyLightHeader}{RGB}{40, 70, 120}  % Lighter Blue for contrast
+\definecolor{MyFooterColor}{RGB}{30, 30, 30}   % Dark Gray/Black
+\definecolor{UdeBlue}{RGB}{0, 75, 147}       % Das typische UDE-Blau
+\definecolor{UdeTextBlue}{RGB}{0, 65, 125}
+\definecolor{UdeBrown}{RGB}{245, 236, 210}
+
+% 2. Apply them to Berlin's specific layout bars
+\setbeamercolor{palette headline}{bg=MyDarkHeader, fg=white}
+\setbeamercolor{frametitle}{bg=MyLightHeader, fg=white}
+\setbeamercolor{palette footline}{bg=MyFooterColor, fg=white}
+
+% Optional: Ensure the tiny text inside headers/footers remains readable
+\setbeamercolor{section in head/foot}{bg=MyDarkHeader, fg=UdeBrown}
+\setbeamercolor{subsection in head/foot}{bg=MyLightHeader, fg=white}
+\setbeamertemplate{footline}{}
+
+\hypersetup{
+    colorlinks=false,
+    urlcolor=UdeBrown,
+    linkcolor=UdeBrown
+}
+
+
+%\setbeamertemplate{footline}{
+%  \leavevmode%
+%  \hbox{%
+  % Left side: Author Name
+%  \begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.25ex,dp=1ex,center]{author in head/foot}%
+%    \usebeamerfont{author in head/foot}\insertshortauthor
+%  \end{beamercolorbox}%
+  % Center: Presentation Title
+%  \begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.25ex,dp=1ex,center]{title in head/foot}%
+%    \usebeamerfont{title in head/foot}\insertshorttitle
+%  \end{beamercolorbox}%
+  % Right side: Slide Numbering
+%  \begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.25ex,dp=1ex,right,rightskip=1em]{date in head/foot}%
+%    \usebeamerfont{date in head/foot}
+%    \insertframenumber{} / \inserttotalframenumber
+%  \end{beamercolorbox}}%
+%
+%  \vbox{}%
+%}
+
+\setbeamertemplate{bibliography item}[text] % Uses standard numbers/letters instead of book icons
+\setbeamercolor{bibliography entry author}{fg=black}
+\setbeamercolor{bibliography entry title}{fg=black}
+\setbeamercolor{bibliography entry location}{fg=UdeBlue}
+\setbeamercolor{bibliography entry note}{fg=black}
+\setbeamercolor{link} {fg=UdeBlue}
+
+% Change bullet to circle style
+\setbeamertemplate{items}[circle]
+% Optional: Match the color of the bullets to your theme choice
+\setbeamercolor{itemize item}{fg=black}
+\setbeamercolor{itemize subitem}{fg=black}
+
+%\hypersetup{
+%    colorlinks=true,
+%    linkcolor=UdeBlue,
+%    urlcolor=UdeBlue,
+%    citecolor=UdeBlue
+%}
+
+% Document variables
+\title{Wie funktionieren große Sprachmodelle?}
+\subtitle{Von ChatGPT \& Claude zum selbstgebauten GPT}
+\author{Vorname Nachname}
+\institute{Universität Duisburg-Essen}
+\date{\today}
+\newcommand{\presentationtheme}{Fakultät der Mathematik}
+
+\setbeamertemplate{title page}{
+    \begin{tikzpicture}[remember picture, overlay]
+
+        % 1. Oberes Banner: Wolken-Hintergrundbild einfügen
+        % Ersetze 'wolken_hintergrund.jpg' mit deinem Bildnamen im Ordner.
+        % Falls kein Bild vorhanden ist, zeichnet der Code stattdessen ein hellblaues Ersatz-Rechteck.
+        \node[anchor=north west, inner sep=0, outer sep=0] at ([xshift=-0.125cm]current page.north west) {
+            \if\relax\detokenize{wolken_hintergrund.jpg}\relax
+                \tikz\fill[UdeBrown!20] (0,0) rectangle (\paperwidth, 4.35cm);
+            \else
+                \makeatletter
+                \IfFileExists{wolken_hintergrund.jpg}{
+                    \includegraphics[width=\paperwidth, height=4.35cm]{wolken_hintergrund.jpg}
+                }{
+                    \tikz\fill[UdeBrown] (0,0) rectangle (\paperwidth, 4.35cm);
+                }
+                \makeatother
+            \fi
+        };
+
+        % 3. Titel und Untertitel (linksbündig, horizontal eingerückt)
+        \node[anchor=west, align=left, inner sep=0] at ([xshift=1.0cm, yshift=-1.5cm]current page.west) {
+            {\usebeamerfont{title}\color{UdeTextBlue}\LARGE\bfseries\inserttitle}\\[0.2cm]
+            {\usebeamerfont{subtitle}\color{UdeTextBlue}\LARGE\insertsubtitle}
+        };
+
+        % 4. Offizielles Logo rechts unten platziert
+        % Ersetze 'ude_logo.png' mit der Bilddatei des UDE-Logos ("Offen im Denken").
+        % Falls die Datei fehlt, wird stattdessen ein farbiger Platzhalter-Block generiert.
+        \node[anchor=north east, inner sep=0] at ([xshift=-0.5cm, yshift=-0.5cm]current page.north east) {
+            \makeatletter
+            \IfFileExists{img/logo_claim_rgb.svg}{
+               \includesvg[height=1.4cm]{img/logo_claim_rgb.svg}
+            }{
+                \begin{tabular}{r}
+                    \rowcolor{UdeBlue}\color{white}{\;\textbf{UNIVERSITÄT}\;} \\
+                    \rowcolor{UdeBlue}\color{white}{\;\textbf{D\_U\_I\_S\_B\_U\_R\_G}\;} \\
+                    \rowcolor{UdeBlue}\color{white}{\;\textbf{E\_S\_S\_E\_N}\;} \\
+                    \color{UdeBlue}\textit{\scriptsize Offen im Denken}
+                \end{tabular}
+            }
+            \makeatother
+        };
+
+%        % 5. Fußzeile auf der Titelseite (Links: Thema | Name | Datum)
+        \node[anchor=south west, inner sep=0, font=\footnotesize, color=gray]
+              at ([xshift=1.0cm, yshift=0.6cm]current page.south west) {
+            \presentationtheme{} | \insertauthor{} | \insertdate{}
+        };
+
+    \end{tikzpicture}
+}
+
+
+\begin{document}
+    \begin{frame}[plain]
+        \maketitle
+    \end{frame}
+
+    \begin{frame}[label=inhalt]{Gliederung}
+        \tableofcontents
+    \end{frame}
+
+    \import{section/chapter1/}{index.tex}
+    \import{section/chapter2/}{index.tex}
+    \import{section/chapter3/}{index.tex}
+    \import{section/}{referenz.tex}
+
+\end{document}

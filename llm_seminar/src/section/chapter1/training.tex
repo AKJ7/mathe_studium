@@ -1,0 +1,127 @@
+\subsection{Training: Woher das Wissen kommt}\label{subsec:training}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Pre-Training: Billionen Mal das nächste Wort raten}
+    \framesubtitle{Lernen aus dem Internet}
+
+    \centering
+    \begin{tikzpicture}[font=\footnotesize, node distance=0.5cm,
+        box/.style={draw, rounded corners, minimum height=0.8cm, align=center, text width=2.8cm},
+        arr/.style={-{Stealth}, thick}]
+        \node[box, fill=UdeBrown] (data) {Textausschnitt\\[-2pt]{\tiny \enquote{Die Katze schläft auf dem [Sofa]}}};
+        \node[box, fill=UdeBlue, text=white, right=of data] (m) {LLM sagt vorher\\[-2pt]{\tiny Sofa: 5\,\%, Dach: 9\,\%, \dots}};
+        \node[box, fill=red!15, right=of m] (err) {Vergleich mit Wahrheit\\[-2pt]{\tiny \enquote{Sofa} -- Fehler!}};
+        \node[box, fill=green!15, below=0.7cm of m, text width=3.4cm] (upd) {Alle Knöpfe so verstellen, dass \enquote{Sofa} wahrscheinlicher wird};
+        \draw[arr] (data) -- (m);
+        \draw[arr] (m) -- (err);
+        \draw[arr] (err) |- node[near start, right, font=\scriptsize]{Backpropagation} (upd);
+        \draw[arr] (upd) -| (data);
+    \end{tikzpicture}
+
+    \vspace{0.3cm}
+    \begin{itemize}
+        \item Keine Labels nötig: der Text \emph{selbst} ist der Lösungsschlüssel (\enquote{selbstüberwachtes Lernen}).
+        \item Start mit zufälligen Parametern $\Rightarrow$ Kauderwelsch. Nach Billionen Beispielen $\Rightarrow$ flüssiger Text.
+        \item Um gut vorherzusagen, muss das Modell implizit Grammatik, Fakten, Denkmuster, Stil, \dots\ lernen.
+    \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Die Größenordnungen sind kaum vorstellbar}
+    \framesubtitle{Daten und Rechenaufwand}
+
+    \begin{itemize}
+        \item \textbf{Daten:} GPT-3 wurde mit $\approx 300$ Mrd.\ Tokens trainiert~\cite{brown2020gpt3}, Llama 3 mit $\approx 15$ Billionen~\cite{dubey2024llama3}.\\
+              Ein Mensch, der 8 Stunden am Tag liest (250 Wörter/min), bräuchte für 300 Mrd.\ Tokens $\approx 5\,000$ Jahre.
+        \item \textbf{Rechenaufwand:} Das Training von GPT-3 benötigte etwa $3 \cdot 10^{23}$ Rechenoperationen.
+        \begin{itemize}
+            \item Bei einer Milliarde Operationen pro Sekunde wären das
+                  $\approx$ \alert{10 Millionen Jahre}.
+            \item In der Praxis: tausende GPUs arbeiten wochenlang parallel.
+        \end{itemize}
+        \item Das funktioniert nur, weil Transformer \emph{parallel} rechnen: die GPU berechnet alle Positionen gleichzeitig.
+    \end{itemize}
+
+    \vspace{0.3cm}
+    \begin{block}{Skalierungsgesetze~\cite{kaplan2020scaling,hoffmann2022chinchilla}}
+        Mehr Parameter + mehr Daten + mehr Rechenleistung $\Rightarrow$ gleichmäßig und vorhersagbar kleinerer Fehler.
+        Diese empirische Tatsache trieb das Wettrennen um immer größere Modelle an.
+    \end{block}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Vom Textvervollständiger zum Assistenten}
+    \framesubtitle{Post-Training: Instruction Tuning und RLHF}
+
+    \begin{itemize}
+        \item Ein vortrainiertes Modell setzt Text nur fort. Stellt man eine Frage, antwortet es vielleicht mit fünf weiteren Fragen.
+    \end{itemize}
+
+    \centering
+    \begin{tikzpicture}[font=\footnotesize, node distance=0.6cm,
+        box/.style={draw, rounded corners, minimum height=1.1cm, align=center, text width=3.1cm},
+        arr/.style={-{Stealth}, thick}]
+        \node[box, fill=UdeBrown] (pt) {\textbf{1. Pre-Training}\\{\scriptsize Internettext,\\Nächstes-Wort-Vorhersage}};
+        \node[box, fill=green!15, right=of pt] (sft) {\textbf{2. Supervised Fine-Tuning}\\{\scriptsize von Menschen geschriebene Beispieldialoge}};
+        \node[box, fill=blue!15, right=of sft] (rl) {\textbf{3. RLHF}\\{\scriptsize Menschen bewerten Antworten;\\Modell lernt Präferenzen}};
+        \draw[arr] (pt) -- (sft);
+        \draw[arr] (sft) -- (rl);
+    \end{tikzpicture}
+
+    \vspace{0.3cm}
+    \begin{itemize}
+        \item \textbf{RLHF} (Reinforcement Learning from Human Feedback)~\cite{ouyang2022instructgpt}:
+              Menschen vergleichen zwei Antworten (\enquote{A ist besser als B}); ein Belohnungsmodell lernt ihren Geschmack; das LLM wird darauf optimiert.
+        \item Varianten: Constitutional AI / RLAIF (Claude)~\cite{bai2022constitutional}, DPO~\cite{rafailov2023dpo}, RL auf überprüfbaren Aufgaben (Mathe, Code) für \enquote{Reasoning}-Modelle.
+        \item Pre-Training liefert \emph{Wissen}, Post-Training liefert \emph{Verhalten}.
+    \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Was das erklärt -- und was nicht}
+    \framesubtitle{Stärken, Grenzen und offene Fragen}
+
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Erklärt durch Nächstes-Wort-Vorhersage}
+                \begin{itemize}
+                    \item \textbf{Halluzinationen:} Das Modell erzeugt \emph{plausiblen} Text, keine geprüften Fakten.
+                    \item \textbf{Wissensstichtag:} Es kennt nur seine Trainingsdaten.
+                    \item \textbf{Kontextfenster:} Es \enquote{sieht} nur eine begrenzte Anzahl Tokens.
+                    \item \textbf{Zufälligkeit:} Antworten variieren durch das Sampling.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{Weiterhin überraschend}
+                \begin{itemize}
+                    \item Die \emph{Architektur} ist von Menschen entworfen, das konkrete \emph{Verhalten} entsteht aber erst im Training.
+                    \item Warum eine bestimmte Vorhersage getroffen wird, ist sehr schwer nachzuvollziehen (\emph{Interpretierbarkeitsforschung}).
+                    \item Fähigkeiten wie Übersetzen oder Rechnen tauchen auf, ohne explizit programmiert worden zu sein.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Zusammenfassung Teil 1}
+
+    \begin{enumerate}
+        \item Ein LLM bildet Text $\to$ Wahrscheinlichkeiten für das nächste Token ab.
+        \item Generieren = vorhersagen, ziehen, anhängen, wiederholen.
+        \item Im Inneren: Tokens $\to$ Vektoren $\to$ (Attention + MLP) $\times N$ $\to$ Wahrscheinlichkeiten.
+        \item Die Parameter werden gelernt, indem auf riesigen Textmengen das nächste Wort geraten wird.
+        \item Post-Training (SFT, RLHF) macht aus dem Textvervollständiger einen hilfreichen Assistenten.
+    \end{enumerate}
+
+    \vspace{0.5cm}
+    \begin{center}
+        \Large Als Nächstes: \textbf{die Mathematik hinter jedem Schritt.}
+    \end{center}
+\end{frame}

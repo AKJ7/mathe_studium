@@ -1,0 +1,151 @@
+\subsection{Die Grundidee: das nächste Wort vorhersagen}\label{subsec:next-token}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Was ist ein großes Sprachmodell (LLM)?}
+    \framesubtitle{ChatGPT, Claude, Gemini, Llama, \dots}
+
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{itemize}
+                \item Ein LLM ist \emph{eine} (sehr große) mathematische Funktion.
+                \item Eingabe: ein Stück Text.
+                \item Ausgabe: für \emph{jedes} mögliche nächste Wort eine \alert{Wahrscheinlichkeit}.
+                \item Das ist alles. Alles andere -- Fragen beantworten, Code schreiben,
+                      übersetzen -- baut auf dieser einen Fähigkeit auf.
+            \end{itemize}
+            \vspace{0.3cm}
+            \begin{block}{Kernidee}
+                \centering Ein LLM sagt das \textbf{nächste Wort} vorher.
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \centering
+            \begin{tikzpicture}[font=\footnotesize]
+                \node[draw, rounded corners, fill=UdeBrown, text width=3.6cm, align=center] (in)
+                    {\enquote{Die Katze schläft auf dem}};
+                \node[draw, very thick, rounded corners, fill=UdeBlue, text=white,
+                      minimum width=2.6cm, minimum height=0.9cm, below=0.5cm of in] (llm) {\textbf{LLM}};
+                \draw[-{Stealth}, thick] (in) -- (llm);
+                % Wahrscheinlichkeitsbalken
+                \begin{scope}[shift={($(llm.south)+(-1.9,-0.7)$)}]
+                    \foreach \w/\p/\l [count=\i] in {Sofa/0.38/{0,38}, Bett/0.21/{0,21}, Teppich/0.12/{0,12}, Dach/0.07/{0,07}, Tisch/0.05/{0,05}, Mond/0.01/{0,01}} {
+                        \node[anchor=east, font=\scriptsize] at (0,-0.38*\i) {\w};
+                        \fill[UdeBlue!70] (0.05,-0.38*\i-0.13) rectangle ++(\p*7,0.26);
+                        \node[anchor=west, font=\scriptsize] at (0.1+\p*7,-0.38*\i) {\l};
+                    }
+                \end{scope}
+                \draw[-{Stealth}, thick] (llm) -- ++(0,-0.75);
+            \end{tikzpicture}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Von der Autovervollständigung zum Chatbot}
+    \framesubtitle{Text erzeugen = immer wieder ein Wort vorhersagen}
+
+    \centering
+    \begin{tikzpicture}[font=\footnotesize,
+        tok/.style={draw, rounded corners=2pt, fill=UdeBrown, inner sep=3pt},
+        new/.style={draw, rounded corners=2pt, fill=UdeBlue!25, inner sep=3pt, thick}]
+        \foreach \row/\words/\nxt in {0/{Die,Katze,schläft,auf,dem}/Sofa, 1/{Die,Katze,schläft,auf,dem,Sofa}/und, 2/{Die,Katze,schläft,auf,dem,Sofa,und}/schnurrt} {
+            \node[anchor=west] (s\row) at (0,-0.9*\row) {};
+            \foreach \w [count=\i] in \words {
+                \node[tok, anchor=west] (w\row\i) at ($(s\row)+(1.05*\i-1.05,0)$) {\strut\w};
+            }
+            \node[anchor=west] at (7.8,-0.9*\row) {$\xrightarrow{\text{LLM}}$};
+            \node[new, anchor=west] at (8.8,-0.9*\row) {\strut\nxt};
+        }
+        \draw[-{Stealth}, dashed, gray] (10.4,-0.05) to[bend left=40] node[right, font=\scriptsize]{anhängen} (10.4,-0.85);
+        \draw[-{Stealth}, dashed, gray] (10.4,-0.95) to[bend left=40] node[right, font=\scriptsize]{anhängen} (10.4,-1.75);
+    \end{tikzpicture}
+
+    \vspace{0.4cm}
+    \begin{itemize}
+        \item Ein \emph{Chatbot} ist dieselbe Schleife, angewendet auf ein spezielles \enquote{Drehbuch}:
+    \end{itemize}
+    \begin{center}
+        \begin{tikzpicture}[font=\scriptsize]
+            \node[draw, rounded corners, fill=gray!10, text width=10.5cm, align=left] {
+                \textbf{System:} Du bist ein hilfreicher Assistent.\\
+                \textbf{Nutzer:} Warum ist der Himmel blau?\\
+                \textbf{Assistent:} \textcolor{UdeBlue}{\textit{\_\_\_ $\leftarrow$ das Modell ergänzt, was ein hilfreicher Assistent sagen würde}}
+            };
+        \end{tikzpicture}
+    \end{center}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Warum dieselbe Frage verschiedene Antworten liefert}
+    \framesubtitle{Sampling und Temperatur}
+
+    \begin{columns}[T]
+        \begin{column}{0.45\textwidth}
+            \begin{itemize}
+                \item Das Modell wählt \emph{nicht} immer das wahrscheinlichste Wort.
+                \item Es \alert{zieht zufällig} aus der Verteilung -- wie mit einem gezinkten Würfel.
+                \item Die \emph{Temperatur} $T$ steuert, wie \enquote{mutig} es ist:
+                \begin{itemize}
+                    \item $T \to 0$: immer das Top-Wort (langweilig, repetitiv)
+                    \item $T = 1$: die gelernte Verteilung
+                    \item $T > 1$: flacher, kreativer, mehr Unsinn
+                \end{itemize}
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.53\textwidth}
+            \centering
+            \begin{tikzpicture}[font=\scriptsize, x=0.5cm, y=2.4cm]
+                \foreach \lab/\vals/\xo in {{$T=0{,}3$}/{0.86,0.11,0.02,0.01}/0, {$T=1$}/{0.42,0.27,0.18,0.13}/5.5, {$T=3$}/{0.29,0.25,0.24,0.22}/11} {
+                    \draw[gray] (\xo-0.3,0) -- (\xo+4.3,0);
+                    \foreach \val [count=\i] in \vals {
+                        \fill[UdeBlue!80] (\xo+\i-1,0) rectangle ++(0.8,\val);
+                    }
+                    \node at (\xo+2,-0.15) {\lab};
+                }
+            \end{tikzpicture}
+
+            \vspace{0.2cm}
+            {\scriptsize Dieselben vier Kandidaten, drei Temperaturen.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Wörter sind eigentlich \enquote{Tokens}}
+    \framesubtitle{Das Vokabular eines LLMs}
+
+    \begin{itemize}
+        \item Modelle sehen weder Buchstaben noch ganze Wörter, sondern \alert{Tokens}: häufige Textstücke.
+        \item Typisches Vokabular: $\approx 50\,000$ -- $200\,000$ Tokens. Faustregel (Englisch): 1 Token $\approx \frac34$ Wort;
+              Deutsch braucht etwas mehr Tokens pro Wort.
+    \end{itemize}
+
+    \vspace{0.3cm}
+    \centering
+    \begin{tikzpicture}[font=\footnotesize,
+        t/.style={draw, rounded corners=2pt, inner sep=3pt, minimum height=0.55cm}]
+        \node[t, fill=red!20]    (a) at (0,0) {\strut Gro};
+        \node[t, fill=green!20,  right=0pt of a] (b) {\strut ße};
+        \node[t, fill=blue!20,   right=0pt of b] (c) {\strut\ Sprach};
+        \node[t, fill=orange!25, right=0pt of c] (d) {\strut modelle};
+        \node[t, fill=violet!20, right=0pt of d] (e) {\strut\ sind};
+        \node[t, fill=teal!20,   right=0pt of e] (f) {\strut\ unglaub};
+        \node[t, fill=yellow!30, right=0pt of f] (g) {\strut lich};
+        \node[t, fill=red!20,    right=0pt of g] (h) {\strut\ spannend};
+        \node[t, fill=green!20,  right=0pt of h] (i) {\strut !};
+        \foreach \n/\id in {a/38, b/16133, c/14424, d/27355, e/5868, f/72601, g/11032, h/88413, i/0} {
+            \node[below=2pt of \n, font=\tiny\ttfamily, gray] {\id};
+        }
+    \end{tikzpicture}
+
+    \vspace{0.4cm}
+    \begin{itemize}
+        \item Seltene Wörter werden in Stücke zerlegt, häufige Wörter sind ein einziges Token.
+        \item Jedes Token ist nur eine ganze Zahl (ID) -- das Modell rechnet ausschließlich mit Zahlen.
+        \item (Die Token-IDs oben dienen nur der Illustration.)
+    \end{itemize}
+\end{frame}

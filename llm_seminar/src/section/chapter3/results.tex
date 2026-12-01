@@ -1,0 +1,126 @@
+\subsection{Ergebnisse}\label{subsec:results}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Trainingskurve}
+    \framesubtitle{Modell \enquote{small} (10,8\,Mio.\ Parameter), Tiny Shakespeare, Intel Arc 140V (XPU)}
+
+    \begin{columns}[c]
+        \begin{column}{0.55\textwidth}
+            \centering
+            \demofigure{loss_curve.png}{width=\linewidth}
+        \end{column}
+        \begin{column}{0.43\textwidth}
+            \begin{itemize}
+                \item Start: $\mathcal{L} \approx \ln 65 = 4{,}17$ -- zufälliges Raten unter 65 Zeichen.
+                \item Ende: $\mathcal{L}_{\text{val}} \approx 1{,}46$, Perplexität $\approx 4{,}3$:
+                      im Mittel nur noch $\approx 4$ Kandidaten pro Zeichen.
+                \item Ab Schritt $\approx 1\,000$ öffnet sich die Schere: \emph{Overfitting} $\Rightarrow$ gespeichert wird das Modell mit bestem Validierungsverlust.
+                \item Trainingszeit: $\approx 21$ Minuten auf der integrierten Laptop-GPU (2\,500 Schritte).
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}[fragile]
+    \frametitle{Vom Kauderwelsch zu Shakespeare}
+    \framesubtitle{Textproben während des Trainings (Temperatur 0,8)}
+
+    \scriptsize
+    \textbf{Schritt 0} (zufällige Gewichte):
+\begin{verbatim}
+yqfnxbDkSZkNdc.wf,ZTkO--L,ybtKmb:qPWCkbBbz&$3:CaSvgO-QqSJ:d?gLTduhX
+Lo3&&FMtUfXidIIB!!NV!OW
+\end{verbatim}
+    \textbf{Schritt 250}:
+\begin{verbatim}
+Ther itherst a bot bake all is cruto tifens.
+KING RICHARD II:
+For ame doo.
+\end{verbatim}
+    \textbf{Schritt 2\,250}:
+\begin{verbatim}
+ROMEO:
+What is it becomes there?
+BRUTUS:
+My lord?
+CORIOLANUS:
+I will not have one of my cause
+Of my worth, as my patience weep:
+\end{verbatim}
+    \normalsize
+    $\Rightarrow$ zuerst Buchstaben, dann Wörter, dann Namen und Dialogstruktur.
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Ein Blick ins Innere: Wahrscheinlichkeiten und Attention}
+    \framesubtitle{Die Bilder aus Teil 1 -- jetzt von unserem eigenen Modell berechnet}
+
+    \begin{columns}[c]
+        \begin{column}{0.42\textwidth}
+            \centering
+            \demofigure{next_token.png}{width=\linewidth}
+
+            {\scriptsize Verteilung des nächsten Zeichens.}
+        \end{column}
+        \begin{column}{0.56\textwidth}
+            \centering
+            \demofigure{attention.png}{width=\linewidth}
+
+            {\scriptsize Attention-Gewichte $\alpha_{st}$ der letzten Schicht: untere Dreiecksgestalt wegen der kausalen Maske $M$.}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Live-Demo}
+    \framesubtitle{\texttt{uv run minigpt-generate --interactive}}
+
+    \begin{enumerate}
+        \item Prompt \texttt{ROMEO:} bei Temperatur $0$, $0{,}8$, $1{,}5$ -- repetitiv vs.\ plausibel vs.\ chaotisch.
+        \item \texttt{?To be or not to b} -- Verteilung des nächsten Zeichens anzeigen.
+        \item Dasselbe Modell auf einem anderen Korpus trainiert (Grimm, Faust, eigener Text) -- gleicher Code, andere \enquote{Persönlichkeit}.
+    \end{enumerate}
+
+    \vspace{0.4cm}
+    \begin{block}{Was unterscheidet das von ChatGPT / Claude?}
+        \begin{itemize}
+            \item \textbf{Größe:} $10^4$--$10^6\times$ mehr Parameter, $10^5$--$10^7\times$ größerer Datensatz, $10^{8}$--$10^{10}\times$ mehr Rechenaufwand.
+            \item \textbf{Tokenizer:} BPE mit $\approx 100\,000$ Tokens statt Zeichen.
+            \item \textbf{Post-Training:} SFT + RLHF machen aus dem Textvervollständiger einen Assistenten.
+            \item \textbf{Engineering:} RoPE, KV-Cache, Mixed Precision, tausende GPUs, \dots
+        \end{itemize}
+        Der Kernalgorithmus ist derselbe.
+    \end{block}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+    \frametitle{Fazit}
+
+    \begin{columns}[T]
+        \begin{column}{0.32\textwidth}
+            \begin{block}{Teil 1: Intuition}
+                Nächstes Token vorhersagen, ziehen, wiederholen. Tokens werden zu Vektoren, die reden (Attention) und denken (MLP).
+            \end{block}
+        \end{column}
+        \begin{column}{0.32\textwidth}
+            \begin{block}{Teil 2: Mathematik}
+                Autoregressive Likelihood, $\operatorname{softmax}(QK^\top/\sqrt{d_k}+M)V$, Residualblöcke,
+                Kreuzentropie + AdamW, Skalierungsgesetze, RLHF/DPO.
+            \end{block}
+        \end{column}
+        \begin{column}{0.32\textwidth}
+            \begin{block}{Teil 3: Praxis}
+                $\approx 200$ Zeilen PyTorch trainieren ein GPT auf einer Laptop-GPU in Minuten und erzeugen Shakespeare-ähnlichen Text.
+            \end{block}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.8cm}
+    \centering
+    \Large Vielen Dank! Fragen?
+\end{frame}

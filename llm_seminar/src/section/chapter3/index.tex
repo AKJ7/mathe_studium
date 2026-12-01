@@ -1,0 +1,14 @@
+\section{Ein Mini-GPT selbst bauen}\label{sec:mini-gpt}
+
+% Include a figure produced by the Python code if it exists, otherwise show a placeholder.
+\newcommand{\demofigure}[2]{%
+    \IfFileExists{../img/#1}{%
+        \includegraphics[#2]{#1}%
+    }{%
+        \fbox{\parbox[c][3cm][c]{0.6\linewidth}{\centering\footnotesize Python-Code ausführen, um\\ \texttt{img/#1} zu erzeugen}}%
+    }%
+}
+
+\subimport{./}{setup.tex}
+\subimport{./}{code.tex}
+\subimport{./}{results.tex}
